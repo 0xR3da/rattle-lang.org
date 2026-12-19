@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Compare & FAQ', item: 'https://rattle-lang.org/compare/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Why a new language instead of Rust?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Creator Sujay Jayakar explained that Rattle was designed to be formalized from the very beginning with a verified compiler. Retrofitting a verified O3 backend onto all of Rust and LLVM is much harder, though Rattle includes a Rust dialect for contract-free memory-safety checks.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why build AnTT instead of using Lean?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'AnTT emphasizes predictable bidirectional tactics with no mutable goal state, parallel caching per declaration, and Gratzer-style controlled unfolding from Cartesian cubical type theory, trading off Lean’s mature ecosystem and independent checkers.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Does Rattle run on macOS, ARM64, or WebAssembly?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Not yet. Only x86-64 Linux with AVX2 is supported today, though the creators hinted at future WebAssembly and aarch64 work.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Who built Rattle?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Rattle was built at Anthropic by Sujay Jayakar, Ben Driscoll, and Rohan Yadav, drawing heavily on Stanford’s morphic-lang.org research.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why does GitHub say ~90% Rust?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'GitHub Linguist does not recognize .rt files yet. The Rust percentage comes from AnTT (written as a Rust library) and tooling/tests, not from Rattle wrapping rustc.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Isn’t there already an R package called Rattle?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes — the unrelated Rattle GUI data-mining package for R lives at rattle.togaware.com.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle vs. Rust, Verus, Lean 4 & CompCert | rattle-lang.org"
+  description="Side-by-side comparison of Anthropic’s Rattle with Rust, Verus/Kani, Lean 4, and CompCert/CakeML — plus technical FAQ from X, HN, and Zulip."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — COMPARE &amp; FAQ</span>
+        <span>VERIFICATION LANDSCAPE</span>
+      </div>
+      <h1>How Rattle compares</h1>
+      <p>
+        “Why a new language instead of Rust + Verus or Lean?” is the first thing most engineers
+        ask. Rattle draws directly on decades of programming-languages research — here’s how it
+        lines up with the tools you may already know.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Side-by-side comparison</h2>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Primary Goal</th>
+              <th>What’s Verified</th>
+              <th>Proof Engine</th>
+              <th>Targets &amp; Maturity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">Rattle</td>
+              <td>AI-assisted, verified systems code with fast builds</td>
+              <td>MIR → x86-64 Linux ELF (frontend &amp; fast kernel trusted)</td>
+              <td>AnTT (Cartesian cubical type theory)</td>
+              <td>x86-64 Linux AVX2 only · Research preview</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rust</td>
+              <td>Production memory-safe systems programming</td>
+              <td>Safe-subset borrow check; <code>unsafe</code> trusted</td>
+              <td>Borrow checker (no functional specs)</td>
+              <td>Multi-platform · Mature production ecosystem</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Verus / Kani</td>
+              <td>Verify existing Rust crates</td>
+              <td>Rust MIR / source (LLVM codegen trusted)</td>
+              <td>Z3 SMT solver (Verus) or CBMC model checker (Kani)</td>
+              <td>Existing Rust crates · Active research &amp; prod pilots</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Lean 4</td>
+              <td>Math formalization &amp; verified functional code</td>
+              <td>Kernel-checked proofs (independent checkers exist)</td>
+              <td>Dependent type theory</td>
+              <td>Cross-platform · Mature community &amp; Mathlib</td>
+            </tr>
+            <tr>
+              <td class="mono-key">CompCert / CakeML</td>
+              <td>End-to-end verified compilation</td>
+              <td>C / ML source → assembly (CakeML bootstraps cleanly)</td>
+              <td>Rocq/Coq (CompCert) or HOL4 (CakeML)</td>
+              <td>Mature academic &amp; high-assurance foundations</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Common questions</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h3>Why a new language instead of Rust?</h3>
+          <p style="margin:0;">
+            Creator Sujay Jayakar answered this on X: <em>“with rattle, we designed it to be
+            formalized from the very beginning with a verified compiler.”</em> Retrofitting a
+            verified O3 backend onto all of Rust and LLVM is much harder — though Rattle includes a
+            “Rust dialect” for contract-free memory-safety checks.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Why build AnTT instead of using Lean?</h3>
+          <p style="margin:0;">
+            AnTT emphasizes predictable bidirectional tactics with <strong>no mutable goal
+            state</strong>, parallel caching per declaration, and Gratzer-style
+            <strong>controlled unfolding</strong> (borrowed from Cartesian cubical type theory, as
+            in <code>cooltt</code>). Lean researchers on Zulip noted the trade-off: building a new
+            proof assistant gives up Lean’s mature ecosystem and independent checkers.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Does it run on macOS, ARM64, or WebAssembly?</h3>
+          <p style="margin:0;">
+            <strong>Not yet.</strong> Only x86-64 Linux with AVX2 works today. On Dec 18, Sujay
+            replied <em>“stay tuned :)”</em> to a WASM question and asked Lars Bergstrom for an
+            intro to Arm’s formal methods team regarding an official <code>aarch64</code> model.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Who built Rattle?</h3>
+          <p style="margin:0;">
+            Built <strong>at Anthropic</strong> by <strong>Sujay Jayakar</strong> (former founder
+            of Convex), <strong>Ben Driscoll</strong>, and <strong>Rohan Yadav</strong>. Ben and
+            Rohan did their PhDs in the same Stanford lab, drawing heavily on
+            <a href="https://morphic-lang.org" target="_blank" rel="noopener noreferrer">morphic-lang.org</a>.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Why does GitHub say ~90% Rust?</h3>
+          <p style="margin:0;">
+            GitHub Linguist doesn’t recognize <code>.rt</code> files yet. The Rust percentage comes
+            from <strong>AnTT</strong> (written as a Rust library) and tooling/tests — not from
+            Rattle wrapping <code>rustc</code>.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Isn’t there already an R package called Rattle?</h3>
+          <p style="margin:0;">
+            Yes — the unrelated <strong>Rattle GUI</strong> data-mining package for R lives at
+            <a href="https://rattle.togaware.com/" target="_blank" rel="noopener noreferrer">rattle.togaware.com</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="callout" style="margin:0;">
+        <div class="callout-title">[TEAM TAKEAWAY] Sharing Rattle with your engineering team</div>
+        <p>
+          Since Rattle isn’t ready for production, skip pitching adoption. Instead, a great
+          lunch-and-learn angle is the broader lesson: <strong>when coding agents write both code
+          and proofs, human review shifts toward reading specs, trust boundaries, and axiom
+          lists</strong> — which applies just as well to Verus, Kani, Lean 4, and API contracts.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

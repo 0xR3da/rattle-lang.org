@@ -1,0 +1,257 @@
+---
+import '../styles/global.css';
+import repoStatus from '../data/repo-status.json';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like, dependently-typed language and the AnTT proof assistant.',
+  noindex = false,
+  ogImage = '/og.png',
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+const currentPath = Astro.url.pathname;
+const starsFormatted = repoStatus.stars.toLocaleString('en-US');
+
+const navItems = [
+  { href: '/guide/', label: '/guide' },
+  { href: '/walkthroughs/', label: '/walkthroughs' },
+  { href: '/threat-model/', label: '/threat-model' },
+  { href: '/compare/', label: '/compare' },
+  { href: '/ecosystem/', label: '/ecosystem' },
+  { href: '/about/', label: '/about' },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonicalUrl} />
+    )}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="rattle-lang.org" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="rattle-lang.org — Community field guide and ecosystem hub for Anthropic’s Rattle language" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('rattle-theme');
+        if (stored === 'light' || stored === 'dark') {
+          document.documentElement.setAttribute('data-theme', stored);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">rattle<span class="brand-accent">-</span>lang<span class="brand-accent">.org</span></a>
+
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                class="nav-link"
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="header-actions">
+          <a
+            href={repoStatus.url}
+            class="hdr-stats"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Upstream repository snapshot"
+          >
+            {starsFormatted}★ · {repoStatus.forks} forks · {repoStatus.snapshotDate}
+          </a>
+          <button
+            type="button"
+            class="ctrl-btn"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+          >
+            LIGHT
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn menu-toggle"
+            id="menu-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Toggle navigation menu"
+          >
+            MENU
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+        {
+          navItems.map((item) => (
+            <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+              {item.label}
+            </a>
+          ))
+        }
+        <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">
+          github.com/rattle-community ↗
+        </a>
+        <a href={repoStatus.url} target="_blank" rel="noopener noreferrer">
+          anthropics/rattle ↗
+        </a>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <p class="footer-heading">rattle-lang.org</p>
+            <p>
+              Independent community field guide and ecosystem index for the Rattle
+              programming language research preview. Maintained at
+              <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">
+                github.com/rattle-community
+              </a>.
+            </p>
+          </div>
+          <div class="footer-col">
+            <p class="footer-heading">Manual</p>
+            <ul class="footer-links">
+              <li><a href="/guide/">/guide</a></li>
+              <li><a href="/walkthroughs/">/walkthroughs</a></li>
+              <li><a href="/threat-model/">/threat-model</a></li>
+              <li><a href="/compare/">/compare</a></li>
+              <li><a href="/ecosystem/">/ecosystem</a></li>
+              <li><a href="/about/">/about</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-heading">References</p>
+            <ul class="footer-links">
+              <li>
+                <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">
+                  anthropics/rattle ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">
+                  rattle-community ↗
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Lean Zulip thread ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://news.ycombinator.com/item?id=50953345" target="_blank" rel="noopener noreferrer">
+                  Hacker News launch ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>
+            <strong>Non-affiliation:</strong> rattle-lang.org is a community resource maintained by
+            <code>rattle-community</code>. Not affiliated with, sponsored by, endorsed by, or
+            maintained by Anthropic PBC.
+          </p>
+          <p>
+            <strong>License &amp; notices:</strong> Quoted snippets and summaries derive from
+            <code>anthropics/rattle</code> (Copyright 2026 Anthropic PBC,
+            <a href="https://github.com/anthropics/rattle/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>).
+            Apache 2.0 Section 6 grants no trademark rights. Upstream third-party notices cover
+            Intel XED, Lean 4, Cephes, Linux, SplitMix64, and <code>lean-zip</code>.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const themeBtn = document.getElementById('theme-toggle');
+      const syncLabel = () => {
+        if (!themeBtn) return;
+        const t = document.documentElement.getAttribute('data-theme');
+        themeBtn.textContent = t === 'dark' ? 'LIGHT' : 'DARK';
+      };
+      syncLabel();
+
+      themeBtn?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('rattle-theme', next);
+        syncLabel();
+      });
+
+      const menuBtn = document.getElementById('menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      menuBtn?.addEventListener('click', () => {
+        const open = mobileNav?.classList.toggle('is-open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuBtn.textContent = open ? 'CLOSE' : 'MENU';
+      });
+    </script>
+  </body>
+</html>

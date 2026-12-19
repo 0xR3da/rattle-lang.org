@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Field Guide', item: 'https://rattle-lang.org/guide/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle Field Guide: Setup & Architecture',
+    description:
+      'Practical guide to anthropics/rattle: repo layout, crate structure, x86-64 Linux AVX2 bootstrap requirements, missing features, and Agent Skills.',
+    url: 'https://rattle-lang.org/guide/',
+    datePublished: '2026-12-18',
+    dateModified: '2026-12-18',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Field Guide: Setup & Architecture | rattle-lang.org"
+  description="Practical guide to anthropics/rattle: repo layout, crate structure, x86-64 Linux AVX2 bootstrap requirements, missing features, and Agent Skills."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — FIELD GUIDE</span>
+        <span>REPO: ~151 MB · 2026-12-17</span>
+      </div>
+      <h1>Getting oriented in <code>anthropics/rattle</code></h1>
+      <p>
+        The repo combines three sub-projects plus AI Agent Skills. This guide gathers the key
+        parts from the READMEs and <code>GUIDE.md</code> so you can understand how everything fits
+        together quickly.
+      </p>
+      <div class="callout callout-ok" style="margin-bottom:0;">
+        <div class="callout-title">[TIP] You don’t need to build it just to learn it</div>
+        <p>
+          Bootstrapping requires a 32 GiB x86-64 Linux box for 4–6 hours. To understand the
+          language and proof model from any OS (including macOS), start with the
+          <a href="/walkthroughs/">annotated walkthroughs</a> and read the <code>.rt</code>
+          examples directly on GitHub.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>The three main folders</h2>
+      <div class="rule-grid rule-grid-3">
+        <div class="rule-cell">
+          <h3><code>rattle/</code></h3>
+          <p>
+            The self-hosted compiler (written in <code>.rt</code>), program logic (building on
+            Iris, RustBelt, and RefinedRust), standard library (<code>core</code>, <code>os</code>,
+            <code>access</code>, <code>heap</code>, <code>global</code>, <code>alloc</code>,
+            <code>std</code>), tests, and demos (<code>exprc</code>, <code>zlib</code>,
+            <code>ray_tracer</code>).
+          </p>
+          <p class="cell-meta">
+            <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md" target="_blank" rel="noopener noreferrer">
+              rattle/README.md ↗
+            </a>
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3><code>antt/</code></h3>
+          <p>
+            <strong>AnTT</strong> (pronounced “ant”): a proof assistant based on predicative
+            Cartesian cubical type theory (inspired by Cubical Agda and <code>cooltt</code>). It
+            uses controlled unfolding, stateless bidirectional tactics, and parallel caching per
+            declaration.
+          </p>
+          <p class="cell-meta">
+            <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md" target="_blank" rel="noopener noreferrer">
+              antt/README.md ↗
+            </a>
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3><code>x86-model/</code></h3>
+          <p>
+            A formal model of x86-64 CPUs (using Intel XED and x86-TSO memory ordering) and Linux
+            6.18 user processes, written in both Lean and AnTT. The Lean runner executes Linux,
+            Doom, GCC, and Python on the model.
+          </p>
+          <p class="cell-meta">
+            <a href="https://github.com/anthropics/rattle/blob/main/x86-model/README.md" target="_blank" rel="noopener noreferrer">
+              x86-model/README.md ↗
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>How a Rattle crate is laid out</h2>
+      <p class="section-lead">
+        To check what a crate actually promises, you only need to review its contracts,
+        <code>specs/</code>, any <code>lemmas/</code> imported by specs, and
+        <code>BUILD.bazel</code>. AnTT checks <code>proofs/</code> automatically, and specs aren’t
+        allowed to import from <code>proofs/</code>.
+      </p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>What lives here</th>
+              <th>What to review</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">src/</td>
+              <td>Implementation code and <code>requires</code>/<code>ensures</code> contracts in <code>.rt</code> (contract-free code can use <code>.rs</code>).</td>
+              <td><span class="tag tag-err">[REVIEW]</span> contracts &amp; foreign imports</td>
+            </tr>
+            <tr>
+              <td class="mono-key">specs/</td>
+              <td>Helper definitions used by contracts, written in AnTT.</td>
+              <td><span class="tag tag-err">[REVIEW]</span> spec bugs live here</td>
+            </tr>
+            <tr>
+              <td class="mono-key">proofs/</td>
+              <td>Proof implementations in AnTT. Cannot be imported by <code>specs/</code>.</td>
+              <td><span class="tag tag-ok">[AUTO-CHECKED]</span> by AnTT</td>
+            </tr>
+            <tr>
+              <td class="mono-key">lemmas/</td>
+              <td>Reusable AnTT proofs that other crates can import.</td>
+              <td><span class="tag tag-warn">[REVIEW IF IMPORTED]</span> by specs</td>
+            </tr>
+            <tr>
+              <td class="mono-key">BUILD.bazel</td>
+              <td><code>rattle_library</code> or <code>rattle_binary</code> rules (no package registry yet).</td>
+              <td><span class="tag tag-err">[REVIEW]</span> flags &amp; caches</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Hardware &amp; bootstrap requirements</h2>
+      <p class="section-lead">
+        There are no prebuilt binaries yet, and only x86-64 Linux with AVX2 is supported. If you’re
+        on macOS or ARM64, spinning up a temporary x86-64 Linux cloud VM for a few hours is much
+        easier than local emulation.
+      </p>
+
+      <div class="rule-grid rule-grid-2" style="margin-bottom:1.25rem;">
+        <div class="rule-cell">
+          <h3>Running Rattle after bootstrap</h3>
+          <ul>
+            <li><strong>Target:</strong> x86-64 Linux with <strong>AVX2</strong> (no glibc)</li>
+            <li><strong>Resources:</strong> 16 GiB RAM, ~10 GB free disk</li>
+            <li><strong>Tools:</strong> <code>gcc</code>, Bazelisk as <code>bazel</code>, network access</li>
+            <li><strong>First build:</strong> checking logic &amp; stdlib takes ~5 min on 12 cores</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <h3>Bootstrapping from source</h3>
+          <ul>
+            <li><strong>Time:</strong> <strong>4–6 hours</strong> on 12 cores</li>
+            <li><strong>Memory:</strong> <strong>32 GiB RAM</strong></li>
+            <li><strong>Tools:</strong> <code>rustup</code> (<code>x86_64-unknown-linux-musl</code>), Bash ≥ 4.4, GNU coreutils ≥ 8.31</li>
+            <li><strong>Process:</strong> Build AnTT → run reference compiler → self-host to two byte-identical O3 builds</li>
+          </ul>
+        </div>
+      </div>
+
+      <pre class="code-block"><code># From rattle/ after bootstrapping (4–6h on 12 cores / 32 GiB RAM)
+echo hello | bazel run //tests/programs/cat
+bazel test //tests/runner/stack:stack_test</code></pre>
+
+      <div class="callout callout-err">
+        <div class="callout-title">[WARNING] <code>rattle build --unproved</code> turns off all safety guarantees</div>
+        <p>
+          Passing <code>--unproved</code> skips proof checking for faster iteration. The README
+          warns that Rattle makes <strong>no guarantees</strong> for unproved builds —
+          <em>“even safe code can corrupt memory.”</em>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>What isn’t built yet</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h3>Language &amp; tooling gaps</h3>
+          <ul>
+            <li>No <code>static mut</code>, <code>union</code>, <code>repr(packed)</code>, or <code>repr(C)</code> on enums</li>
+            <li>No <code>asm!</code>, <code>core::arch</code>, or <code>include_bytes!</code></li>
+            <li>No proc macros, build scripts, or package manager (Bazel monorepo only)</li>
+            <li>No debug line or unwind tables (inlined frames show under their caller)</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <h3>Stdlib, FFI &amp; proof gaps</h3>
+          <ul>
+            <li>Can’t spawn processes; <code>os::linux</code> lacks <code>mmap</code> and <code>io_uring</code></li>
+            <li>Most stdlib modules are proven memory-safe, but don’t have full functional specs yet</li>
+            <li>No verified FFI — foreign C contracts are taken as unverified axioms</li>
+            <li>Proof generation is incomplete; very large functions can hit AnTT step limits</li>
+            <li>Oversized or deeply nested generic types can compile and abort at runtime</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Using the bundled Agent Skills</h2>
+      <p class="section-lead">
+        Rattle ships two drop-in skills under <code>skills/</code> (<code>skills/rattle</code> and
+        <code>skills/antt</code>) in the Agent Skills format, plus top-level
+        <code>AGENTS.md</code> and <code>CLAUDE.md</code> files to help coding agents write Rattle
+        and AnTT proofs.
+      </p>
+      <div class="callout">
+        <div class="callout-title">[TIP] Keep humans in the loop on specs</div>
+        <p>
+          If an agent generates <em>both</em> the implementation and <code>specs/</code> from the
+          same prompt, a proof only confirms the code matches what the agent guessed. Use agents to
+          write proofs that satisfy specs you’ve reviewed yourself.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

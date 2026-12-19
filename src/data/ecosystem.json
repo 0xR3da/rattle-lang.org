@@ -1,0 +1,155 @@
+[
+  {
+    "title": "anthropics/rattle",
+    "url": "https://github.com/anthropics/rattle",
+    "category": "official",
+    "author": "Anthropic PBC",
+    "date": "2026-12-17",
+    "tag": "Repository",
+    "description": "Official research-preview monorepo containing rattle/ (compiler, stdlib, demos), antt/ (Cartesian cubical proof assistant), x86-model/ (Lean & AnTT processor/Linux models), and skills/."
+  },
+  {
+    "title": "Rattle Threat Model (Summary & Details)",
+    "url": "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md",
+    "category": "official",
+    "author": "Anthropic PBC",
+    "date": "2026-12-17",
+    "tag": "Security",
+    "description": "Explicit enumeration of what a verified build guarantees, the trusted computing base (TCB), machine assumptions, foreign-code axioms, and known holes/frontend bugs."
+  },
+  {
+    "title": "A Guide to Rattle & AnTT Primer",
+    "url": "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md",
+    "category": "official",
+    "author": "Anthropic PBC",
+    "date": "2026-12-17",
+    "tag": "Docs",
+    "description": "Official introductory guide covering crate structure (src/, specs/, proofs/, lemmas/), ownership, contracts, and what is currently missing from the language."
+  },
+  {
+    "title": "AnTT Primer & Trusted Base",
+    "url": "https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md",
+    "category": "official",
+    "author": "Anthropic PBC",
+    "date": "2026-12-17",
+    "tag": "Docs",
+    "description": "Introduction to AnTT (pronounced 'ant'), the predicative Cartesian cubical type theory proof assistant backing Rattle contracts and proofs."
+  },
+  {
+    "title": "Agent Skills: skills/rattle & skills/antt",
+    "url": "https://github.com/anthropics/rattle/tree/main/skills",
+    "category": "official",
+    "author": "Anthropic PBC",
+    "date": "2026-12-17",
+    "tag": "AI Skills",
+    "description": "Drop-in Agent Skills format files designed to teach AI coding agents how to write Rattle programs and AnTT proofs."
+  },
+  {
+    "title": "Anthropic Formal Verification Research",
+    "url": "https://www.anthropic.com/research/formal-verification",
+    "category": "official",
+    "author": "Anthropic Frontier Red Team",
+    "date": "2026",
+    "tag": "Research",
+    "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle's AI-first verification thesis."
+  },
+  {
+    "title": "TraceMachina/rules_rattle",
+    "url": "https://github.com/TraceMachina/rules_rattle",
+    "category": "tools",
+    "author": "Marcus Eagan (@MarcusForPeace)",
+    "date": "2026-12-18",
+    "tag": "Bazel",
+    "description": "Day-1 community Bazel ruleset for integrating and building Rattle targets outside the upstream monorepo."
+  },
+  {
+    "title": "TheTradoor/rattle-contract-review",
+    "url": "https://github.com/TheTradoor/rattle-contract-review",
+    "category": "tools",
+    "author": "Bollish (@Bollish)",
+    "date": "2026-12-18",
+    "tag": "Auditing",
+    "description": "Contract diff and review scanner that inspects Rattle contracts at a Git revision — already surfaced a symlink-scoping blind spot during a local zlib replay."
+  },
+  {
+    "title": "g-br-l/proven-fizzbuzz",
+    "url": "https://github.com/g-br-l/proven-fizzbuzz",
+    "category": "tools",
+    "author": "gabriel (@g_br_l)",
+    "date": "2026-12-18",
+    "tag": "Example",
+    "description": "Day-1 community example implementing FizzBuzz without modulo, machine-checked to match its reference definition."
+  },
+  {
+    "title": "grandimam/fang",
+    "url": "https://github.com/grandimam/fang",
+    "category": "tools",
+    "author": "grandimam (Show HN)",
+    "date": "2026-12-18",
+    "tag": "Framework",
+    "description": "Early experimental web framework built on top of Rattle, shared on Show HN on launch day."
+  },
+  {
+    "title": "morphic-lang.org (Precursor Research)",
+    "url": "https://morphic-lang.org",
+    "category": "tools",
+    "author": "Ben Driscoll",
+    "date": "Prior Work",
+    "tag": "Research",
+    "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle's architecture."
+  },
+  {
+    "title": "Three bugs in Anthropic's verified Rattle parser",
+    "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
+    "category": "audits",
+    "author": "Modestas Valauskas (modulovalue)",
+    "date": "2026-12-18",
+    "tag": "Bug Analysis",
+    "description": "Landmark day-1 analysis showing three orthogonality bugs in Rattle's verified parser — demonstrating how proofs verify code against a spec, not spec against author intent. Hit #2 on HN (261 pts)."
+  },
+  {
+    "title": "HN #2: Three bugs in Anthropic's verified Rattle parser",
+    "url": "https://news.ycombinator.com/item?id=50958822",
+    "category": "audits",
+    "author": "Hacker News",
+    "date": "2026-12-18",
+    "tag": "Critique",
+    "description": "65+ comments dissecting the specification problem, circular LLM spec generation, and independent reproduction of all three parser rejections."
+  },
+  {
+    "title": "Lean Zulip: #general > Anthropic's Rattle",
+    "url": "https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207",
+    "category": "audits",
+    "author": "Lean Community",
+    "date": "2026-12-18",
+    "tag": "Type Theory",
+    "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
+  },
+  {
+    "title": "Creators' Q&A Thread (@sujayakar314)",
+    "url": "https://x.com/sujayakar314/status/2133978343532011879",
+    "category": "discussions",
+    "author": "Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-18",
+    "tag": "Q&A",
+    "description": "Official creators' thread crediting Sujay Jayakar, Ben Driscoll, and Rohan Yadav — with hints on future kernel proofs, WASM/ARM64 interest, and Stanford/morphic-lang origins (148K+ views)."
+  },
+  {
+    "title": "HN #1: Anthropic's Rattle Language",
+    "url": "https://news.ycombinator.com/item?id=50953345",
+    "category": "discussions",
+    "author": "Hacker News",
+    "date": "2026-12-18",
+    "tag": "Thread",
+    "description": "Primary Hacker News front-page discussion (583 points, 363 comments) debating AI-first languages, Rust validation, fast compile loops, and formal verification trade-offs."
+  },
+  {
+    "title": "Launch Amplification Thread (@deedydas)",
+    "url": "https://x.com/deedydas/status/2133975876870234409",
+    "category": "discussions",
+    "author": "Deedy Das (@deedydas)",
+    "date": "2026-12-18",
+    "tag": "X Thread",
+    "description": "Viral breakdown highlighting the 100ms incremental loop, verified zlib, Mathlib in AnTT, ray tracer, and x86 model running Doom/GCC/Python (480.8K+ views)."
+  }
+]

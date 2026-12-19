@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeWalkthrough from '../components/CodeWalkthrough.astro';
+import { WALKTHROUGHS } from '../data/walkthroughs';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Walkthroughs', item: 'https://rattle-lang.org/walkthroughs/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle Code Walkthroughs: Contracts & Parser Bugs',
+    description:
+      'Annotated step-throughs of Rattle’s Vec::at bounds checks, zlib Blocks::repeat with inline AVX-512, and modulovalue’s three verified-parser bugs.',
+    url: 'https://rattle-lang.org/walkthroughs/',
+    datePublished: '2026-12-18',
+    dateModified: '2026-12-18',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Code Walkthroughs: Contracts & Bugs | rattle-lang.org"
+  description="Annotated step-throughs of Rattle’s Vec::at bounds checks, zlib Blocks::repeat with inline AVX-512, and modulovalue’s three verified-parser bugs."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — ANNOTATED WALKTHROUGHS</span>
+        <span>3 PRE-COMPUTED EXAMPLES</span>
+      </div>
+      <h1>Read real <code>.rt</code> &amp; <code>.antt</code> code, step by step</h1>
+      <p>
+        Three annotated examples showing how Rattle eliminates bounds checks, verifies inline
+        AVX-512 behind a clean contract, and where formal proofs still miss intent bugs.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {WALKTHROUGHS.map((wt) => <CodeWalkthrough walkthrough={wt} />)}
+    </div>
+  </section>
+</BaseLayout>

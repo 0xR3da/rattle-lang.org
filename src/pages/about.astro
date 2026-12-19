@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'About', item: 'https://rattle-lang.org/about/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'About rattle-lang.org',
+    description:
+      'About the independent rattle-community project behind rattle-lang.org: creator credits, Apache 2.0 & NOTICE attributions, and PR guidelines.',
+    url: 'https://rattle-lang.org/about/',
+  },
+];
+---
+
+<BaseLayout
+  title="About, Legal Notices & Contributing | rattle-lang.org"
+  description="About the independent rattle-community project behind rattle-lang.org: creator credits, Apache 2.0 & NOTICE attributions, and PR guidelines."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — ABOUT &amp; LEGAL</span>
+        <span>GITHUB.COM/RATTLE-COMMUNITY</span>
+      </div>
+      <h1>About this guide</h1>
+      <p>
+        <code>rattle-lang.org</code> is an independent, non-commercial field guide and
+        ecosystem index maintained under the public GitHub organization
+        <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">
+          github.com/rattle-community
+        </a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h2>Non-affiliation &amp; coordination</h2>
+          <p>
+            This site is <strong>not affiliated with, sponsored by, endorsed by, or maintained by
+            Anthropic PBC</strong>. All authoritative install steps, advisories, and source code
+            link directly to
+            <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer">
+              github.com/anthropics/rattle
+            </a>.
+          </p>
+          <p style="margin-bottom:0;">
+            This site is non-commercial. If Anthropic ever launches an official
+            home for Rattle or wants to coordinate, request corrections, or discuss domain handoff,
+            please email <a href="mailto:contact@rattle-lang.org">contact@rattle-lang.org</a> or
+            open an issue at
+            <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">github.com/rattle-community</a>.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <h2>Credits for Rattle’s creators</h2>
+          <p>Per Sujay Jayakar’s Dec 18, 2026 Q&amp;A thread, Rattle was created at Anthropic by:</p>
+          <ul>
+            <li>
+              <strong>Sujay Jayakar</strong> —
+              <a href="https://x.com/sujayakar314" target="_blank" rel="noopener noreferrer">@sujayakar314</a>
+            </li>
+            <li>
+              <strong>Ben Driscoll</strong> —
+              <a href="https://benjamindriscoll.com" target="_blank" rel="noopener noreferrer">benjamindriscoll.com</a>
+              (<a href="https://morphic-lang.org" target="_blank" rel="noopener noreferrer">morphic-lang.org</a>)
+            </li>
+            <li>
+              <strong>Rohan Yadav</strong> —
+              <a href="https://rohany.github.io" target="_blank" rel="noopener noreferrer">rohany.github.io</a>
+            </li>
+          </ul>
+          <p style="font-size:0.86rem; margin-bottom:0;">
+            Standing on Rust, Polonius, Iris/RustBelt, RefinedRust, MiniRust, Miri, CompCert,
+            cooltt, Agda, Lean/Mathlib, and Intel XED.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Contributing &amp; automation</h2>
+      <div class="table-wrap">
+        <table class="tbl">
+          <tbody>
+            <tr>
+              <td class="mono-key">ecosystem.json</td>
+              <td>Add a tool, fork, blog post, or bug report by opening a PR editing <code>src/data/ecosystem.json</code>.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">threat-model</td>
+              <td>Spot an error or new reproducible finding? Send a PR linking to the upstream issue or write-up.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">sync-status.yml</td>
+              <td>A daily GitHub Action checks <code>api.github.com/repos/anthropics/rattle</code> for star/fork counts and new commits.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>License, notices &amp; privacy</h2>
+      <ul>
+        <li>
+          <strong>Upstream license:</strong> Code snippets and summaries derive from
+          <code>anthropics/rattle</code> — <em>Copyright 2026 Anthropic PBC</em>, under
+          <a href="https://github.com/anthropics/rattle/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.
+          Per Section 6, Apache 2.0 grants no trademark rights.
+        </li>
+        <li>
+          <strong>Third-party notices:</strong> Per <code>NOTICE</code> upstream —
+          <strong>Intel XED</strong>, <strong>Lean 4</strong>, <strong>Cephes</strong>,
+          <strong>Linux</strong>, <strong>SplitMix64</strong>, and <strong>lean-zip</strong>.
+        </li>
+        <li>
+          <strong>Privacy:</strong> No tracking cookies (only
+          <code>localStorage</code> to remember your dark/light theme choice).
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

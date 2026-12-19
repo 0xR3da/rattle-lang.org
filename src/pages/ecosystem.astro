@@ -1,0 +1,243 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ecosystem from '../data/ecosystem.json';
+
+const categories = [
+  { id: 'all', label: 'ALL' },
+  { id: 'tools', label: 'TOOLS' },
+  { id: 'audits', label: 'AUDITS' },
+  { id: 'discussions', label: 'DISCUSSIONS' },
+  { id: 'official', label: 'OFFICIAL' },
+];
+
+const timeline = [
+  {
+    date: '2026-12-17',
+    title: 'anthropics/rattle published on GitHub',
+    detail: 'First public commit under Apache-2.0 with rattle/, antt/, x86-model/, and skills/.',
+  },
+  {
+    date: '2026-12-18 AM PT',
+    title: 'Launch discussions across X, Hacker News, and Lean Zulip',
+    detail: 'Reached #1 on HN (583 pts, 363 comments) and 480K+ views on @deedydas’s thread; @sujayakar314 hosted a Q&A crediting Ben Driscoll and Rohan Yadav.',
+  },
+  {
+    date: '2026-12-18 PM PT',
+    title: 'First community tools and parser audit published',
+    detail: 'rules_rattle, rattle-contract-review, proven-fizzbuzz, and fang appeared alongside modulovalue’s write-up of three parser bugs (#2 on HN, 261 pts).',
+  },
+  {
+    date: '2026-12-18 EVE PT',
+    title: 'rattle-lang.org community guide launched',
+    detail: 'Independent field guide and PR-open ecosystem index hosted under github.com/rattle-community.',
+  },
+];
+
+function tagCls(cat: string): string {
+  if (cat === 'audits') return 'tag tag-err';
+  if (cat === 'official') return 'tag tag-ok';
+  if (cat === 'tools') return 'tag tag-warn';
+  return 'tag';
+}
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Ecosystem', item: 'https://rattle-lang.org/ecosystem/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Rattle Ecosystem Index & Weekly Log',
+    description:
+      'PR-driven directory of day-1 Rattle tools, Bazel rules, contract scanners, bug analyses, Lean Zulip discussions, and upstream resources.',
+    url: 'https://rattle-lang.org/ecosystem/',
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Ecosystem Index & Weekly Log | rattle-lang.org"
+  description="PR-driven directory of day-1 Rattle tools, Bazel rules, contract scanners, bug analyses, Lean Zulip discussions, and upstream resources."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — ECOSYSTEM INDEX</span>
+        <span>{ecosystem.length} ENTRIES · OPEN TO PRS</span>
+      </div>
+      <h1>Community projects, audits &amp; threads</h1>
+      <p>
+        A running index of upstream docs, community tools, bug write-ups, and technical
+        discussions. Built an experiment, wrote a post, or forked <code>anthropics/rattle</code>?
+        Send a PR to add it here.
+      </p>
+      <div class="btn-row">
+        <a
+          href="https://github.com/rattle-community"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Add a project on GitHub ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="Filter ecosystem entries">
+        {
+          categories.map((cat, idx) => (
+            <button
+              type="button"
+              class={`filter-btn ${idx === 0 ? 'is-active' : ''}`}
+              data-filter={cat.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              {cat.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl" id="eco-table">
+          <thead>
+            <tr>
+              <th>Entry</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ecosystem.map((item) => (
+                <tr class="eco-row" data-category={item.category}>
+                  <td class="mono-key" style="white-space:normal; min-width:200px;">
+                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                      {item.title} ↗
+                    </a>
+                    <div class="eco-author">{item.author}</div>
+                  </td>
+                  <td><span class={tagCls(item.category)}>[{item.tag.toUpperCase()}]</span></td>
+                  <td class="eco-date">{item.date}</td>
+                  <td>{item.description}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>This week in Rattle</h2>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Event</th>
+              <th>Summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              timeline.map((ev) => (
+                <tr>
+                  <td class="mono-key">{ev.date}</td>
+                  <td style="color:var(--ink-strong); font-weight:500;">{ev.title}</td>
+                  <td>{ev.detail}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('.eco-row');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.filter || 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      rows.forEach((row) => {
+        const show = target === 'all' || row.dataset.category === target;
+        row.style.display = show ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-btn {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    min-height: 38px;
+    padding: 0.4rem 0.9rem;
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .filter-btn:hover {
+    color: var(--ink-strong);
+    background: var(--surface-hover);
+  }
+
+  .filter-btn.is-active {
+    background: var(--well);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    font-weight: 600;
+  }
+
+  .eco-author {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    margin-top: 0.2rem;
+    font-weight: 400;
+  }
+
+  .eco-date {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+</style>

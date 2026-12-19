@@ -1,0 +1,394 @@
+---
+import type { Walkthrough, TrustStatus } from '../data/walkthroughs';
+
+interface Props {
+  walkthrough: Walkthrough;
+}
+
+const { walkthrough } = Astro.props;
+
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightRt(line: string): string {
+  const commentIdx = line.indexOf('//');
+  let code = line;
+  let comment = '';
+  if (commentIdx >= 0) {
+    code = line.slice(0, commentIdx);
+    comment = line.slice(commentIdx);
+  }
+
+  let html = escapeHtml(code);
+  html = html.replace(/(&quot;[^&]*&quot;|"[^"]*"|'[^']*')/g, '<span class="tok-str">$1</span>');
+  html = html.replace(/(#\[[^\]]+\])/g, '<span class="tok-attr">$1</span>');
+  html = html.replace(
+    /\b(pub|fn|let|mut|unsafe|match|impl|trait|for|requires|ensures|always|spec|room|next|kept|moves|return|self|Self|result|usize|u8|char|bool|Copy|Sized)\b/g,
+    '<span class="tok-kw">$1</span>',
+  );
+  html = html.replace(/(≡|≤|×|→|&lt;|&gt;)/g, '<span class="tok-sym">$1</span>');
+
+  if (comment) {
+    html += `<span class="tok-com">${escapeHtml(comment)}</span>`;
+  }
+  return html || '&nbsp;';
+}
+
+function tagClass(status: TrustStatus): string {
+  if (status === 'verified') return 'tag tag-ok';
+  if (status === 'bug') return 'tag tag-err';
+  return 'tag tag-warn';
+}
+
+function tagText(label: string): string {
+  return `[${label.toUpperCase()}]`;
+}
+---
+
+<article id={walkthrough.id} class="wt-article" data-walkthrough={walkthrough.id}>
+  <div class="wt-head">
+    <div class="wt-head-main">
+      <div class="man-line" style="margin-bottom:0.4rem;">
+        <span>{walkthrough.badge.toUpperCase()}</span>
+      </div>
+      <h2>{walkthrough.title}</h2>
+      <p class="wt-sub">{walkthrough.subtitle}</p>
+    </div>
+    <a class="wt-src" href={walkthrough.sourceUrl} target="_blank" rel="noopener noreferrer">
+      {walkthrough.sourceLabel} ↗
+    </a>
+  </div>
+
+  <div class="wt-tabs" role="tablist" aria-label={`Steps for ${walkthrough.title}`}>
+    {
+      walkthrough.steps.map((step, idx) => (
+        <button
+          type="button"
+          class={`wt-tab ${idx === 0 ? 'is-active' : ''}`}
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-step-btn={idx}
+          data-status={step.status}
+          data-lines={JSON.stringify(step.highlightLines)}
+        >
+          {step.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="wt-grid">
+    <div class="term-box wt-code">
+      <div class="term-bar">
+        <span>{walkthrough.filename}</span>
+        <span>.rt / .antt</span>
+      </div>
+      <div class="wt-scroll">
+        <pre class="wt-pre"><code>{walkthrough.lines.map((line) => (
+          <div class="wt-line" data-line={line.num}>
+            <span class="wt-num">{String(line.num).padStart(2, '0')}</span>
+            <span class="wt-text" set:html={highlightRt(line.text)} />
+          </div>
+        ))}</code></pre>
+      </div>
+    </div>
+
+    <div class="wt-notes">
+      {
+        walkthrough.steps.map((step, idx) => (
+          <div
+            class={`wt-panel ${idx === 0 ? 'is-active' : ''}`}
+            role="tabpanel"
+            data-step-panel={idx}
+            hidden={idx !== 0}
+          >
+            <div class="wt-panel-bar">
+              <span>{step.label}</span>
+              <span class={tagClass(step.status)}>{tagText(step.statusLabel)}</span>
+            </div>
+
+            <div class="wt-block">
+              <div class="wt-label">What it does</div>
+              <p>{step.whatItDoes}</p>
+            </div>
+
+            <div class="wt-block">
+              <div class="wt-label">Proved vs. Trusted</div>
+              <p>{step.provedVsTrusted}</p>
+            </div>
+
+            <div class="wt-block wt-takeaway">
+              <div class="wt-label">Takeaway</div>
+              <p>{step.takeaway}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wt-foot">{walkthrough.footerNote}</div>
+</article>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-walkthrough]').forEach((root) => {
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-step-btn]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-step-panel]');
+    const lines = root.querySelectorAll<HTMLElement>('.wt-line');
+
+    const activate = (idx: number) => {
+      const activeBtn = buttons[idx];
+      if (!activeBtn) return;
+      const highlight: number[] = JSON.parse(activeBtn.dataset.lines || '[]');
+      const status = activeBtn.dataset.status || 'verified';
+
+      buttons.forEach((b, i) => {
+        const selected = i === idx;
+        b.classList.toggle('is-active', selected);
+        b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+
+      panels.forEach((p, i) => {
+        const selected = i === idx;
+        p.classList.toggle('is-active', selected);
+        p.hidden = !selected;
+      });
+
+      lines.forEach((lineEl) => {
+        const n = Number(lineEl.dataset.line);
+        lineEl.classList.remove('hl-verified', 'hl-trusted', 'hl-caveat', 'hl-bug');
+        if (highlight.includes(n)) {
+          lineEl.classList.add(`hl-${status}`);
+        }
+      });
+    };
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activate(idx));
+    });
+
+    activate(0);
+  });
+</script>
+
+<style>
+  .wt-article {
+    scroll-margin-top: 72px;
+    border-top: 1px solid var(--border);
+    padding: 2.25rem 0;
+    min-width: 0;
+  }
+
+  .wt-article:first-child {
+    border-top: none;
+    padding-top: 0.5rem;
+  }
+
+  .wt-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .wt-head-main {
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+
+  .wt-sub {
+    margin: 0;
+    font-size: 0.94rem;
+    max-width: 66ch;
+  }
+
+  .wt-src {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.35rem 0.65rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .wt-src:hover {
+    color: var(--accent);
+    border-color: var(--border-strong);
+    text-decoration: none;
+  }
+
+  .wt-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-bottom: 1rem;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .wt-tab {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    min-height: 38px;
+    padding: 0.4rem 0.85rem;
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .wt-tab:hover {
+    color: var(--ink-strong);
+    background: var(--surface-hover);
+  }
+
+  .wt-tab.is-active {
+    background: var(--well);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    font-weight: 600;
+  }
+
+  .wt-tab[data-status='bug'].is-active {
+    color: var(--err);
+    box-shadow: inset 0 -2px 0 var(--err);
+  }
+
+  .wt-tab[data-status='verified'].is-active {
+    color: var(--ok);
+    box-shadow: inset 0 -2px 0 var(--ok);
+  }
+
+  .wt-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    border: 1px solid var(--border);
+    background: var(--well);
+  }
+
+  .wt-code {
+    border: none;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .wt-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .wt-pre {
+    margin: 0;
+    padding: 0.75rem 0;
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  .wt-line {
+    display: flex;
+    padding: 0 0.85rem;
+    border-left: 3px solid transparent;
+    white-space: pre;
+  }
+
+  .wt-line.hl-verified {
+    background: var(--hl-ok);
+    border-left-color: var(--ok);
+  }
+
+  .wt-line.hl-trusted,
+  .wt-line.hl-caveat {
+    background: var(--hl-warn);
+    border-left-color: var(--warn);
+  }
+
+  .wt-line.hl-bug {
+    background: var(--hl-err);
+    border-left-color: var(--err);
+  }
+
+  .wt-num {
+    width: 2rem;
+    flex-shrink: 0;
+    color: var(--ink-faint);
+    user-select: none;
+  }
+
+  .wt-text {
+    white-space: pre;
+  }
+
+  .wt-notes {
+    background: var(--bg);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wt-panel-bar {
+    padding: 0.45rem 0.9rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-strong);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .wt-block {
+    padding: 0.85rem 0.95rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .wt-block:last-child {
+    border-bottom: none;
+  }
+
+  .wt-label {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    margin-bottom: 0.25rem;
+  }
+
+  .wt-block p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  .wt-takeaway {
+    background: var(--surface);
+  }
+
+  .wt-foot {
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 860px) {
+    .wt-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wt-code {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

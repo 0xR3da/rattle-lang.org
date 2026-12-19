@@ -1,0 +1,76 @@
+name: Sync anthropics/rattle status
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest anthropics/rattle metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "src/data/repo-status.json";
+            const current = JSON.parse(fs.readFileSync(path, "utf8"));
+            (async () => {
+              const res = await fetch("https://api.github.com/repos/anthropics/rattle", {
+                headers: {
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "rattle-community-status-sync",
+                  ...(process.env.GH_TOKEN ? { Authorization: `Bearer ${process.env.GH_TOKEN}` } : {})
+                }
+              });
+              if (!res.ok) {
+                console.error("GitHub API error:", res.status);
+                process.exit(1);
+              }
+              const data = await res.json();
+              const next = {
+                ...current,
+                stars: data.stargazers_count,
+                forks: data.forks_count,
+                openIssues: data.open_issues_count,
+                subscribers: data.subscribers_count,
+                archived: data.archived,
+                lastPush: data.pushed_at,
+                snapshotDate: data.pushed_at.slice(0, 10),
+                sizeMb: Math.round(data.size / 1024),
+                fetchedAt: new Date().toISOString()
+              };
+              const changed =
+                next.stars !== current.stars ||
+                next.forks !== current.forks ||
+                next.openIssues !== current.openIssues ||
+                next.lastPush !== current.lastPush ||
+                next.archived !== current.archived;
+              if (changed) {
+                fs.writeFileSync(path, JSON.stringify(next, null, 2) + "\n");
+                console.log("Updated repo-status.json");
+              } else {
+                console.log("No changes detected.");
+              }
+            })();
+          '
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet src/data/repo-status.json; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/repo-status.json
+          git commit -m "chore: sync anthropics/rattle status snapshot"
+          git push

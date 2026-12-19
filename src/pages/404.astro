@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 — Not found | rattle-lang.org"
+  description="The requested page could not be found on rattle-lang.org."
+  noindex={true}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — ERROR 404</span>
+      </div>
+      <h1>Route not found</h1>
+      <p>The requested path does not exist in this manual.</p>
+      <div class="btn-row">
+        <a href="/" class="btn btn-primary">Home</a>
+        <a href="/guide/" class="btn btn-ghost">/guide</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

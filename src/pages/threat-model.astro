@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VerificationPipeline from '../components/VerificationPipeline.astro';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Threat Model', item: 'https://rattle-lang.org/threat-model/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle Threat Model, Known Holes & Audit Log',
+    description:
+      'Plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack-overflow aborts, known soundness holes, and audits.',
+    url: 'https://rattle-lang.org/threat-model/',
+    datePublished: '2026-12-18',
+    dateModified: '2026-12-18',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Threat Model, Holes & Audit Log | rattle-lang.org"
+  description="Plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack-overflow aborts, known soundness holes, and audits."
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
+        <span>UPSTREAM: 78 KB DETAILS</span>
+      </div>
+      <h1>What’s proved, what’s trusted, and known holes</h1>
+      <p>
+        The repo’s <code>THREAT_MODEL.md</code> and 78 KB <code>THREAT_MODEL_DETAILS.md</code> lay
+        out exact guarantees, assumptions, and open soundness issues. Here’s the short version in
+        plain English.
+      </p>
+      <div class="btn-row">
+        <a
+          href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          THREAT_MODEL.md ↗
+        </a>
+        <a
+          href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          THREAT_MODEL_DETAILS.md ↗
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="callout callout-err" style="margin-top:0;">
+        <div class="callout-title">[WARNING] Not security audited — keep it out of production</div>
+        <p>
+          Anthropic states both Rattle and AnTT have <strong>known holes</strong> and shouldn’t be
+          used for production deployments or checking untrusted/malicious code.
+        </p>
+      </div>
+
+      <h2 style="margin-top:1.75rem;">Trust boundary</h2>
+      <VerificationPipeline />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>What a verified build guarantees (if the trusted base holds)</h2>
+      <div class="rule-grid rule-grid-3">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[GUARANTEE 01]</span>
+          <h3 style="margin-top:0.4rem;">No undefined behavior</h3>
+          <p style="margin:0;">
+            No UB under MIR semantics across any input or thread schedule. Note that heap overflows,
+            use-after-free, and double frees are ruled out by stdlib contracts (<code>core</code>,
+            <code>alloc</code>, <code>heap</code>, <code>global</code>, <code>std</code>).
+          </p>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-ok">[GUARANTEE 02]</span>
+          <h3 style="margin-top:0.4rem;">Meets <code>main</code>’s contract</h3>
+          <p style="margin:0;">
+            The compiled binary satisfies <code>main</code>’s contract — including never panicking
+            if stated. I/O contracts describe which syscalls are made, not what lands on physical
+            disk.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-ok">[GUARANTEE 03]</span>
+          <h3 style="margin-top:0.4rem;">Finishes (if <code>#[total]</code>)</h3>
+          <p style="margin:0;">
+            Terminates when <code>main</code> is marked <code>#[total]</code>, no thread starves,
+            and Linux answers runtime calls. Because syscalls can block forever, total code does no
+            I/O (aside from printing a panic).
+          </p>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:1.5rem;">
+        <div class="callout-title">[CAVEAT] Stack overflows &amp; OOM: why you still need to run verified binaries</div>
+        <p>
+          Rattle’s backend theorem allows a stack overflow abort at <em>any</em> call site, and
+          there isn’t yet a way to prove stack or heap usage bounds. In practice, short O3 programs
+          can overflow around recursion depth ~100 (or with one 5 MB local array). Verified builds
+          also don’t prove timing, memory limits, liveness, or side-channel resistance.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Known holes &amp; community findings</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <span class="tag tag-err">[UPSTREAM KNOWN HOLES]</span>
+          <h3 style="margin-top:0.4rem;"><code>dyn</code> traits, closures &amp; unproved deps</h3>
+          <ul>
+            <li><strong>False library contracts:</strong> Libraries can compile assuming foreign functions, stubbed <code>extern "Rattle"</code>, or <code>unproved</code> dependency modules/statics.</li>
+            <li><strong><code>dyn</code> ghost members:</strong> Proofs assume default members for supertraits and bounds; multiple <code>dyn</code>s or hidden types can create vacuous clauses.</li>
+            <li><strong>Closures &amp; <code>async</code> blocks:</strong> Can share one contract across distinct <code>dyn</code>/fn-pointer types with the same signature, exposing <code>unsafe</code> to unproved callers.</li>
+            <li><strong>Foreign C axioms:</strong> Printed to <code>NAME.verdict.axioms</code>. One wrong axiom voids every guarantee, memory safety included.</li>
+            <li><strong>Past audits:</strong> After AI fuzzers cleared 420 trait-solver tests, a later audit still found wrong code and an unsound program that compiled.</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18, 2026)</h3>
+          <ul>
+            <li>
+              <strong><a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener noreferrer">modulovalue — 3 verified parser bugs</a>:</strong>
+              Attribute before char/string/byte literals, <code>trait Shown: spec {}</code>, and
+              <code>impl Copy for "x86-64-v3"</code>. Reproduced independently by HN readers.
+              <a href="/walkthroughs/#parser-bugs">See walkthrough →</a>
+            </li>
+            <li>
+              <strong><a href="https://github.com/TheTradoor/rattle-contract-review" target="_blank" rel="noopener noreferrer">rattle-contract-review — symlink scoping</a>:</strong>
+              A directory-scoped diff missed a contract removal behind a symlink during a local
+              <code>zlib</code> test.
+            </li>
+            <li>
+              <strong><a href="https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207" target="_blank" rel="noopener noreferrer">Lean Zulip — trusting an AI-written proof assistant</a>:</strong>
+              Discusses how to build independent confidence when a new kernel and elaborator don’t
+              yet have separate re-implementations.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

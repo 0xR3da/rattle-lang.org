@@ -1,0 +1,83 @@
+---
+const stages = [
+  {
+    name: '.rt source',
+    status: '[INPUT]',
+    cls: 'tag',
+    detail: 'Rust-like code with AnTT requires / ensures contracts.',
+  },
+  {
+    name: 'frontend → MIR',
+    status: '[TRUSTED]',
+    cls: 'tag tag-err',
+    detail: 'Lowering surface syntax into MIR (mid-level IR) isn’t formally specified yet; parser bugs live here.',
+  },
+  {
+    name: 'MIR + contracts',
+    status: '[FORMAL]',
+    cls: 'tag tag-ok',
+    detail: 'Defined operational semantics; contracts compile into proof obligations.',
+  },
+  {
+    name: 'O3 backend',
+    status: '[PROVED]',
+    cls: 'tag tag-ok',
+    detail: 'Self-hosted compiler proves the generated x86-64 code matches MIR behavior.',
+  },
+  {
+    name: 'x86-64 / Linux 6.18',
+    status: '[TESTED]',
+    cls: 'tag tag-warn',
+    detail: 'Intel XED + x86-TSO memory model; Lean twin is tested, AnTT copy is assumed equivalent.',
+  },
+  {
+    name: 'AnTT fast kernel',
+    status: '[TRUSTED]',
+    cls: 'tag tag-err',
+    detail: 'New Rust proof checker, not yet read line by line by a human. Slow kernel (antt-core) Aeneas proof is unpublished.',
+  },
+  {
+    name: 'rattle binary / Bazel',
+    status: '[UNVERIFIED]',
+    cls: 'tag tag-warn',
+    detail: 'The compiler executable links AnTT and musl without proof checks; --unproved skips all proofs.',
+  },
+];
+---
+
+<div class="term-box">
+  <div class="term-bar">
+    <span>TRUST_BOUNDARY.txt</span>
+    <span>anthropics/rattle @ 2026-12-17</span>
+  </div>
+  <pre aria-label="Rattle verification pipeline ASCII diagram">.rt source ──► <span class="tok-attr">[frontend: TRUSTED]</span> ──► <span class="tok-sym">[MIR: FORMAL]</span>
+                                          │
+  <span class="tok-com">(tested, not proved)</span>                    ▼
+  <span class="tok-kw">[x86/Linux 6.18 model]</span> ◄── <span class="tok-sym">[O3 backend: PROVED]</span>
+            │
+            ▼
+  <span class="tok-com">real CPU/kernel (assumed bug-free, no debugger, no /proc tampering)</span></pre>
+</div>
+
+<div class="table-wrap" style="margin-top: 1.25rem;">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Stage / Component</th>
+        <th>Status</th>
+        <th>What It Covers</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        stages.map((s) => (
+          <tr>
+            <td class="mono-key">{s.name}</td>
+            <td><span class={s.cls}>{s.status}</span></td>
+            <td>{s.detail}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

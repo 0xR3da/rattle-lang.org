@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import repoStatus from '../data/repo-status.json';
+
+const sections = [
+  {
+    href: '/guide/',
+    path: '/guide',
+    desc: 'Tour the repo layout, crate structure, Linux build requirements, missing features, and bundled Agent Skills.',
+  },
+  {
+    href: '/walkthroughs/',
+    path: '/walkthroughs',
+    desc: 'Step through real .rt and .antt code: Vec::at bounds checks, zlib + AVX-512, and three day-1 parser bugs.',
+  },
+  {
+    href: '/threat-model/',
+    path: '/threat-model',
+    desc: 'Plain-English digest of what’s proved, what’s trusted, known soundness holes, and community findings.',
+  },
+  {
+    href: '/compare/',
+    path: '/compare',
+    desc: 'How Rattle compares with Rust, Verus/Kani, Lean 4, and CompCert/CakeML — plus common questions answered.',
+  },
+  {
+    href: '/ecosystem/',
+    path: '/ecosystem',
+    desc: 'Community-maintained index of day-1 tools, blog posts, bug audits, and launch discussions. Open to PRs.',
+  },
+  {
+    href: '/about/',
+    path: '/about',
+    desc: 'Credits for Rattle’s creators, Apache 2.0 + NOTICE attributions, contributing notes, and non-affiliation.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'rattle-lang.org',
+  alternateName: 'Rattle Field Guide & Ecosystem Hub',
+  url: 'https://rattle-lang.org/',
+  description:
+    'Independent field guide, annotated walkthroughs, threat-model digest, and ecosystem index for Anthropic’s Rattle language research preview.',
+  inLanguage: 'en',
+  publisher: {
+    '@type': 'Organization',
+    name: 'rattle-community',
+    url: 'https://github.com/rattle-community',
+  },
+};
+---
+
+<BaseLayout
+  title="rattle-lang.org — Rattle Field Guide & Ecosystem Hub"
+  description="Independent field guide, annotated walkthroughs, threat-model digest, and ecosystem index for Anthropic’s Rattle language research preview."
+  jsonLd={jsonLd}
+>
+  <section class="hero-grid-wrap">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="man-line">
+            <span>RATTLE(1) — RESEARCH PREVIEW</span>
+            <span>X86-64 LINUX / AVX2</span>
+          </div>
+          <h1>Rattle: verified systems code.<br /><em>Minus the hype.</em></h1>
+          <p class="hero-lead">
+            A practical field guide to Anthropic’s Rust-like, dependently-typed language, the AnTT
+            proof assistant, and its x86-64/Linux model — covering what’s proved, what’s still
+            trusted, and how to read the repo.
+          </p>
+          <div class="cmd-bar">
+            <span class="prompt">$</span> git clone {repoStatus.url}
+          </div>
+          <div class="btn-row">
+            <a href="/guide/" class="btn btn-primary">Read Guide</a>
+            <a href="/threat-model/" class="btn btn-ghost">Threat Model</a>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="term-box">
+            <div class="term-bar">
+              <span>rattle/tests/programs/vec/vec/src/lib.rt</span>
+              <span>verified unsafe</span>
+            </div>
+            <pre><span class="tok-attr">#[total]</span>
+<span class="tok-kw">pub fn</span> at(&amp;<span class="tok-kw">self</span>, index: <span class="tok-kw">usize</span>) -&gt; &amp;T
+    <span class="tok-kw">requires</span> {'{'} index &lt; length <span class="tok-kw">self</span>.now {'}'}
+    <span class="tok-kw">ensures</span>  {'{'} specs.IsAt <span class="tok-kw">self</span>.now index result.now {'}'}
+{'{'}
+    <span class="tok-kw">unsafe</span> {'{'} &amp;*<span class="tok-kw">self</span>.buffer.as_ptr().add(index) {'}'}
+{'}'}</pre>
+          </div>
+
+          <div class="term-box">
+            <div class="term-bar">
+              <span>TRUST_BOUNDARY.txt</span>
+              <span>{repoStatus.repo} @ {repoStatus.snapshotDate}</span>
+            </div>
+            <pre>.rt source ──► <span class="tok-attr">[frontend: TRUSTED]</span> ──► <span class="tok-sym">[MIR: FORMAL]</span>
+                                          │
+  <span class="tok-com">(tested, not proved)</span>                    ▼
+  <span class="tok-kw">[x86/Linux 6.18 model]</span> ◄── <span class="tok-sym">[O3 backend: PROVED]</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-first">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">WHAT’S IN THE REPO</h2>
+        <span>SNAPSHOT: {repoStatus.snapshotDate}</span>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Artifact / Area</th>
+              <th>Status</th>
+              <th>Details &amp; caveats</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">rattle/compiler</td>
+              <td><span class="tag tag-ok">[SELF-HOSTED]</span></td>
+              <td>Written in Rattle itself, not a Rust wrapper. GitHub shows ~90% Rust because it ignores <code>.rt</code> files and counts AnTT and tooling.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">examples/zlib</td>
+              <td><span class="tag tag-warn">[PRELIMINARY]</span></td>
+              <td>Three implementations (including verified inline AVX-512) share one ~500-line RFC spec. The ~1.5x <code>libdeflate</code> number is for decompression on Silesia/Canterbury.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">examples/ray_tracer</td>
+              <td><span class="tag tag-warn">[PRELIMINARY]</span></td>
+              <td>Proved from the rendering equation over real numbers down to SIMD, BVH, and threads. Rendering a 1920×1080 room scene took ~2 min on a 12-core Ice Lake Xeon.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">antt/mathlib</td>
+              <td><span class="tag tag-warn">[NOT PEER-REVIEWED]</span></td>
+              <td>Checks 230,000+ Lean Mathlib theorems in ~6 min cold on 16 cores (preliminary), plus a 1.4 GB AnTT proof of GRH that hasn’t been peer-reviewed yet.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">x86-model</td>
+              <td><span class="tag tag-warn">[LEAN ONLY]</span></td>
+              <td>Intel XED + x86-TSO + Linux 6.18 model boots Linux (4 CPUs) and runs GCC, Python, Java JIT, nginx, Doom, and Lean — inside the Lean runner, not AnTT.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">parser &amp; frontend</td>
+              <td><span class="tag tag-err">[TRUSTED / BUGS]</span></td>
+              <td>Surface <code>.rt</code> code doesn’t have formal semantics yet, and three verified-parser bugs surfaced on day 1. <a href="/walkthroughs/#parser-bugs">See walkthrough →</a></td>
+            </tr>
+            <tr>
+              <td class="mono-key">production readiness</td>
+              <td><span class="tag tag-err">[RESEARCH PREVIEW]</span></td>
+              <td>README warns: not security audited, has known holes, and not accepting PRs. In the launch Q&amp;A, the creators welcomed feedback and hinted at future ARM64/WASM work.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">MANUAL INDEX</h2>
+        <span>6 SECTIONS</span>
+      </div>
+      <div class="rule-grid rule-grid-3">
+        {
+          sections.map((s) => (
+            <a href={s.href} class="rule-cell rule-cell-link">
+              <h3>{s.path}</h3>
+              <p style="font-size:0.9rem; margin:0;">{s.desc}</p>
+              <span class="cell-meta">OPEN →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-grid-wrap {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .hero-left {
+    padding: 3.1rem 2.5rem 2.85rem 0;
+    border-right: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .hero-left h1 {
+    font-size: clamp(1.75rem, 2.95vw, 2.2rem);
+    margin-bottom: 1.1rem;
+  }
+
+  .hero-left h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-lead {
+    font-size: 0.99rem;
+    max-width: 50ch;
+    margin-bottom: 1.45rem;
+  }
+
+  .hero-right {
+    padding: 2.5rem 0 2.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-left {
+      padding: 2.25rem 0 1.75rem;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-right {
+      padding: 1.75rem 0 2.25rem;
+    }
+  }
+</style>
