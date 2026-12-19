@@ -1,17 +1,17 @@
 {
   "repo": "anthropics/rattle",
   "url": "https://github.com/anthropics/rattle",
-  "stars": 9509,
-  "forks": 489,
-  "openIssues": 60,
-  "subscribers": 93,
+  "stars": 11737,
+  "forks": 658,
+  "openIssues": 78,
+  "subscribers": 112,
   "license": "Apache-2.0",
   "createdAt": "2026-12-17T15:10:54Z",
   "lastPush": "2026-12-17T18:59:46Z",
   "snapshotDate": "2026-12-17",
-  "fetchedAt": "2026-12-18T18:20:00Z",
+  "fetchedAt": "2026-12-19T05:45:30.644Z",
   "archived": false,
   "defaultBranch": "main",
-  "sizeMb": 151,
+  "sizeMb": 148,
   "maintenanceStatus": "Research preview · Not maintained · Not accepting PRs"
 }
