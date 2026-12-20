@@ -45,6 +45,13 @@ function tagCls(cat: string): string {
   return 'tag';
 }
 
+const statusMeta: Record<string, { label: string; cls: string }> = {
+  'has-proofs': { label: 'HAS PROOFS', cls: 'tag tag-ok' },
+  unproved: { label: 'UNPROVED', cls: 'tag tag-warn' },
+  tooling: { label: 'TOOLING', cls: 'tag' },
+  'untrusted-binary': { label: 'UNTRUSTED BINARY', cls: 'tag tag-err' },
+};
+
 function slugify(title: string): string {
   return title
     .toLowerCase()
@@ -93,12 +100,20 @@ const jsonLd = [
       </p>
       <div class="btn-row">
         <a
-          href="https://github.com/rattle-community"
+          href="https://github.com/rattle-community/rattle-lang.org/issues/new?template=submit-ecosystem-entry.yml"
           class="btn btn-primary"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Add a project on GitHub ↗
+          Submit a project ↗
+        </a>
+        <a
+          href="https://github.com/rattle-community/rattle-lang.org/edit/main/src/data/ecosystem.json"
+          class="btn btn-ghost"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Edit ecosystem.json via PR ↗
         </a>
       </div>
     </div>
@@ -141,7 +156,18 @@ const jsonLd = [
                     </a>
                     <div class="eco-author">{item.author}</div>
                   </td>
-                  <td><span class={tagCls(item.category)}>[{item.tag.toUpperCase()}]</span></td>
+                  <td>
+                    <span class={tagCls(item.category)}>[{item.tag.toUpperCase()}]</span>
+                    {
+                      'status' in item && item.status && statusMeta[item.status] && (
+                        <div class="eco-status">
+                          <span class={statusMeta[item.status].cls}>
+                            {statusMeta[item.status].label}
+                          </span>
+                        </div>
+                      )
+                    }
+                  </td>
                   <td class="eco-date">{item.date}</td>
                   <td>{item.description}</td>
                 </tr>
@@ -150,6 +176,9 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+      <p class="eco-footnote">
+        Status badges reflect observed repository state as of 2026-12-20 (not an independent security audit).
+      </p>
     </div>
   </section>
 
@@ -178,6 +207,9 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+      <p class="eco-footnote">
+        Status badges reflect observed repository state as of 2026-12-20 (not an independent security audit).
+      </p>
     </div>
   </section>
 </BaseLayout>
@@ -265,5 +297,15 @@ const jsonLd = [
     font-size: 0.76rem;
     color: var(--ink-faint);
     white-space: nowrap;
+  }
+
+  .eco-status {
+    margin-top: 0.3rem;
+  }
+
+  .eco-footnote {
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    margin-top: 0.75rem;
   }
 </style>

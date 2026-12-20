@@ -1,0 +1,81 @@
+name: Submit an ecosystem entry
+description: Suggest a Rattle tool, library, audit, or discussion for rattle-lang.org/ecosystem/
+title: "[Ecosystem] "
+labels: ["ecosystem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a project, audit, or technical write-up to be listed on [rattle-lang.org/ecosystem/](https://rattle-lang.org/ecosystem/).
+        Prefer a direct PR? Edit [`src/data/ecosystem.json`](https://github.com/rattle-community/rattle-lang.org/edit/main/src/data/ecosystem.json).
+
+  - type: input
+    id: title
+    attributes:
+      label: Project or Article Title
+      description: Canonical repository name (e.g. `owner/repo`) or article title.
+      placeholder: owner/my-rattle-tool
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Canonical URL
+      description: Direct HTTPS link to the repository, post, or paper.
+      placeholder: https://github.com/owner/my-rattle-tool
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - tools
+        - audits
+        - discussions
+        - official
+    validations:
+      required: true
+
+  - type: dropdown
+    id: proof_status
+    attributes:
+      label: Observed Proof / Build Status
+      description: Describe what is actually checked today (not planned). Leave as "N/A" for discussions or write-ups.
+      options:
+        - Has checked proofs (AnTT / proved build)
+        - Specs only (not yet proved or compiled)
+        - Unproved build (--unproved / rustc / baseline only)
+        - Tooling / Auditor (inspects or builds Rattle projects)
+        - Untrusted prebuilt binary
+        - N/A (article, audit, or discussion)
+    validations:
+      required: true
+
+  - type: input
+    id: tag
+    attributes:
+      label: Short Tag
+      description: 1–2 word label shown in the table badge (e.g. Build Tool, Package Manager, Auditing, Verified VM).
+      placeholder: Build Tool
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: One-sentence Summary
+      description: What does it do today, and what are its caveats or limitations?
+      placeholder: Zero-Bazel build and proof runner for Rattle crates...
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: Author / Handle (optional)
+      placeholder: Name (@handle)
+    validations:
+      required: false

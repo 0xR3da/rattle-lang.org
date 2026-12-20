@@ -60,6 +60,7 @@
     "author": "Daniel Morris (@danieljohnmorris)",
     "date": "2026-12-20",
     "tag": "Async Runtime",
+    "status": "has-proofs",
     "description": "Pure-Rattle, zero-C 6-mode async runtime (inline reactor, lock-free Vyukov deque, io_uring, ThreadPerCore, and SimCluster fault simulator) with AnTT-checked kernels and docs at danieljohnmorris.github.io/rattle-async. Author reports up to 13.1M ops/s on LocalIoUring (preliminary, unverified benchmarks; not audited)."
   },
   {
@@ -69,7 +70,38 @@
     "author": "Daniel Morris (@danieljohnmorris)",
     "date": "2026-12-20",
     "tag": "TLS 1.3",
+    "status": "has-proofs",
     "description": "Pure-Rattle, zero-C TLS 1.3 (RFC 8446) implementation built on rattle-async with AnTT-checked handshake FSM and AEAD nonce-reuse guards, plus author-tested OpenSSL 4.1.0 interop. Experimental crypto; not independently audited."
+  },
+  {
+    "title": "saadfikri/rattle-mac",
+    "url": "https://github.com/saadfikri/rattle-mac",
+    "category": "tools",
+    "author": "saadfikri (Community)",
+    "date": "2026-12-20",
+    "tag": "macOS ARM64",
+    "status": "unproved",
+    "description": "Unofficial Apple Silicon macOS toolchain with pre-compiled stdlib crates for ~1.1 s native builds; uses --baseline and --unproved linking (no -O3 or --proved mode). Downloads third-party ARM64 binaries."
+  },
+  {
+    "title": "apenugon/maraca",
+    "url": "https://github.com/apenugon/maraca",
+    "category": "tools",
+    "author": "apenugon (Community)",
+    "date": "2026-12-19",
+    "tag": "Package Manager",
+    "status": "tooling",
+    "description": "Unofficial Cargo-like package manager, zero-Bazel build/prove/test driver, and source registry (maraca.dev) with Seed.toml/Seed.lock manifests and static binaries for x86-64 Linux and Apple Silicon macOS."
+  },
+  {
+    "title": "CS21B043/setup-rattle",
+    "url": "https://github.com/CS21B043/setup-rattle",
+    "category": "tools",
+    "author": "CS21B043 (Community)",
+    "date": "2026-12-19",
+    "tag": "GitHub Action",
+    "status": "tooling",
+    "description": "Unofficial GitHub Action for x86-64 Linux runners that installs a SHA-256-checked prebuilt compiler (upstream 3237c1496), caches stdlib proofs, and runs proved builds in CI."
   },
   {
     "title": "BastianMIllan/rattlesnake",
@@ -78,6 +110,7 @@
     "author": "Bastian Milan (@Kvothe_Web3)",
     "date": "2026-12-19",
     "tag": "Verified VM",
+    "status": "has-proofs",
     "description": "Solana sBPF (v0 & v3) interpreter and verifier written in Rattle with a machine-checked proof matching a formal sBPF spec — 0 diffs across 16.5M+ Agave 4.3.2 runs, companion research paper at rattlesnake.codes, and praised by co-creator Sujay Jayakar. Research project; not audited."
   },
   {
@@ -87,6 +120,7 @@
     "author": "Andrew (@bndrw88)",
     "date": "2026-12-19",
     "tag": "3D Engine",
+    "status": "unproved",
     "description": "Viral 1.35 MB scripted 3D modeling and path-traced rendering engine for coding agents written in Rattle (513K+ views on X). Author reports 189× faster builds than Blender and 1.8× faster than Sculta (preliminary, unverified benchmarks)."
   },
   {
@@ -105,6 +139,7 @@
     "author": "bebu (@bebuu_ai)",
     "date": "2026-12-19",
     "tag": "Benchmark",
+    "status": "unproved",
     "description": "Single-file BFS maze solver compiled untouched by both rustc and Rattle (--unproved via unofficial build on WSL), reporting 241 ms vs. 465 ms across 250K runs."
   },
   {
@@ -114,7 +149,68 @@
     "author": "oh-meh (Community)",
     "date": "2026-12-19",
     "tag": "Prebuilt",
+    "status": "untrusted-binary",
     "description": "Unofficial prebuilt x86-64 Linux binaries of the Rattle compiler to skip the 4–6 hours bootstrap. Caution: unverified third-party binaries break the reproducible bootstrap trust chain — use in a disposable sandbox only."
+  },
+  {
+    "title": "mikamika06/rattleup",
+    "url": "https://github.com/mikamika06/rattleup",
+    "category": "tools",
+    "author": "mikamika06 (Community)",
+    "date": "2026-12-18",
+    "tag": "Installer",
+    "status": "untrusted-binary",
+    "description": "Unofficial prebuilt installer for x86-64 Linux Rattle compiler + stdlib proofs (upstream 3237c1496) and macOS/Linux AnTT binaries. Third-party binary distribution — verify SHA-256 against independent bootstraps in anthropics/rattle#13."
+  },
+  {
+    "title": "mikamika06/hiss",
+    "url": "https://github.com/mikamika06/hiss",
+    "category": "tools",
+    "author": "mikamika06 (Community)",
+    "date": "2026-12-18",
+    "tag": "Build Tool",
+    "status": "tooling",
+    "description": "Unofficial Cargo-like zero-Bazel build tool (hiss new, build, run, test) that invokes the Rattle compiler and proof-checking steps directly; ships static x86-64 Linux binaries."
+  },
+  {
+    "title": "mikamika06/rattle-wasm",
+    "url": "https://github.com/mikamika06/rattle-wasm",
+    "category": "tools",
+    "author": "mikamika06 (Community)",
+    "date": "2026-12-18",
+    "tag": "Wasm Backend",
+    "status": "unproved",
+    "description": "Unofficial WebAssembly backend translating Rattle MIR into .wasm modules for browser execution, with a playable browser demo. Unverified: no proof covers emitted Wasm code."
+  },
+  {
+    "title": "ohernandezdev/rattlekit",
+    "url": "https://github.com/ohernandezdev/rattlekit",
+    "category": "tools",
+    "author": "ohernandezdev (Community)",
+    "date": "2026-12-18",
+    "tag": "LSP / Editor",
+    "status": "tooling",
+    "description": "Unofficial language server and linter for Rattle with VS Code, Neovim, Helix, Zed, Emacs, and JetBrains support, surfacing open proof goals inline next to source lines."
+  },
+  {
+    "title": "EuanSmith2/rattle-assure",
+    "url": "https://github.com/EuanSmith2/rattle-assure",
+    "category": "tools",
+    "author": "EuanSmith2 (Community)",
+    "date": "2026-12-18",
+    "tag": "Auditing",
+    "status": "tooling",
+    "description": "Unofficial Python static auditor that surfaces unproved targets, axioms, foreign contracts, and misleading contract patterns (with --base REF regression checks); inspects files only and does not run AnTT."
+  },
+  {
+    "title": "dhruvildarji/rattle-audit",
+    "url": "https://github.com/dhruvildarji/rattle-audit",
+    "category": "tools",
+    "author": "dhruvildarji (Community)",
+    "date": "2026-12-18",
+    "tag": "Auditing",
+    "status": "tooling",
+    "description": "Unofficial contract review and mutation-testing toolkit (rattle-audit and rattle-mutate) that lists human-reviewed contracts and mutates function bodies to find weak specs that still pass proving."
   },
   {
     "title": "TraceMachina/rules_rattle",
@@ -123,6 +219,7 @@
     "author": "Marcus Eagan (@MarcusForPeace)",
     "date": "2026-12-18",
     "tag": "Bazel",
+    "status": "tooling",
     "description": "Community Bazel ruleset (published Dec 18) for integrating and building Rattle targets outside the upstream monorepo."
   },
   {
@@ -132,6 +229,7 @@
     "author": "Bollish (@Bollish)",
     "date": "2026-12-18",
     "tag": "Auditing",
+    "status": "tooling",
     "description": "Contract diff and review scanner that inspects Rattle contracts at a Git revision — surfaced a symlink-scoping blind spot during a local zlib replay."
   },
   {
@@ -141,6 +239,7 @@
     "author": "gabriel (@g_br_l)",
     "date": "2026-12-18",
     "tag": "Example",
+    "status": "has-proofs",
     "description": "Minimal community example implementing FizzBuzz without modulo, machine-checked to match its reference definition."
   },
   {
