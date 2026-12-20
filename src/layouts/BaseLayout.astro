@@ -12,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like, dependently-typed language and the AnTT proof assistant.',
+  description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like systems language paired with the dependently-typed AnTT proof assistant.',
   noindex = false,
   ogImage = '/og.png',
   jsonLd,
@@ -22,6 +22,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL(ogImage, Astro.site);
 const currentPath = Astro.url.pathname;
 const starsFormatted = repoStatus.stars.toLocaleString('en-US');
+const forksFormatted = repoStatus.forks.toLocaleString('en-US');
+const fetchedDate = repoStatus.fetchedAt.slice(0, 10);
 
 const navItems = [
   { href: '/guide/', label: '/guide' },
@@ -112,7 +114,7 @@ const navItems = [
             rel="noopener noreferrer"
             title="Upstream repository snapshot"
           >
-            {starsFormatted}★ · {repoStatus.forks} forks · {repoStatus.snapshotDate}
+            {starsFormatted}★ · {forksFormatted} forks · {fetchedDate}
           </a>
           <button
             type="button"

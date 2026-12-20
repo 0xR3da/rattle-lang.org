@@ -31,6 +31,11 @@ const timeline = [
     title: 'rattle-lang.org community guide launched',
     detail: 'Independent field guide and PR-open ecosystem index hosted under github.com/rattle-community.',
   },
+  {
+    date: '2026-12-19',
+    title: '20K+ GitHub stars, first verified VM/3D ports & creator clarifications',
+    detail: 'anthropics/rattle passed 20,300 stars. Community projects Bob (3D engine), rattlesnake (proved Solana sBPF interpreter), leanVM-rattle, and Rust/Verus benchmarks launched on X; @sujayakar314 clarified const generics vs. AnTT dependent types, Modal workflows, and an intro to Arm’s formal methods team.',
+  },
 ];
 
 function tagCls(cat: string): string {
@@ -38,6 +43,13 @@ function tagCls(cat: string): string {
   if (cat === 'official') return 'tag tag-ok';
   if (cat === 'tools') return 'tag tag-warn';
   return 'tag';
+}
+
+function slugify(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 const jsonLd = [
@@ -54,7 +66,7 @@ const jsonLd = [
     '@type': 'CollectionPage',
     name: 'Rattle Ecosystem Index & Weekly Log',
     description:
-      'PR-driven directory of day-1 Rattle tools, Bazel rules, contract scanners, bug analyses, Lean Zulip discussions, and upstream resources.',
+      'PR-open index of Rattle tools (rattlesnake, Bob, leanVM-rattle), Rust/Verus benchmarks, Bazel rules, bug audits, and technical discussions.',
     url: 'https://rattle-lang.org/ecosystem/',
   },
 ];
@@ -62,7 +74,7 @@ const jsonLd = [
 
 <BaseLayout
   title="Rattle Ecosystem Index & Weekly Log | rattle-lang.org"
-  description="PR-driven directory of day-1 Rattle tools, Bazel rules, contract scanners, bug analyses, Lean Zulip discussions, and upstream resources."
+  description="PR-open index of Rattle tools (rattlesnake, Bob, leanVM-rattle), Rust/Verus benchmarks, Bazel rules, bug audits, and technical discussions."
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
@@ -120,7 +132,7 @@ const jsonLd = [
           <tbody>
             {
               ecosystem.map((item) => (
-                <tr class="eco-row" data-category={item.category}>
+                <tr id={slugify(item.title)} class="eco-row" data-category={item.category}>
                   <td class="mono-key" style="white-space:normal; min-width:200px;">
                     <a href={item.url} target="_blank" rel="noopener noreferrer">
                       {item.title} ↗
@@ -172,20 +184,28 @@ const jsonLd = [
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const rows = document.querySelectorAll<HTMLElement>('.eco-row');
 
+  const applyFilter = (target: string) => {
+    buttons.forEach((b) => {
+      const active = (b.dataset.filter || 'all') === target;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    rows.forEach((row) => {
+      const show = target === 'all' || row.dataset.category === target;
+      row.style.display = show ? '' : 'none';
+    });
+  };
+
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const target = btn.dataset.filter || 'all';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      rows.forEach((row) => {
-        const show = target === 'all' || row.dataset.category === target;
-        row.style.display = show ? '' : 'none';
-      });
+      applyFilter(btn.dataset.filter || 'all');
     });
   });
+
+  const initialCat = new URLSearchParams(window.location.search).get('category');
+  if (initialCat && ['tools', 'audits', 'discussions', 'official'].includes(initialCat)) {
+    applyFilter(initialCat);
+  }
 </script>
 
 <style>
@@ -224,6 +244,10 @@ const jsonLd = [
     color: var(--accent);
     box-shadow: inset 0 -2px 0 var(--accent);
     font-weight: 600;
+  }
+
+  .eco-row {
+    scroll-margin-top: 72px;
   }
 
   .eco-author {

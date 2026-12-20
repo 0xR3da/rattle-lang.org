@@ -128,7 +128,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         status: 'verified',
         statusLabel: 'Decouples heuristics',
         whatItDoes:
-          'Before emitting a back-reference token, any compression heuristic must prove two things: there is buffer space left (`self.old.room > 0`), and `(distance, len)` actually matches the upcoming input bytes.',
+          'Before emitting a back-reference token, any compression heuristic must prove two things: there is buffer space left (`self.old.room > 0`), and `(distance, len)` actually matches the upcoming input bytes. This “gatekeeper pattern” keeps zlib’s proof overhead down to ~1.8× lines of proof per line of code (vs. ~16× in `unsafe` `Vec`).',
         provedVsTrusted:
           'A weak heuristic might produce a bigger compressed file, but AnTT guarantees it can never emit invalid data that fails to decompress.',
         takeaway: 'You don’t need to verify every optimization heuristic — just the invariant that keeps output valid.',
@@ -154,7 +154,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         whatItDoes:
           'Switching between `Kernels::None` and `Kernels::Avx512` (or between the three zlib variants in `BUILD.bazel`) changes zero proofs above this contract.',
         provedVsTrusted:
-          'The inline x86-64 assembly is verified against the repo’s x86-64 model. Benchmark context: the "~1.5x faster than libdeflate" number is specifically for decompression on Anthropic’s preliminary Silesia/Canterbury test run.',
+          'The inline x86-64 assembly is verified against the repo’s x86-64 model. Benchmark context: the “~1.5× faster than `libdeflate`” number is specifically for whole-file decompression on Anthropic’s preliminary Silesia/Canterbury test run (fresh 4 KB inputs drop to ~0.2–0.36×, and there is no streaming API yet).',
         takeaway: 'Strong contract boundaries make aggressive low-level optimization much easier to trust.',
       },
     ],
@@ -166,7 +166,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     badge: 'Walkthrough 03 · Spec vs. Intent Case Study',
     title: 'Three bugs in the verified parser (modulovalue)',
     subtitle:
-      'A practical lesson from day 1: proving a parser matches its formal grammar still can’t catch cases where the grammar itself wasn’t what the authors meant.',
+      'A practical lesson from Dec 18, 2026: proving a parser matches its formal grammar still can’t catch cases where the grammar itself wasn’t what the authors meant.',
     sourceLabel: 'modulovalue.com/blog/bugs-in-a-verified-parser/',
     sourceUrl: 'https://modulovalue.com/blog/bugs-in-a-verified-parser/',
     filename: 'minimal-repros/parser_bugs.rt',
@@ -226,5 +226,64 @@ export const WALKTHROUGHS: Walkthrough[] = [
     ],
     footerNote:
       'All three minimal examples and their passing controls come from Modestas Valauskas’s Dec 2026 write-up.',
+  },
+  {
+    id: 'rattlesnake-sbpf',
+    badge: 'Walkthrough 04 · Community Verified VM & Spec Testing',
+    title: 'rattlesnake — Proving a Solana sBPF interpreter against its spec',
+    subtitle:
+      'A Dec 19, 2026 community project showing the complete verification workflow: prove the Rattle implementation equals a formal spec, then differentially fuzz the spec against production software.',
+    sourceLabel: 'github.com/BastianMIllan/rattlesnake',
+    sourceUrl: 'https://github.com/BastianMIllan/rattlesnake',
+    filename: 'rattlesnake/src/lib.rt (entry contract)',
+    lines: [
+      { num: 1, text: '#[total]' },
+      { num: 2, text: 'pub fn run_v3(prog, text, funcs, sys, budget, entry, regs, mem)' },
+      { num: 3, text: '    ensures { result ≡ sbpf.run v3 prog text funcs sys budget entry regs mem }' },
+      { num: 4, text: '{' },
+      { num: 5, text: '    // Verified sBPF v0/v3 interpreter, ELF loader, verifier, metering & 11 syscalls' },
+      { num: 6, text: '    // Differential check: 16.5M+ bug-hunt runs vs. Agave 4.3.2 -> 0 differences' },
+      { num: 7, text: '}' },
+    ],
+    steps: [
+      {
+        id: 'sbpf-total',
+        label: '1. Total VM execution',
+        highlightLines: [1, 2],
+        status: 'verified',
+        statusLabel: 'No panics / UB',
+        whatItDoes:
+          'Marks the sBPF interpreter entry point total: for every input program, memory layout, and compute budget, execution must terminate cleanly without panicking or triggering undefined behavior.',
+        provedVsTrusted:
+          'Checked by AnTT over MIR and lowered through Rattle’s verified x86-64 backend. As with all Rattle programs, Rattle’s research-preview TCB (frontend, fast kernel, stack-overflow caveat) still applies.',
+        takeaway: 'Metered VM interpreters are a natural fit for #[total] because compute budgets bound loops statically.',
+      },
+      {
+        id: 'sbpf-ensures',
+        label: '2. Spec equivalence',
+        highlightLines: [3],
+        status: 'verified',
+        statusLabel: 'Re-checked every build',
+        whatItDoes:
+          'Asserts exact behavioral equivalence (`≡`) against the formal `sbpf.run` model: identical exit or fault, registers, memory bytes, compute units, and logs across sBPF v0/v3, the verifier, and 11 syscalls.',
+        provedVsTrusted:
+          'AnTT re-verifies this contract on every build, and the author reports 0.72×–0.98× the runtime of Agave’s own Rust interpreter across 12 benchmarked programs (Agave’s JIT remains faster).',
+        takeaway: 'A single top-level equivalence contract lets readers audit what the entire VM promises without reading every proof file.',
+      },
+      {
+        id: 'sbpf-fuzz',
+        label: '3. Fuzzing the spec itself',
+        highlightLines: [5, 6],
+        status: 'trusted',
+        statusLabel: 'Validates spec vs. reality',
+        whatItDoes:
+          'As the author notes, “a proof only shows that the code matches the spec.” To test whether `sbpf.run` matches Solana’s real runtime, they ran 16.5M+ bug-hunt executions, 40,730 damaged ELFs, SPL programs, and `lean-svm` examples against Agave 4.3.2 with 0 diffs.',
+        provedVsTrusted:
+          'Differential fuzzing does not mathematically prove spec equivalence against Agave, and rattlesnake is an independent, unaudited research project — not affiliated with Anthropic or Anza.',
+        takeaway: 'Formal proofs eliminate implementation bugs; differential testing against a reference oracle is how you catch spec bugs.',
+      },
+    ],
+    footerNote:
+      'Contract snippet and test figures come from Bastian Milan’s Dec 19, 2026 announcement and companion paper at rattlesnake.codes.',
   },
 ];

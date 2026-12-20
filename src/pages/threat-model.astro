@@ -17,9 +17,10 @@ const jsonLd = [
     headline: 'Rattle Threat Model, Known Holes & Audit Log',
     description:
       'Plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack-overflow aborts, known soundness holes, and audits.',
+    image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-18',
+    dateModified: '2026-12-19',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
 ];
@@ -70,6 +71,18 @@ const jsonLd = [
         <p>
           Anthropic states both Rattle and AnTT have <strong>known holes</strong> and shouldn’t be
           used for production deployments or checking untrusted/malicious code.
+        </p>
+      </div>
+
+      <div class="callout" style="margin-top:1rem;">
+        <div class="callout-title">[COMMUNITY SAFETY] Unofficial binaries &amp; impersonation accounts</div>
+        <p>
+          <strong>1) Prebuilt binaries:</strong> Running unofficial third-party compiler builds
+          (such as <code>oh-meh/rattle-unofficial-build</code>) bypasses Rattle’s reproducible
+          two-stage bootstrap — treat them as untrusted and sandbox-only.
+          <strong>2) Social impersonation:</strong> Anthropic has <strong>no official Rattle X
+          account or crypto token</strong>; treat lookalike accounts (e.g. <code>@RattleClient</code>)
+          as unaffiliated third parties.
         </p>
       </div>
 
@@ -140,7 +153,7 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–19, 2026)</h3>
           <ul>
             <li>
               <strong><a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener noreferrer">modulovalue — 3 verified parser bugs</a>:</strong>
@@ -157,6 +170,20 @@ const jsonLd = [
               <strong><a href="https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207" target="_blank" rel="noopener noreferrer">Lean Zulip — trusting an AI-written proof assistant</a>:</strong>
               Discusses how to build independent confidence when a new kernel and elaborator don’t
               yet have separate re-implementations.
+            </li>
+            <li>
+              <strong><a href="https://x.com/txyyss/status/2134310906272374926" target="_blank" rel="noopener noreferrer">Dependent types vs. const generics</a>:</strong>
+              PL researchers flagged that only <strong>AnTT</strong> is dependently typed;
+              <a href="https://x.com/sujayakar314/status/2134300707994173684" target="_blank" rel="noopener noreferrer">Sujay Jayakar confirmed</a>
+              Rattle core uses Rust-style const generics so runtime effects stay explicit.
+            </li>
+            <li>
+              <strong>Validating specs beyond proofs:</strong>
+              Because proofs only check code against specs, combine Anthropic’s
+              <code>skills/</code> <strong>mutation-testing trick</strong> (deliberately break
+              bodies to verify proofs fail) with differential fuzzing — e.g.
+              <a href="/walkthroughs/#rattlesnake-sbpf"><code>rattlesnake</code>’s 16.5M runs</a>
+              checking its formal sBPF spec against Solana’s Agave 4.3.2.
             </li>
           </ul>
         </div>

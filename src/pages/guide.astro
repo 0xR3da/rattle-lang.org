@@ -13,20 +13,21 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'Rattle Field Guide: Setup & Architecture',
+    headline: 'Rattle Setup, Architecture & Repo Guide',
     description:
-      'Practical guide to anthropics/rattle: repo layout, crate structure, x86-64 Linux AVX2 bootstrap requirements, missing features, and Agent Skills.',
+      'Guide to anthropics/rattle: repo layout, crate structure, proof ratios, x86-64 Linux & Mac/ARM setup options, missing features, and Agent Skills.',
+    image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/guide/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-18',
+    dateModified: '2026-12-19',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
 ];
 ---
 
 <BaseLayout
-  title="Rattle Field Guide: Setup & Architecture | rattle-lang.org"
-  description="Practical guide to anthropics/rattle: repo layout, crate structure, x86-64 Linux AVX2 bootstrap requirements, missing features, and Agent Skills."
+  title="Rattle Setup, Architecture & Repo Guide | rattle-lang.org"
+  description="Guide to anthropics/rattle: repo layout, crate structure, proof ratios, x86-64 Linux & Mac/ARM setup options, missing features, and Agent Skills."
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
@@ -150,24 +151,62 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+      <div class="callout" style="margin-bottom:0;">
+        <div class="callout-title">[REPO RATIO] 75% proof files vs. 6% Rattle code</div>
+        <p>
+          A file-level inspection of <code>anthropics/rattle</code> shows roughly <strong>75%
+          proof files</strong> and <strong>6% <code>.rt</code> source</strong>. Proof overhead
+          splits sharply by pattern: high-level safe apps like <code>zlib</code> and the ray tracer
+          average ~1.8× proof lines per line of code (by funneling unproved heuristics through a
+          verified gatekeeper), whereas low-level <code>unsafe</code> primitives like
+          <code>Vec</code> jump to ~16×.
+        </p>
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <h2>Hardware &amp; bootstrap requirements</h2>
+      <h2>Hardware, bootstrap &amp; how to try Rattle today</h2>
       <p class="section-lead">
-        There are no prebuilt binaries yet, and only x86-64 Linux with AVX2 is supported. If you’re
-        on macOS or ARM64, spinning up a temporary x86-64 Linux cloud VM for a few hours is much
-        easier than local emulation.
+        There are no official prebuilt binaries yet, and full compilation only targets x86-64 Linux
+        with AVX2. Depending on your machine, you have three practical options:
       </p>
+
+      <div class="rule-grid rule-grid-3" style="margin-bottom:1.25rem;">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[OPTION 1 · TRUSTED]</span>
+          <h3 style="margin-top:0.4rem;">Bootstrap on x86-64 Linux</h3>
+          <ul style="margin-bottom:0;">
+            <li><strong>Specs:</strong> 32 GiB RAM, 12+ cores, <strong>4–6 hours</strong></li>
+            <li><strong>Post-bootstrap:</strong> 16 GiB RAM, ~10 GiB disk, ~5 min first stdlib check</li>
+            <li><strong>Mac / ARM tip:</strong> Co-creator Sujay Jayakar recommends <strong>Modal</strong> (or a cloud x86-64 VM) for one-off runs.</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-warn">[OPTION 2 · MAC / ARM]</span>
+          <h3 style="margin-top:0.4rem;">Build <code>antt</code> alone locally</h3>
+          <ul style="margin-bottom:0;">
+            <li><strong>Proof checker only:</strong> Community testers compiled <code>antt</code> (Rust) directly on Apple Silicon (M-series) to inspect and run proofs.</li>
+            <li><strong>Zero setup:</strong> Read our <a href="/walkthroughs/">4 interactive walkthroughs</a> and <code>.rt</code> examples on GitHub.</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-err">[OPTION 3 · SANDBOX ONLY]</span>
+          <h3 style="margin-top:0.4rem;">Unofficial prebuilt binaries</h3>
+          <ul style="margin-bottom:0;">
+            <li><strong>Community build:</strong> <a href="https://github.com/oh-meh/rattle-unofficial-build" target="_blank" rel="noopener noreferrer"><code>oh-meh/rattle-unofficial-build</code></a> provides x86-64 Linux binaries (usable in WSL/Linux) to skip the 4–6 hours wait.</li>
+            <li><strong>Caution:</strong> Untrusted third-party binaries break the reproducible bootstrap chain — use in a disposable sandbox only.</li>
+          </ul>
+        </div>
+      </div>
 
       <div class="rule-grid rule-grid-2" style="margin-bottom:1.25rem;">
         <div class="rule-cell">
           <h3>Running Rattle after bootstrap</h3>
           <ul>
             <li><strong>Target:</strong> x86-64 Linux with <strong>AVX2</strong> (no glibc)</li>
-            <li><strong>Resources:</strong> 16 GiB RAM, ~10 GB free disk</li>
+            <li><strong>Resources:</strong> 16 GiB RAM, ~10 GiB free disk</li>
             <li><strong>Tools:</strong> <code>gcc</code>, Bazelisk as <code>bazel</code>, network access</li>
             <li><strong>First build:</strong> checking logic &amp; stdlib takes ~5 min on 12 cores</li>
           </ul>
@@ -183,7 +222,7 @@ const jsonLd = [
         </div>
       </div>
 
-      <pre class="code-block"><code># From rattle/ after bootstrapping (4–6h on 12 cores / 32 GiB RAM)
+      <pre class="code-block"><code># From rattle/ after bootstrapping (4–6 hours on 12 cores / 32 GiB RAM)
 echo hello | bazel run //tests/programs/cat
 bazel test //tests/runner/stack:stack_test</code></pre>
 
@@ -234,13 +273,27 @@ bazel test //tests/runner/stack:stack_test</code></pre>
         <code>AGENTS.md</code> and <code>CLAUDE.md</code> files to help coding agents write Rattle
         and AnTT proofs.
       </p>
-      <div class="callout">
-        <div class="callout-title">[TIP] Keep humans in the loop on specs</div>
-        <p>
-          If an agent generates <em>both</em> the implementation and <code>specs/</code> from the
-          same prompt, a proof only confirms the code matches what the agent guessed. Use agents to
-          write proofs that satisfy specs you’ve reviewed yourself.
-        </p>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[AGENT CHECK]</span>
+          <h3 style="margin-top:0.4rem;">Confirm <code>SKILL.md</code> is actually loaded</h3>
+          <p style="margin:0;">
+            Several developers on X reported coding agents simulating Rattle in JavaScript instead
+            of compiling real <code>.rt</code> crates. Co-creator Sujay Jayakar’s first debug
+            question: verify your agent explicitly loads <code>skills/rattle/SKILL.md</code> and
+            <code>skills/antt/SKILL.md</code> before writing code.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-warn">[SPEC MUTATION TEST]</span>
+          <h3 style="margin-top:0.4rem;">Break the body to test your spec</h3>
+          <p style="margin:0;">
+            If an agent writes <em>both</em> the implementation and <code>specs/</code> from one
+            prompt, a green proof only confirms the code matches what the agent guessed. Rattle’s
+            own Agent Skills instruct agents to <strong>deliberately break function bodies after
+            proofs pass</strong> — if the proof still compiles, your spec is too weak.
+          </p>
+        </div>
       </div>
     </div>
   </section>

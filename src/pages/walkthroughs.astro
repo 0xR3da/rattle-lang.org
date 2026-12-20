@@ -15,32 +15,34 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'Rattle Code Walkthroughs: Contracts & Parser Bugs',
+    headline: 'Rattle Code Walkthroughs: Contracts, VMs & Parser Bugs',
     description:
-      'Annotated step-throughs of Rattle’s Vec::at bounds checks, zlib Blocks::repeat with inline AVX-512, and modulovalue’s three verified-parser bugs.',
+      'Annotated Rattle walkthroughs: Vec::at bounds checks, zlib AVX-512, three parser bugs, and rattlesnake’s verified Solana sBPF contract.',
+    image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/walkthroughs/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-18',
+    dateModified: '2026-12-19',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
 ];
 ---
 
 <BaseLayout
-  title="Rattle Code Walkthroughs: Contracts & Bugs | rattle-lang.org"
-  description="Annotated step-throughs of Rattle’s Vec::at bounds checks, zlib Blocks::repeat with inline AVX-512, and modulovalue’s three verified-parser bugs."
+  title="Rattle Code Walkthroughs: Contracts & VMs | rattle-lang.org"
+  description="Annotated Rattle walkthroughs: Vec::at bounds checks, zlib AVX-512, three parser bugs, and rattlesnake’s verified Solana sBPF contract."
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — ANNOTATED WALKTHROUGHS</span>
-        <span>3 PRE-COMPUTED EXAMPLES</span>
+        <span>4 PRE-COMPUTED EXAMPLES</span>
       </div>
       <h1>Read real <code>.rt</code> &amp; <code>.antt</code> code, step by step</h1>
       <p>
-        Three annotated examples showing how Rattle eliminates bounds checks, verifies inline
-        AVX-512 behind a clean contract, and where formal proofs still miss intent bugs.
+        Four annotated examples showing how Rattle eliminates bounds checks, verifies inline
+        AVX-512 behind a gatekeeper contract, where formal proofs still miss intent bugs, and how
+        community projects pair proofs with differential spec testing.
       </p>
     </div>
   </section>

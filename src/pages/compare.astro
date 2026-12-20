@@ -16,26 +16,42 @@ const jsonLd = [
     mainEntity: [
       {
         '@type': 'Question',
+        name: 'Is Rattle faster than Rust?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'It depends on what you measure. Rattle achieves ~5–7× faster debug builds and 2–5 ms incremental edits by compiling generics once with runtime witness tables and patching binaries in place. At runtime, Rattle can beat Rust on bounds-heavy loops where compile-time proofs delete safety checks LLVM keeps (and on whole-file zlib decompression at ~1.5× libdeflate), while Rust and LLVM still win when both compilers perform identical work.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Is Rattle itself dependently typed?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Not in executable runtime code. Co-creator Sujay Jayakar clarified on Dec 19, 2026 that Rattle core uses Rust-style const generics (with generic constant items planned) so runtime behavior stays explicit, while AnTT is the dependently-typed proof language used for specs and proofs.',
+        },
+      },
+      {
+        '@type': 'Question',
         name: 'Why a new language instead of Rust?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Creator Sujay Jayakar explained that Rattle was designed to be formalized from the very beginning with a verified compiler. Retrofitting a verified O3 backend onto all of Rust and LLVM is much harder, though Rattle includes a Rust dialect for contract-free memory-safety checks.',
+          text: 'Co-creator Sujay Jayakar explained that Rattle was designed to be formalized from the very beginning with a verified compiler, with an intentionally conservative surface language suited for writing and verifying other languages’ compiler backends and runtimes.',
         },
       },
       {
         '@type': 'Question',
-        name: 'Why build AnTT instead of using Lean?',
+        name: 'Why build AnTT & Cartesian cubical type theory instead of Lean 4?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'AnTT emphasizes predictable bidirectional tactics with no mutable goal state, parallel caching per declaration, and Gratzer-style controlled unfolding from Cartesian cubical type theory, trading off Lean’s mature ecosystem and independent checkers.',
+          text: 'AnTT combines stateless bidirectional tactics, parallel per-declaration caching, and Gratzer-style controlled unfolding (as in cooltt). Cartesian cubical type theory also provides native function extensionality and univalence (like Cubical Agda, unlike Lean 4 or Bend) — trading off Lean 4’s mature ecosystem and independent checkers.',
         },
       },
       {
         '@type': 'Question',
-        name: 'Does Rattle run on macOS, ARM64, or WebAssembly?',
+        name: 'Does Rattle run on macOS, ARM64, WASM, or bare metal?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Not yet. Only x86-64 Linux with AVX2 is supported today, though the creators hinted at future WebAssembly and aarch64 work.',
+          text: 'Not yet. Only x86-64 Linux with AVX2 is supported today (though AnTT alone can compile on Apple Silicon). Sujay Jayakar recommended Modal for one-off x86 compute, accepted an intro to Arm’s formal methods team for an official aarch64 model, and hinted at future WebAssembly and freestanding targets.',
         },
       },
       {
@@ -43,7 +59,7 @@ const jsonLd = [
         name: 'Who built Rattle?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Rattle was built at Anthropic by Sujay Jayakar, Ben Driscoll, and Rohan Yadav, drawing heavily on Stanford’s morphic-lang.org research.',
+          text: 'Rattle was built at Anthropic by Sujay Jayakar (former founder of Convex), Ben Driscoll, and Rohan Yadav, drawing heavily on Stanford’s morphic-lang.org research and academic RustBelt/Iris foundations.',
         },
       },
       {
@@ -51,15 +67,15 @@ const jsonLd = [
         name: 'Why does GitHub say ~90% Rust?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'GitHub Linguist does not recognize .rt files yet. The Rust percentage comes from AnTT (written as a Rust library) and tooling/tests, not from Rattle wrapping rustc.',
+          text: 'GitHub Linguist does not recognize .rt files yet. The Rust percentage comes from AnTT (written as a Rust library) and tooling/tests — not from Rattle wrapping rustc.',
         },
       },
       {
         '@type': 'Question',
-        name: 'Isn’t there already an R package called Rattle?',
+        name: 'Is there an official Rattle X account or crypto token?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes — the unrelated Rattle GUI data-mining package for R lives at rattle.togaware.com.',
+          text: 'No. Anthropic has no official Rattle X account or token — treat third-party lookalike accounts as unaffiliated. Official updates come from github.com/anthropics/rattle and the creators directly.',
         },
       },
     ],
@@ -68,28 +84,139 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Rattle vs. Rust, Verus, Lean 4 & CompCert | rattle-lang.org"
-  description="Side-by-side comparison of Anthropic’s Rattle with Rust, Verus/Kani, Lean 4, and CompCert/CakeML — plus technical FAQ from X, HN, and Zulip."
+  title="Rattle vs. Rust, Verus, Lean 4 & Bend | rattle-lang.org"
+  description="Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ."
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE</span>
+        <span>VERIFICATION LANDSCAPE · UPDATED 2026-12-19</span>
       </div>
-      <h1>How Rattle compares</h1>
+      <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
-        “Why a new language instead of Rust + Verus or Lean?” is the first thing most engineers
-        ask. Rattle draws directly on decades of programming-languages research — here’s how it
-        lines up with the tools you may already know.
+        “Can Rattle replace Rust?” and “Why build Rattle + AnTT instead of Rust + Verus or Lean 4?”
+        are the top questions across X and Hacker News. Here is the engineering breakdown —
+        separated from launch hype.
       </p>
+    </div>
+  </section>
+
+  <section class="section" id="rattle-vs-rust">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">DEEP DIVE: RATTLE VS. RUST</h2>
+        <span>COMPILE SPEED · RUNTIME · VERIFICATION</span>
+      </div>
+      <p class="section-lead">
+        Rattle’s surface syntax looks almost identical to Rust, but it optimizes for a different
+        trade-off: <strong>fast incremental iteration</strong> and
+        <strong>machine-checked proofs down to x86-64 bytes</strong>, rather than Rust’s mature
+        multi-platform LLVM ecosystem.
+      </p>
+
+      <div class="rule-grid rule-grid-2" style="margin-bottom:1.5rem;">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[COMPILE SPEED]</span>
+          <h3 style="margin-top:0.4rem;">Why debug builds are ~5–7× faster than <code>rustc</code></h3>
+          <p style="margin:0;">
+            Instead of monomorphizing (duplicating) every generic function for each concrete type
+            and relinking from scratch, Rattle compiles generics once using
+            <strong>runtime witness tables</strong> and <strong>patches the compiled binary in
+            place</strong> — enabling 2–5 ms incremental edits (~100 ms edit-to-binary loop). The
+            trade-off: initial source bootstrap still takes <strong>4–6 hours on 32 GiB RAM</strong>,
+            and full AnTT proof checking adds verification time.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[RUNTIME SPEED]</span>
+          <h3 style="margin-top:0.4rem;">Proof-elided bounds checks vs. LLVM maturity</h3>
+          <p style="margin:0;">
+            Rattle wins when compile-time proofs let it <strong>delete runtime safety checks</strong>
+            that LLVM cannot automatically prove away (such as bounds checks in pointer-chasing,
+            BFS, Dijkstra, or binary-search hot loops), or via verified inline AVX-512
+            (whole-file <code>zlib</code> decompression ~1.5× <code>libdeflate</code>, though fresh
+            4 KB inputs drop to ~0.2–0.36×). <strong>Rust still wins</strong> when both compilers
+            must do the exact same work, thanks to LLVM’s decades of optimization passes.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[SYNTAX &amp; CODE SHARING]</span>
+          <h3 style="margin-top:0.4rem;">Same-file compatibility (with major gaps)</h3>
+          <p style="margin:0;">
+            Contract-free Rattle is close enough to Rust that community benchmarks like
+            <a href="https://github.com/bebuu-998/rust-vs-rattle-bfs" target="_blank" rel="noopener noreferrer"><code>rust-vs-rattle-bfs</code></a>
+            compiled the exact same BFS source file with both <code>rustc</code> and Rattle
+            (<code>--unproved</code>). However, Rattle currently has no Cargo/crates.io, no proc
+            macros, no <code>asm!</code>, no <code>union</code>, and targets x86-64 Linux AVX2 only.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-err">[VERIFICATION COST]</span>
+          <h3 style="margin-top:0.4rem;">Proof overhead &amp; production pick today</h3>
+          <p style="margin:0;">
+            Inside <code>anthropics/rattle</code>, roughly <strong>75% of files are proofs</strong>
+            and only <strong>6% are <code>.rt</code> code</strong>. Safe high-level apps
+            (<code>zlib</code>, ray tracer) need ~1.8× proof lines per code line via the gatekeeper
+            pattern, while <code>unsafe</code> primitives like <code>Vec</code> jump to ~16×.
+            <strong>Bottom line:</strong> for verified production Rust today, pick
+            <strong>Rust + Verus</strong>; treat Rattle as a research preview.
+          </p>
+        </div>
+      </div>
+
+      <h3>Community benchmark: binary search (Rust vs. Verus vs. Rattle)</h3>
+      <p class="section-lead" style="margin-bottom:1rem;">
+        Independent head-to-head test by
+        <a href="https://x.com/shreyanbr/status/2133987970768327043" target="_blank" rel="noopener noreferrer">Shreyan (<code>@shreyanbr</code>, Dec 18, 2026)</a>
+        planting two deliberate bugs in a binary search (4 million lookups):
+      </p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Toolchain</th>
+              <th>Planted Bugs Caught</th>
+              <th>Build / Proof Time</th>
+              <th>Runtime (4M lookups)</th>
+              <th>Trusted Base &amp; Practical Catch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">Plain Rust</td>
+              <td><span class="tag tag-err">[0 / 2]</span></td>
+              <td>0.16 s</td>
+              <td>193 ms</td>
+              <td>Memory-safe only; broken logic compiled cleanly and returned 0 matches.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rust + Verus</td>
+              <td><span class="tag tag-ok">[2 / 2]</span></td>
+              <td>1.6 s / edit (18 lines of spec)</td>
+              <td>201 ms</td>
+              <td>Trusts Z3 SMT solver, <code>rustc</code>, and LLVM; practical choice today.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rattle + AnTT</td>
+              <td><span class="tag tag-warn">[FULL COMPILER OOM]</span></td>
+              <td>AnTT checked 10,450 logic proofs in 3.8 s (4 threads)</td>
+              <td>Untested on 15 GiB host</td>
+              <td>Zero SMT solver in TCB; proves to x86-64 binary, but full bootstrap needs 32 GiB RAM (4–6 hours).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <h2>Side-by-side comparison</h2>
+      <h2>Side-by-side landscape comparison</h2>
       <div class="table-wrap">
         <table class="tbl">
           <thead>
@@ -106,7 +233,7 @@ const jsonLd = [
               <td class="mono-key">Rattle</td>
               <td>AI-assisted, verified systems code with fast builds</td>
               <td>MIR → x86-64 Linux ELF (frontend &amp; fast kernel trusted)</td>
-              <td>AnTT (Cartesian cubical type theory)</td>
+              <td>AnTT (Cartesian cubical type theory; funext &amp; univalence)</td>
               <td>x86-64 Linux AVX2 only · Research preview</td>
             </tr>
             <tr>
@@ -127,8 +254,15 @@ const jsonLd = [
               <td class="mono-key">Lean 4</td>
               <td>Math formalization &amp; verified functional code</td>
               <td>Kernel-checked proofs (independent checkers exist)</td>
-              <td>Dependent type theory</td>
+              <td>Dependent type theory (no native cubical univalence)</td>
               <td>Cross-platform · Mature community &amp; Mathlib</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Bend</td>
+              <td>Massively parallel functional + formal proofs</td>
+              <td>Functional terms &amp; proofs (HVM runtime)</td>
+              <td>Dependent types with primitive J-axiom equality</td>
+              <td>Parallel CPU/GPU research · Active development</td>
             </tr>
             <tr>
               <td class="mono-key">CompCert / CakeML</td>
@@ -140,6 +274,13 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+      <p style="font-size:0.86rem; margin-top:0.85rem; margin-bottom:0;">
+        PL researcher <a href="https://x.com/J_Svenningsson/status/2134282548175921486" target="_blank" rel="noopener noreferrer">Josef Svenningsson</a>
+        also notes parallel convergence across the ecosystem — including adding Rust-style
+        ownership to Lean and Jane Street exploring formal proofs for <strong>OxCaml</strong>.
+        (Looking for the unrelated R data-mining GUI called Rattle? That lives at
+        <a href="https://rattle.togaware.com/" target="_blank" rel="noopener noreferrer">rattle.togaware.com</a>.)
+      </p>
     </div>
   </section>
 
@@ -148,30 +289,57 @@ const jsonLd = [
       <h2>Common questions</h2>
       <div class="rule-grid rule-grid-2">
         <div class="rule-cell">
+          <h3>Is Rattle faster than Rust?</h3>
+          <p style="margin:0;">
+            <strong>It depends on what you measure.</strong> Rattle achieves ~5–7× faster debug
+            builds and 2–5 ms incremental edits by compiling generics once with runtime witness
+            tables and patching binaries in place. At runtime, Rattle can beat Rust on bounds-heavy
+            loops where compile-time proofs delete safety checks LLVM keeps (and on whole-file
+            <code>zlib</code> decompression at ~1.5× <code>libdeflate</code>), while Rust and LLVM
+            still win when both compilers perform identical work.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Is Rattle itself dependently typed?</h3>
+          <p style="margin:0;">
+            <strong>Not in executable runtime code.</strong> After PL researchers (including
+            <a href="https://x.com/txyyss/status/2134310906272374926" target="_blank" rel="noopener noreferrer">Shengyi Wang</a>)
+            pointed out that the README’s opening line can mislead readers, Sujay Jayakar clarified
+            on Dec 19, 2026 that <strong>Rattle core uses Rust-style const generics</strong> (with
+            generic constant items planned) so runtime behavior stays explicit, while
+            <strong>AnTT</strong> is the dependently-typed proof language used for specs and proofs.
+          </p>
+        </div>
+        <div class="rule-cell">
           <h3>Why a new language instead of Rust?</h3>
           <p style="margin:0;">
-            Creator Sujay Jayakar answered this on X: <em>“with rattle, we designed it to be
-            formalized from the very beginning with a verified compiler.”</em> Retrofitting a
-            verified O3 backend onto all of Rust and LLVM is much harder — though Rattle includes a
-            “Rust dialect” for contract-free memory-safety checks.
+            Co-creator Sujay Jayakar answered on X: <em>“with rattle, we designed it to be
+            formalized from the very beginning with a verified compiler.”</em> On Dec 19 he added
+            that the surface syntax is intentionally conservative so Rattle can serve as a
+            foundation for <strong>writing and verifying other languages’ compiler backends and
+            runtimes</strong>.
           </p>
         </div>
         <div class="rule-cell">
-          <h3>Why build AnTT instead of using Lean?</h3>
+          <h3>Why build AnTT &amp; Cartesian cubical type theory instead of Lean 4?</h3>
           <p style="margin:0;">
-            AnTT emphasizes predictable bidirectional tactics with <strong>no mutable goal
-            state</strong>, parallel caching per declaration, and Gratzer-style
-            <strong>controlled unfolding</strong> (borrowed from Cartesian cubical type theory, as
-            in <code>cooltt</code>). Lean researchers on Zulip noted the trade-off: building a new
-            proof assistant gives up Lean’s mature ecosystem and independent checkers.
+            AnTT combines stateless bidirectional tactics, parallel per-declaration caching, and
+            Gratzer-style <strong>controlled unfolding</strong> (as in <code>cooltt</code>). As
+            Bend author <a href="https://x.com/VictorTaelin/status/2134063086977888339" target="_blank" rel="noopener noreferrer">Victor Taelin</a>
+            highlighted, Cartesian cubical type theory also provides native
+            <strong>function extensionality and univalence</strong> (like Cubical Agda, unlike Lean
+            4 or Bend) — trading off Lean 4’s mature ecosystem and independent checkers.
           </p>
         </div>
         <div class="rule-cell">
-          <h3>Does it run on macOS, ARM64, or WebAssembly?</h3>
+          <h3>Does Rattle run on macOS, ARM64, WASM, or bare metal?</h3>
           <p style="margin:0;">
-            <strong>Not yet.</strong> Only x86-64 Linux with AVX2 works today. On Dec 18, Sujay
-            replied <em>“stay tuned :)”</em> to a WASM question and asked Lars Bergstrom for an
-            intro to Arm’s formal methods team regarding an official <code>aarch64</code> model.
+            <strong>Not yet.</strong> Only x86-64 Linux with AVX2 is supported today (though
+            <code>antt</code> alone can compile on Apple Silicon). Sujay Jayakar recommended
+            <strong>Modal</strong> for one-off x86 compute, accepted an intro from
+            <a href="https://x.com/larsberg_/status/2134046553002185002" target="_blank" rel="noopener noreferrer">Lars Bergstrom</a>
+            to Arm’s formal methods team for an official <code>aarch64</code> model, and replied
+            <em>“stay tuned :)”</em> on WebAssembly and freestanding/kernel targets.
           </p>
         </div>
         <div class="rule-cell">
@@ -180,7 +348,8 @@ const jsonLd = [
             Built <strong>at Anthropic</strong> by <strong>Sujay Jayakar</strong> (former founder
             of Convex), <strong>Ben Driscoll</strong>, and <strong>Rohan Yadav</strong>. Ben and
             Rohan did their PhDs in the same Stanford lab, drawing heavily on
-            <a href="https://morphic-lang.org" target="_blank" rel="noopener noreferrer">morphic-lang.org</a>.
+            <a href="https://morphic-lang.org" target="_blank" rel="noopener noreferrer">morphic-lang.org</a>
+            and academic RustBelt/Iris foundations.
           </p>
         </div>
         <div class="rule-cell">
@@ -192,10 +361,12 @@ const jsonLd = [
           </p>
         </div>
         <div class="rule-cell">
-          <h3>Isn’t there already an R package called Rattle?</h3>
+          <h3>Is there an official Rattle X account or crypto token?</h3>
           <p style="margin:0;">
-            Yes — the unrelated <strong>Rattle GUI</strong> data-mining package for R lives at
-            <a href="https://rattle.togaware.com/" target="_blank" rel="noopener noreferrer">rattle.togaware.com</a>.
+            <strong>No.</strong> Anthropic has no official Rattle X account or token — treat
+            third-party lookalike accounts as unaffiliated. Official updates come from
+            <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener noreferrer"><code>anthropics/rattle</code></a>
+            and the creators directly.
           </p>
         </div>
       </div>

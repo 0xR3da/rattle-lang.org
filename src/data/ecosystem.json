@@ -33,7 +33,7 @@
     "author": "Anthropic PBC",
     "date": "2026-12-17",
     "tag": "Docs",
-    "description": "Introduction to AnTT (pronounced 'ant'), the predicative Cartesian cubical type theory proof assistant backing Rattle contracts and proofs."
+    "description": "Introduction to AnTT (pronounced “ant”), the predicative Cartesian cubical type theory proof assistant backing Rattle contracts and proofs."
   },
   {
     "title": "Agent Skills: skills/rattle & skills/antt",
@@ -51,7 +51,52 @@
     "author": "Anthropic Frontier Red Team",
     "date": "2026",
     "tag": "Research",
-    "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle's AI-first verification thesis."
+    "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
+  },
+  {
+    "title": "BastianMIllan/rattlesnake",
+    "url": "https://github.com/BastianMIllan/rattlesnake",
+    "category": "tools",
+    "author": "Bastian Milan (@Kvothe_Web3)",
+    "date": "2026-12-19",
+    "tag": "Verified VM",
+    "description": "Solana sBPF (v0 & v3) interpreter and verifier written in Rattle with a machine-checked proof matching a formal sBPF spec — 0 diffs across 16.5M+ Agave 4.3.2 runs, companion research paper at rattlesnake.codes, and praised by co-creator Sujay Jayakar. Research project; not audited."
+  },
+  {
+    "title": "Bndrwe/bob",
+    "url": "https://github.com/Bndrwe/bob",
+    "category": "tools",
+    "author": "Andrew (@bndrw88)",
+    "date": "2026-12-19",
+    "tag": "3D Engine",
+    "description": "Viral 1.35 MB scripted 3D modeling and path-traced rendering engine for coding agents written in Rattle (513K+ views on X). Author reports 189× faster builds than Blender and 1.8× faster than Sculta (preliminary, unverified benchmarks)."
+  },
+  {
+    "title": "jiayaoqijia/leanVM-rattle",
+    "url": "https://github.com/jiayaoqijia/leanVM-rattle",
+    "category": "tools",
+    "author": "YQ (@yq_acc)",
+    "date": "2026-12-19",
+    "tag": "zkVM Port",
+    "description": "Early port of Ethereum’s leanVM from Rust (which used 550+ lines of unsafe) into Rattle to explore memory-safe zkVM execution."
+  },
+  {
+    "title": "bebuu-998/rust-vs-rattle-bfs",
+    "url": "https://github.com/bebuu-998/rust-vs-rattle-bfs",
+    "category": "tools",
+    "author": "bebu (@bebuu_ai)",
+    "date": "2026-12-19",
+    "tag": "Benchmark",
+    "description": "Single-file BFS maze solver compiled untouched by both rustc and Rattle (--unproved via unofficial build on WSL), reporting 241 ms vs. 465 ms across 250K runs."
+  },
+  {
+    "title": "oh-meh/rattle-unofficial-build (Untrusted Binary)",
+    "url": "https://github.com/oh-meh/rattle-unofficial-build",
+    "category": "tools",
+    "author": "oh-meh (Community)",
+    "date": "2026-12-19",
+    "tag": "Prebuilt",
+    "description": "Unofficial prebuilt x86-64 Linux binaries of the Rattle compiler to skip the 4–6 hours bootstrap. Caution: unverified third-party binaries break the reproducible bootstrap trust chain — use in a disposable sandbox only."
   },
   {
     "title": "TraceMachina/rules_rattle",
@@ -60,7 +105,7 @@
     "author": "Marcus Eagan (@MarcusForPeace)",
     "date": "2026-12-18",
     "tag": "Bazel",
-    "description": "Day-1 community Bazel ruleset for integrating and building Rattle targets outside the upstream monorepo."
+    "description": "Community Bazel ruleset (published Dec 18) for integrating and building Rattle targets outside the upstream monorepo."
   },
   {
     "title": "TheTradoor/rattle-contract-review",
@@ -69,7 +114,7 @@
     "author": "Bollish (@Bollish)",
     "date": "2026-12-18",
     "tag": "Auditing",
-    "description": "Contract diff and review scanner that inspects Rattle contracts at a Git revision — already surfaced a symlink-scoping blind spot during a local zlib replay."
+    "description": "Contract diff and review scanner that inspects Rattle contracts at a Git revision — surfaced a symlink-scoping blind spot during a local zlib replay."
   },
   {
     "title": "g-br-l/proven-fizzbuzz",
@@ -78,7 +123,7 @@
     "author": "gabriel (@g_br_l)",
     "date": "2026-12-18",
     "tag": "Example",
-    "description": "Day-1 community example implementing FizzBuzz without modulo, machine-checked to match its reference definition."
+    "description": "Minimal community example implementing FizzBuzz without modulo, machine-checked to match its reference definition."
   },
   {
     "title": "grandimam/fang",
@@ -87,7 +132,7 @@
     "author": "grandimam (Show HN)",
     "date": "2026-12-18",
     "tag": "Framework",
-    "description": "Early experimental web framework built on top of Rattle, shared on Show HN on launch day."
+    "description": "Early experimental web framework built on top of Rattle, shared on Show HN on Dec 18."
   },
   {
     "title": "morphic-lang.org (Precursor Research)",
@@ -96,19 +141,46 @@
     "author": "Ben Driscoll",
     "date": "Prior Work",
     "tag": "Research",
-    "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle's architecture."
+    "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
   },
   {
-    "title": "Three bugs in Anthropic's verified Rattle parser",
+    "title": "Inside anthropics/rattle: 75% proofs, witness tables & gatekeepers",
+    "url": "https://x.com/harsh_ps2003/status/2134380303196037177",
+    "category": "audits",
+    "author": "Harsh Pratap Singh (@harsh_ps2003)",
+    "date": "2026-12-19",
+    "tag": "Deep Dive",
+    "description": "Compiled AnTT on Apple Silicon (M5 Pro) and measured repo ratios: 75% proof files vs. 6% .rt code (~1.8× overhead on zlib/ray tracer vs. ~16× on unsafe Vec), witness-table compilation, and Anthropic’s spec mutation-testing skill."
+  },
+  {
+    "title": "PL Critique: Dependent types live in AnTT, not Rattle core",
+    "url": "https://x.com/txyyss/status/2134310906272374926",
+    "category": "audits",
+    "author": "Shengyi Wang (@txyyss)",
+    "date": "2026-12-19",
+    "tag": "Type Theory",
+    "description": "Programming-languages critique pointing out that only AnTT is dependently typed (with Cubical Agda lineage) while Rattle core is a Rust dialect — echoed by Sujay Jayakar’s Dec 19 const-generics clarification."
+  },
+  {
+    "title": "Rust vs. Verus vs. Rattle binary-search test",
+    "url": "https://x.com/shreyanbr/status/2133987970768327043",
+    "category": "audits",
+    "author": "Shreyan (@shreyanbr)",
+    "date": "2026-12-18",
+    "tag": "Benchmark",
+    "description": "Side-by-side test planting 2 bugs in binary search: Rust caught 0/2 (0.16 s build), Verus caught 2/2 (1.6 s build, trusts Z3/LLVM), and AnTT checked 10,450 logic proofs in 3.8 s — though full Rattle compiler OOM’d on 15 GiB RAM."
+  },
+  {
+    "title": "Three bugs in Anthropic’s verified Rattle parser",
     "url": "https://modulovalue.com/blog/bugs-in-a-verified-parser/",
     "category": "audits",
     "author": "Modestas Valauskas (modulovalue)",
     "date": "2026-12-18",
     "tag": "Bug Analysis",
-    "description": "Landmark day-1 analysis showing three orthogonality bugs in Rattle's verified parser — demonstrating how proofs verify code against a spec, not spec against author intent. Hit #2 on HN (261 pts)."
+    "description": "Dec 18 analysis showing three orthogonality bugs in Rattle’s verified parser — demonstrating how proofs verify code against a spec, not spec against author intent. Hit #2 on HN (261 pts)."
   },
   {
-    "title": "HN #2: Three bugs in Anthropic's verified Rattle parser",
+    "title": "HN #2: Three bugs in Anthropic’s verified Rattle parser",
     "url": "https://news.ycombinator.com/item?id=50958822",
     "category": "audits",
     "author": "Hacker News",
@@ -117,7 +189,7 @@
     "description": "65+ comments dissecting the specification problem, circular LLM spec generation, and independent reproduction of all three parser rejections."
   },
   {
-    "title": "Lean Zulip: #general > Anthropic's Rattle",
+    "title": "Lean Zulip: #general > Anthropic’s Rattle",
     "url": "https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207",
     "category": "audits",
     "author": "Lean Community",
@@ -126,16 +198,34 @@
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
   },
   {
-    "title": "Creators' Q&A Thread (@sujayakar314)",
+    "title": "Convergence of AI Lean Proofs & Rust Rewrites",
+    "url": "https://x.com/J_Svenningsson/status/2134282548175921486",
+    "category": "discussions",
+    "author": "Josef Svenningsson (@J_Svenningsson)",
+    "date": "2026-12-19",
+    "tag": "PL Analysis",
+    "description": "PL researcher analysis on eliminating the translation gap between implementation and formal model, comparing Rattle to Rust-ified Lean and Jane Street’s proof ambitions for OxCaml."
+  },
+  {
+    "title": "Bend Author on Rattle & Cartesian Cubical Type Theory",
+    "url": "https://x.com/VictorTaelin/status/2134005522604892604",
+    "category": "discussions",
+    "author": "Victor Taelin (@VictorTaelin)",
+    "date": "2026-12-18",
+    "tag": "Essay",
+    "description": "Two widely shared essays from the creator of Bend analyzing Rattle’s Cartesian cubical type theory (native function extensionality & univalence, unlike Lean 4 or Bend) and why type theory is AI’s long-term representation."
+  },
+  {
+    "title": "Creators’ Q&A Thread (@sujayakar314)",
     "url": "https://x.com/sujayakar314/status/2133978343532011879",
     "category": "discussions",
     "author": "Sujay Jayakar (@sujayakar314)",
     "date": "2026-12-18",
     "tag": "Q&A",
-    "description": "Official creators' thread crediting Sujay Jayakar, Ben Driscoll, and Rohan Yadav — with hints on future kernel proofs, WASM/ARM64 interest, and Stanford/morphic-lang origins (148K+ views)."
+    "description": "Official creators’ thread crediting Sujay Jayakar, Ben Driscoll, and Rohan Yadav — with hints on future kernel proofs, WASM/ARM64 interest, and Stanford/morphic-lang origins (148K+ views)."
   },
   {
-    "title": "HN #1: Anthropic's Rattle Language",
+    "title": "HN #1: Anthropic’s Rattle Language",
     "url": "https://news.ycombinator.com/item?id=50953345",
     "category": "discussions",
     "author": "Hacker News",
@@ -150,6 +240,6 @@
     "author": "Deedy Das (@deedydas)",
     "date": "2026-12-18",
     "tag": "X Thread",
-    "description": "Viral breakdown highlighting the 100ms incremental loop, verified zlib, Mathlib in AnTT, ray tracer, and x86 model running Doom/GCC/Python (480.8K+ views)."
+    "description": "Viral breakdown highlighting the 100 ms incremental loop, verified zlib, Mathlib in AnTT, ray tracer, and x86 model running Doom/GCC/Python (480.8K+ views)."
   }
 ]

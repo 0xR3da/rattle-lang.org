@@ -11,6 +11,12 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+function formatInline(s: string): string {
+  return escapeHtml(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
 function highlightRt(line: string): string {
   const commentIdx = line.indexOf('//');
   let code = line;
@@ -71,9 +77,8 @@ function tagText(label: string): string {
           data-step-btn={idx}
           data-status={step.status}
           data-lines={JSON.stringify(step.highlightLines)}
-        >
-          {step.label}
-        </button>
+          set:html={formatInline(step.label)}
+        ></button>
       ))
     }
   </div>
@@ -104,23 +109,23 @@ function tagText(label: string): string {
             hidden={idx !== 0}
           >
             <div class="wt-panel-bar">
-              <span>{step.label}</span>
+              <span set:html={formatInline(step.label)}></span>
               <span class={tagClass(step.status)}>{tagText(step.statusLabel)}</span>
             </div>
 
             <div class="wt-block">
               <div class="wt-label">What it does</div>
-              <p>{step.whatItDoes}</p>
+              <p set:html={formatInline(step.whatItDoes)} />
             </div>
 
             <div class="wt-block">
               <div class="wt-label">Proved vs. Trusted</div>
-              <p>{step.provedVsTrusted}</p>
+              <p set:html={formatInline(step.provedVsTrusted)} />
             </div>
 
             <div class="wt-block wt-takeaway">
               <div class="wt-label">Takeaway</div>
-              <p>{step.takeaway}</p>
+              <p set:html={formatInline(step.takeaway)} />
             </div>
           </div>
         ))
@@ -128,7 +133,7 @@ function tagText(label: string): string {
     </div>
   </div>
 
-  <div class="wt-foot">{walkthrough.footerNote}</div>
+  <div class="wt-foot" set:html={formatInline(walkthrough.footerNote)} />
 </article>
 
 <script>
