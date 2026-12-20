@@ -210,6 +210,10 @@ li {
   border-top: 1px solid var(--border);
 }
 
+main [id] {
+  scroll-margin-top: 4rem;
+}
+
 .section-first {
   border-top: none;
 }
@@ -629,6 +633,11 @@ table.tbl th {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
+}
+
+table.tbl th code {
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 table.tbl td {

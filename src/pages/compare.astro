@@ -44,7 +44,7 @@ const jsonLd = [
         name: 'Why build AnTT instead of using Lean 4?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'AnTT was built for fast, parallel proof checking across CPU cores and predictable performance when AI agents generate large proof suites — trading off Lean 4’s mature ecosystem and independent checkers. Under the hood, AnTT uses Cartesian cubical type theory with stateless bidirectional tactics, parallel per-declaration caching, Gratzer-style controlled unfolding (as in cooltt), and native function extensionality and univalence.',
+          text: 'AnTT was built for fast, parallel proof checking across CPU cores and predictable agent ergonomics — favoring explicit annotations over brittle implicit inference so AI agents can generate large proof suites reliably. Lean 4 still wins today on ecosystem maturity and independent proof checkers. Under the hood, AnTT uses Cartesian cubical type theory with stateless bidirectional tactics, parallel per-declaration caching, Gratzer-style controlled unfolding (as in cooltt), and native function extensionality and univalence.',
         },
       },
       {
@@ -93,7 +93,7 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE · UPDATED 2026-12-19</span>
+        <span>VERIFICATION LANDSCAPE · UPDATED 2026-12-20</span>
       </div>
       <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
@@ -173,6 +173,52 @@ const jsonLd = [
         </div>
       </div>
 
+      <h3 style="margin-top:0.25rem;">Why not just improve <code>rustc</code>? Language rules that diverge</h3>
+      <p class="section-lead" style="margin-bottom:1rem;">
+        Rattle borrows Rust’s ownership and lifetimes rather than C’s raw pointers because exclusive
+        mutable borrows hand the verifier <strong>separation-logic</strong> guarantees for free —
+        no proving pointer non-aliasing from scratch. At the same time, Rattle tightens core rules
+        in ways <code>rustc</code> couldn’t adopt without breaking existing Rust crates:
+      </p>
+      <div class="table-wrap" style="margin-bottom:1.75rem;">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Rule / Mechanism</th>
+              <th>Rust (<code>rustc</code>)</th>
+              <th>Standard Rattle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">Type defaults</td>
+              <td>Affine — values can be silently dropped</td>
+              <td>Linear — must implement <code>Drop</code> to discard implicitly</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Integer overflow</td>
+              <td>Panics in debug, wraps in release</td>
+              <td>Must prove no overflow at compile time</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Panics</td>
+              <td>Supports stack unwinding</td>
+              <td>Aborts the process directly</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Generics</td>
+              <td>Monomorphized by default</td>
+              <td>Shared implementation first; budgeted specialization (“fuel”) is optional</td>
+            </tr>
+            <tr>
+              <td class="mono-key"><code>unsafe</code> blocks</td>
+              <td>Human-audited <code>// SAFETY:</code> invariants</td>
+              <td>Must also pass AnTT contract verification</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <h3>Community benchmark: binary search (Rust vs. Verus vs. Rattle)</h3>
       <p class="section-lead" style="margin-bottom:1rem;">
         Independent head-to-head test by
@@ -221,6 +267,12 @@ const jsonLd = [
   <section class="section">
     <div class="container">
       <h2>Side-by-side landscape comparison</h2>
+      <p class="section-lead" style="margin-bottom:1.15rem;">
+        Using the <a href="/guide/#where-it-fits">4-layer stack</a>
+        (Intent → Spec → Implementation → Binary), <strong>none</strong> of these tools solve
+        Layer 1 (Human Intent) or guarantee a bug-free Layer 2 (Spec). They differ in how far down
+        Layers 3–4 they verify — and what stays in the trusted base.
+      </p>
       <div class="table-wrap">
         <table class="tbl">
           <thead>
@@ -278,6 +330,17 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+      <div class="callout" style="margin-top:1.15rem; margin-bottom:0.85rem;">
+        <div class="callout-title">[LAYER 3 VS. LAYER 4] Rattle vs. Verus &amp; Kani</div>
+        <p>
+          <strong>Verus and Kani</strong> verify <strong>Layer 3</strong> (Rust source/MIR) so you
+          keep Cargo and Rust’s ecosystem, while trusting <code>rustc</code> and LLVM for
+          <strong>Layer 4</strong> codegen. <strong>Rattle</strong> pushes formal verification into
+          <strong>Layer 4</strong> (proving O3 x86-64 bytes match MIR), trading away Rust’s
+          ecosystem and taking on its own research-preview <Term id="tcb">TCB</Term> (surface
+          parser, fast AnTT kernel, and unproved stack-overflow aborts).
+        </p>
+      </div>
       <p style="font-size:0.86rem; margin-top:0.85rem; margin-bottom:0;">
         PL researcher <a href="https://x.com/J_Svenningsson/status/2134282548175921486" target="_blank" rel="noopener noreferrer">Josef Svenningsson</a>
         also notes parallel convergence across the ecosystem — including adding Rust-style
@@ -328,9 +391,11 @@ const jsonLd = [
         <div class="rule-cell">
           <h3>Why build AnTT instead of using Lean 4?</h3>
           <p style="margin:0;">
-            AnTT was built for fast, parallel proof checking across CPU cores and predictable
-            performance when AI agents generate large proof suites — trading off Lean 4’s mature
-            ecosystem and independent checkers.
+            AnTT was built for fast, parallel proof checking across CPU cores and
+            <strong>predictable agent ergonomics</strong> — deliberately favoring explicit
+            annotations over brittle implicit inference so AI agents can generate large proof
+            suites reliably. Lean 4 optimizes for human mathematicians and verified functional
+            programming, and still wins today on ecosystem maturity and independent proof checkers.
           </p>
           <details class="deep-note">
             <summary>Type-theory details (cubical, unfolding, univalence)</summary>

@@ -20,7 +20,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/guide/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-19',
+    dateModified: '2026-12-20',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
 ];
@@ -51,6 +51,94 @@ const jsonLd = [
           <a href="/walkthroughs/">annotated walkthroughs</a> and read the <code>.rt</code>
           examples directly on GitHub.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="where-it-fits">
+    <div class="container">
+      <div class="man-line">
+        <span>WHERE RATTLE FITS IN SOFTWARE DEV</span>
+        <span>NOT A SILVER BULLET · HIGH LEVERAGE IN THE MIDDLE</span>
+      </div>
+      <h2>What Rattle actually solves (and what it doesn’t)</h2>
+      <p class="section-lead">
+        Formal verification isn’t end-to-end autopilot from human intent to shipped software. Think
+        of software delivery as a 4-layer stack: Rattle and AnTT lock down the
+        <strong>implementation-to-binary</strong> layers (Layers 3–4) and speed up the agent
+        edit-compile loop, so humans can focus on requirements, contract review, and production
+        behavior instead of auditing implementation code line by line.
+      </p>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Owner</th>
+              <th>What can go wrong</th>
+              <th>How you catch it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">01 · Human Intent</td>
+              <td><span class="tag">[HUMAN + PROD]</span></td>
+              <td>Misunderstanding what users need, or whether to preserve legacy quirks they depend on.</td>
+              <td>Real user feedback and shadow / differential traffic against the old system.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">02 · Formal Spec (AnTT)</td>
+              <td><span class="tag tag-warn">[HUMAN-REVIEWED]</span></td>
+              <td>Incomplete contracts, missing edge cases, or subtle spec bugs (like binding a variable instead of matching a constant).</td>
+              <td>Human review of <code>specs/</code> and contracts, spec mutation testing, and <Term id="differential-fuzzing">differential fuzzing</Term>.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">03 · Implementation (.rt)</td>
+              <td><span class="tag tag-ok">[RATTLE + AGENT]</span></td>
+              <td>Off-by-one bugs, integer overflow, memory corruption, broken <code>unsafe</code>, or optimizations that silently alter behavior.</td>
+              <td>Compile-time AnTT proofs across <em>all</em> inputs — reviewers skip <code>proofs/</code> because specs can’t import them.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">04 · Binary Execution</td>
+              <td><span class="tag tag-ok">[PROVED*]</span></td>
+              <td>O3 compiler miscompilations (proved away here) and <Term id="tcb">TCB</Term> gaps (parser bugs, unverified FFI axioms, stack overflows, hardware/OS drift).</td>
+              <td>Verified O3 backend (<code>IsCompiledFrom</code>) plus runtime tests and <a href="/threat-model/">threat-model audits</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="term-box" style="margin-top: 1.25rem;">
+        <div class="term-bar">
+          <span>DEV_LOOPS.txt</span>
+          <span>how the 4 layers run in practice</span>
+        </div>
+        <pre><span class="tok-kw">OUTER LOOP (Human + Prod):</span>  Business goals ──► Review AnTT specs ──► Shadow / prod traffic ──► Fix spec gaps
+                                                      │                                                 ▲
+                                                      ▼  <span class="tok-com">(locked contract — proofs/ cannot weaken it)</span>   │
+<span class="tok-sym">INNER LOOP (Agent + Rattle):</span> Locked spec  ──► Agent writes .rt + proofs ──► Fast dev build ──► AnTT + O3 proof gate</pre>
+      </div>
+
+      <div class="rule-grid rule-grid-2" style="margin-top: 1.25rem;">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[SWEET SPOT]</span>
+          <h3 style="margin-top:0.4rem;">Where Rattle shines</h3>
+          <ul style="margin-bottom:0;">
+            <li><strong>Spec-clear kernels:</strong> Parsers, compression (<code>zlib</code>), crypto, VMs (<code>rattlesnake</code>), and <code>unsafe</code> data structures (<code>Vec</code>).</li>
+            <li><strong>Aggressive optimization:</strong> Lock one RFC or behavior spec, then let agents rewrite SIMD/O3 implementations freely without risking regressions.</li>
+            <li><strong>High-churn agent loops:</strong> Shared generics and incremental builds keep dev feedback fast while full builds gate releases.</li>
+          </ul>
+        </div>
+        <div class="rule-cell">
+          <span class="tag tag-warn">[NOT A SILVER BULLET]</span>
+          <h3 style="margin-top:0.4rem;">Where it’s the wrong tool</h3>
+          <ul style="margin-bottom:0;">
+            <li><strong>Fast-changing product &amp; UI logic:</strong> Writing and maintaining formal specs for vague or shifting CRUD workflows rarely pays back its cost.</li>
+            <li><strong>Heavy C / FFI boundaries:</strong> Foreign contracts are trusted as unverified <Term id="axiom">axioms</Term>; one wrong assumption voids the proof.</li>
+            <li><strong>Non-functional guarantees:</strong> Verified builds still don’t prove latency, memory limits, or freedom from stack-overflow aborts.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>

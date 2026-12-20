@@ -116,6 +116,55 @@ const jsonLd = {
   <section class="section section-first">
     <div class="container">
       <div class="man-line">
+        <h2 class="man-heading">WHERE RATTLE FITS · NOT A SILVER BULLET</h2>
+        <span><a href="/guide/#where-it-fits">FULL DEV-LOOP BREAKDOWN →</a></span>
+      </div>
+      <p class="section-lead" style="margin-bottom: 1.15rem;">
+        Rattle doesn’t automate turning human intent into the right product, and proofs won’t catch
+        a flawed specification. It locks down the <strong>implementation-to-binary</strong> layers —
+        so agents can write and optimize systems code while humans review contracts and real-world
+        behavior instead of every line.
+      </p>
+      <div class="rule-grid stack-grid-4">
+        <div class="rule-cell">
+          <span class="tag">[01 · HUMAN + PROD]</span>
+          <h3 style="margin-top:0.4rem;">Human Intent</h3>
+          <p style="font-size:0.86rem; margin:0;">
+            What users actually need. Requirements mistakes are caught by real traffic and feedback,
+            not math.
+          </p>
+        </div>
+        <div class="rule-cell stack-cell-warn">
+          <span class="tag tag-warn">[02 · HUMAN-REVIEWED]</span>
+          <h3 style="margin-top:0.4rem;">Formal Spec (AnTT)</h3>
+          <p style="font-size:0.86rem; margin:0;">
+            Contracts &amp; <code>specs/</code>. Humans still audit the spec; Rattle stops
+            <code>proofs/</code> from weakening it.
+          </p>
+        </div>
+        <div class="rule-cell stack-cell-ok">
+          <span class="tag tag-ok">[03 · RATTLE SOLVES]</span>
+          <h3 style="margin-top:0.4rem;">Implementation</h3>
+          <p style="font-size:0.86rem; margin:0;">
+            <code>.rt</code> code, <code>unsafe</code>, and O3/SIMD rewrites — auto-checked by
+            AnTT across all inputs, with fast dev builds.
+          </p>
+        </div>
+        <div class="rule-cell stack-cell-ok">
+          <span class="tag tag-ok">[04 · PROVED TO BYTES*]</span>
+          <h3 style="margin-top:0.4rem;">x86-64 Binary</h3>
+          <p style="font-size:0.86rem; margin:0;">
+            Verified backend proves machine code matches <Term id="mir">MIR</Term> — within
+            <a href="/threat-model/">TCB limits</a> (parser, FFI, stack aborts).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
         <h2 class="man-heading">START HERE · PICK YOUR PATH</h2>
         <span>NEW TO THE JARGON? <a href="/glossary/">BROWSE GLOSSARY →</a></span>
       </div>
@@ -309,6 +358,19 @@ const jsonLd = {
     justify-content: center;
   }
 
+  .stack-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stack-cell-ok {
+    background: var(--ok-bg);
+    box-shadow: inset 0 2px 0 var(--ok);
+  }
+
+  .stack-cell-warn {
+    box-shadow: inset 0 2px 0 var(--warn);
+  }
+
   @media (max-width: 960px) {
     .hero-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -320,6 +382,15 @@ const jsonLd = {
     }
     .hero-right {
       padding: 1.75rem 0 2.25rem;
+    }
+    .stack-grid-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stack-grid-4 {
+      grid-template-columns: 1fr;
     }
   }
 </style>
