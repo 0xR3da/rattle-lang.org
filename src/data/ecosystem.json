@@ -54,6 +54,56 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "ZW471/ml-with-rattle",
+    "url": "https://github.com/ZW471/ml-with-rattle",
+    "category": "tools",
+    "author": "Zhiyu Wang (@WangZhiyu33374)",
+    "date": "2026-12-20",
+    "tag": "ML / CUDA",
+    "status": "has-proofs",
+    "description": "6,000-line proved machine-learning library in Rattle (tensors, autograd, layers, plotting, CUDA) with seven examples training an image generator and small GPT measured against PyTorch on an H100 (docs at zw471.github.io/ml-with-rattle). Praised by co-creator Sujay Jayakar, who noted Rattle’s mathlib analysis should be sufficient to prove the backwards kernel."
+  },
+  {
+    "title": "jiayaoqijia/eth-rattle",
+    "url": "https://github.com/jiayaoqijia/eth-rattle",
+    "category": "tools",
+    "author": "YQ (@yq_acc)",
+    "date": "2026-12-20",
+    "tag": "Ethereum Client",
+    "status": "has-proofs",
+    "description": "Ethereum execution core in Rattle proved free of undefined behavior down to its executable. Ran on a private Hegotá devnet-1 (ethPandaOps) alongside Reth, Nethermind, ethrex, and Besu (25/82 blocks, 0 diffs, crossed the fork); author reports 0.2 GB RAM (lowest vs. Reth 0.5 GB) and 19.7 ms/block on 90 Hoodi blocks (preliminary, unverified benchmarks; not audited)."
+  },
+  {
+    "title": "Databend rattle-rustc (databend#21529)",
+    "url": "https://github.com/databendlabs/databend/pull/21529",
+    "category": "tools",
+    "author": "bohu (@BohuTANG / DatabendLabs)",
+    "date": "2026-12-19",
+    "tag": "Rust Compiler",
+    "status": "tooling",
+    "description": "Borrowed three Rattle compiler ideas (native ELF tiering, selective core ThinLTO, and parallel cached linking) via a rustc wrapper for Databend’s 1.2M+ LOC Rust codebase — cutting cold release builds 1.78× (20m → 11.2m), incremental relinks up to 22.7× in sandbox benchmarks (514s → 22.7s), and improving SQL query speed +13.5–17.8%."
+  },
+  {
+    "title": "junxzm1990/rattle-smith",
+    "url": "https://github.com/junxzm1990/rattle-smith",
+    "category": "tools",
+    "author": "Jun Xu (@junxzm)",
+    "date": "2026-12-20",
+    "tag": "Compiler Fuzzer",
+    "status": "tooling",
+    "description": "Csmith-style random program generator and differential test harness for Rattle that surfaced an --unproved narrow-width u16 inlining miscompilation (anthropics/rattle#281). Co-creator Sujay Jayakar clarified that out-of-range casts (65536u32 → u16) are UB in Rattle and fail to prove under --proved."
+  },
+  {
+    "title": "msuiche/rattle-json-parser",
+    "url": "https://github.com/msuiche/rattle-json-parser",
+    "category": "tools",
+    "author": "Matt Suiche (@msuiche)",
+    "date": "2026-12-20",
+    "tag": "Security / JSON",
+    "status": "has-proofs",
+    "description": "Memory-safety-checked Node.js JSON.parse replacement using an isolated Rattle parser, reproducing CVE-2026-143945 on Node 26.15.0 while staying clean without native fallback. Experimental PoC (~6,269× slower; not production-ready)."
+  },
+  {
     "title": "danieljohnmorris/rattle-async",
     "url": "https://github.com/danieljohnmorris/rattle-async",
     "category": "tools",
@@ -261,6 +311,15 @@
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
   },
   {
+    "title": "PerpUp Dual-Prover Benchmark: Lean 4 vs. AnTT",
+    "url": "https://x.com/perpupfun/status/2134725955776025012",
+    "category": "audits",
+    "author": "PerpUp (@perpupfun)",
+    "date": "2026-12-20",
+    "tag": "Lean vs. AnTT",
+    "description": "Benchmarked seven Solana arithmetic rules across Lean 4 and AnTT (perpup.fun/labs/dual-prover). Proof lengths were nearly identical (79 Lean vs. 73 AnTT lines across 5 comparable rules), but highlighted spec strength (exact equality == 550 vs. loose bounds that allowed 549) and lean-svm deployment ergonomics."
+  },
+  {
     "title": "Inside anthropics/rattle: 75% proofs, witness tables & gatekeepers",
     "url": "https://x.com/harsh_ps2003/status/2134380303196037177",
     "category": "audits",
@@ -313,6 +372,24 @@
     "date": "2026-12-18",
     "tag": "Type Theory",
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
+  },
+  {
+    "title": "Binary Verification, Side Channels & Verified Inline ASM",
+    "url": "https://x.com/sujayakar314/status/2134701480586457385",
+    "category": "discussions",
+    "author": "Doug Colkitt (@0xdoug) & Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-20",
+    "tag": "Security / Q&A",
+    "description": "Technical exchange on proving high-level functions + verified compiler vs. raw binaries directly: Sujay outlined adding cycle-accurate/speculation/cache chip semantics for side channels (citing Constant-Time CompCert) and pulling theorems up into separation logic, plus using verified inline asm in leaf functions."
+  },
+  {
+    "title": "AnTT vs. Lean 4 & “Proof Slop” at Scale",
+    "url": "https://x.com/sujayakar314/status/2134469284793569489",
+    "category": "discussions",
+    "author": "Anatoly Yakovenko (@toly) & Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-20",
+    "tag": "Proof Eng",
+    "description": "Solana co-founder @toly observed AnTT hasn’t “deslopified” proofs better than Lean; Sujay agreed spec legibility and large-scale proof engineering remain open problems for both, while arguing AI-generated proof internals matter less when checking scales and theorem statements are airtight."
   },
   {
     "title": "Convergence of AI Lean Proofs & Rust Rewrites",

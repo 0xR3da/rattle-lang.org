@@ -167,7 +167,11 @@ const jsonLd = [
           there isn’t yet a way to prove stack or heap usage bounds. In practice, short O3 programs
           can overflow around recursion depth ~100 (or with one 5 MB local array). Verified builds
           also don’t prove timing, memory limits, <Term id="liveness">liveness</Term>, or
-          side-channel resistance.
+          side-channel resistance — as
+          <a href="https://x.com/sujayakar314/status/2134701480586457385" target="_blank" rel="noopener noreferrer">Sujay Jayakar noted on Dec 20</a>,
+          side-channel proofs will first require cycle-accurate, speculation- and cache-aware chip
+          semantics pulled up through MIR into separation logic (similar to Constant-Time CompCert),
+          though leaf functions can already use verified inline assembly.
         </p>
       </div>
     </div>
@@ -204,8 +208,22 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–19, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–20, 2026)</h3>
           <ul>
+            <li>
+              <strong><a href="https://github.com/junxzm1990/rattle-smith" target="_blank" rel="noopener noreferrer">rattle-smith — <code>--unproved</code> u16 miscompilation (#281)</a>:</strong>
+              Csmith-style fuzzer caught a narrow-width <code>u16</code> inlining miscompilation in
+              <code>--unproved</code> mode;
+              <a href="https://x.com/sujayakar314/status/2134523665689800888" target="_blank" rel="noopener noreferrer">Sujay Jayakar clarified</a>
+              that out-of-range casts (<code>65536u32</code> → <code>u16</code>) are UB in Rattle
+              and fail to prove under <code>--proved</code>.
+            </li>
+            <li>
+              <strong><a href="https://x.com/perpupfun/status/2134725955776025012" target="_blank" rel="noopener noreferrer">PerpUp dual-prover audit — spec strength &gt; proof length</a>:</strong>
+              Across 5 Solana arithmetic rules, Lean 4 (79 lines) proved exact equality
+              (<code>== 550</code>) while looser bounds in AnTT (73 lines) would also have accepted
+              <code>549</code> — underscoring that human review must audit theorem statements.
+            </li>
             <li>
               <strong><a href="https://modulovalue.com/blog/bugs-in-a-verified-parser/" target="_blank" rel="noopener noreferrer">modulovalue — 3 verified parser bugs</a>:</strong>
               Attribute before char/string/byte literals, <code>trait Shown: spec {}</code>, and

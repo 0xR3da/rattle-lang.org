@@ -323,9 +323,36 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">LATEST FROM THE ECOSYSTEM</h2>
-        <span>DEC 19, 2026 · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
+        <span>DEC 20, 2026 · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
+        <a href="/ecosystem/?category=tools#zw471-ml-with-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[ML / CUDA]</span>
+          <h3 style="margin-top:0.45rem;">ml-with-rattle</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            6,000-line proved ML library (tensors, autograd, CUDA) training an image generator and
+            small GPT measured against PyTorch on an H100 — praised by co-creator Sujay Jayakar.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#jiayaoqijia-eth-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[ETHEREUM CLIENT]</span>
+          <h3 style="margin-top:0.45rem;">eth-rattle</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            UB-free Ethereum execution core in Rattle running on a private Hegotá devnet-1 with
+            Reth, Nethermind, ethrex, and Besu (0 diffs; 0.2 GB RAM on Hoodi).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#databend-rattle-rustc-databend-21529" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[RUST COMPILER]</span>
+          <h3 style="margin-top:0.45rem;">Databend rattle-rustc</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Borrowed Rattle’s native tiering, selective ThinLTO, and link caching for Databend’s
+            1.2M LOC Rust repo — 1.78× faster cold builds and up to 22.7× faster relinks.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
         <a href="/walkthroughs/#rattlesnake-sbpf" class="rule-cell rule-cell-link">
           <span class="tag tag-ok">[VERIFIED VM]</span>
           <h3 style="margin-top:0.45rem;">rattlesnake (Solana sBPF)</h3>
@@ -335,21 +362,21 @@ const jsonLd = [
           </p>
           <span class="cell-meta">READ WALKTHROUGH →</span>
         </a>
+        <a href="/ecosystem/?category=tools#junxzm1990-rattle-smith" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[COMPILER FUZZER]</span>
+          <h3 style="margin-top:0.45rem;">rattle-smith</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Csmith-style random fuzzer for Rattle that caught an <code>--unproved</code> u16
+            inlining miscompilation (#281) and clarified Rattle’s UB rules on narrowing casts.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
         <a href="/ecosystem/?category=tools#bndrwe-bob" class="rule-cell rule-cell-link">
           <span class="tag tag-warn">[AGENT 3D ENGINE]</span>
           <h3 style="margin-top:0.45rem;">Bndrwe/bob</h3>
           <p style="font-size:0.9rem; margin:0;">
             Viral 1.35 MB scripted 3D modeling &amp; path-tracing engine for agents written in
             Rattle (513K+ views on X; author-reported benchmarks vs. Blender &amp; Sculta).
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#jiayaoqijia-leanvm-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[ZKVM PORT]</span>
-          <h3 style="margin-top:0.45rem;">leanVM-rattle</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Early port of Ethereum’s <code>leanVM</code> replacing 550+ lines of <code>unsafe</code>
-            Rust with Rattle contracts to explore memory-safe zkVM execution.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>

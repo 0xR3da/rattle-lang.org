@@ -130,7 +130,11 @@ const jsonLd = [
             edits (~100 ms edit-to-binary loop). The trade-off: initial source
             <Term id="two-stage-bootstrap">bootstrap</Term> still takes
             <strong>4–6 hours on 32 GiB RAM</strong>, and full AnTT proof checking adds verification
-            time.
+            time. Rattle’s build ideas are already spilling back into Rust:
+            <a href="https://github.com/databendlabs/databend/pull/21529" target="_blank" rel="noopener noreferrer">Databend’s <code>rattle-rustc</code> wrapper</a>
+            (1.2M+ LOC Rust) borrowed pre-compiled native tiering, selective ThinLTO, and cached
+            parallel linking to cut cold release builds <strong>1.78×</strong> (20m → 11.2m) and
+            incremental relinks up to <strong>22.7×</strong> in sandbox benchmarks.
           </p>
         </div>
 
@@ -200,6 +204,11 @@ const jsonLd = [
               <td class="mono-key">Integer overflow</td>
               <td>Panics in debug, wraps in release</td>
               <td>Must prove no overflow at compile time</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Narrowing casts</td>
+              <td>Truncates silently (<code>65536u32 as u16 == 0</code>)</td>
+              <td>Out-of-range cast is UB — unsatisfiable proof obligation under <code>--proved</code></td>
             </tr>
             <tr>
               <td class="mono-key">Panics</td>
@@ -382,21 +391,26 @@ const jsonLd = [
         <div class="rule-cell">
           <h3>Why a new language instead of Rust?</h3>
           <p style="margin:0;">
-            Co-creator Sujay Jayakar answered on X: <em>“with rattle, we designed it to be
-            formalized from the very beginning with a verified compiler.”</em> On Dec 19 he added
-            that the surface syntax is intentionally conservative so Rattle can serve as a
-            foundation for <strong>writing and verifying other languages’ compiler backends and
-            runtimes</strong>.
+            Co-creator Sujay Jayakar answered on X that Rattle was designed to be formalized from
+            day one with a verified compiler, aiming to scale to
+            <strong>10M+ LOC systems under continual development</strong> all the way down to
+            assembly. On Dec 19–20 he emphasized it is an intentionally conservative, Rust-expressive
+            design (not a “single Goldilocks language”) meant for browsers, kernels, sandboxes, and
+            <strong>writing and verifying other languages’ compiler backends and runtimes</strong>.
           </p>
         </div>
         <div class="rule-cell">
           <h3>Why build AnTT instead of using Lean 4?</h3>
           <p style="margin:0;">
             AnTT was built for fast, parallel proof checking across CPU cores and
-            <strong>predictable agent ergonomics</strong> — deliberately favoring explicit
-            annotations over brittle implicit inference so AI agents can generate large proof
-            suites reliably. Lean 4 optimizes for human mathematicians and verified functional
-            programming, and still wins today on ecosystem maturity and independent proof checkers.
+            <strong>predictable agent ergonomics</strong> — favoring explicit annotations over
+            brittle implicit inference. In a Dec 20
+            <a href="https://x.com/perpupfun/status/2134725955776025012" target="_blank" rel="noopener noreferrer">PerpUp dual-prover benchmark</a>
+            of 5 Solana arithmetic rules, proof size was nearly identical (79 Lean vs. 73 AnTT lines),
+            though Lean 4 still wins today on ecosystem maturity and independent checkers. Responding
+            to <a href="https://x.com/sujayakar314/status/2134469284793569489" target="_blank" rel="noopener noreferrer"><code>@toly</code> on “proof slop”</a>,
+            Sujay argued AI-generated proof internals matter less as long as checking scales and
+            theorem statements are airtight.
           </p>
           <details class="deep-note">
             <summary>Type-theory details (cubical, unfolding, univalence)</summary>
@@ -441,6 +455,18 @@ const jsonLd = [
             GitHub Linguist doesn’t recognize <code>.rt</code> files yet. The Rust percentage comes
             from <strong>AnTT</strong> (written as a Rust library) and tooling/tests — not from
             Rattle wrapping <code>rustc</code>.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Why not write and verify assembly directly?</h3>
+          <p style="margin:0;">
+            Answering this on Dec 20,
+            <a href="https://x.com/sujayakar314/status/2134500316733452340" target="_blank" rel="noopener noreferrer">Sujay Jayakar explained</a>
+            Rattle’s <strong>strictness hierarchy</strong>: Rattle’s program logic is stricter than
+            its abstract machine, which is stricter than x86 semantics. A use-after-free on a mapped
+            page or cross-variable stack pointer arithmetic can “work” on a raw CPU, but ruling it
+            out at higher layers prevents bugs and preserves compiler optimization freedom — while
+            leaf functions can still use verified inline assembly when needed.
           </p>
         </div>
         <div class="rule-cell">
