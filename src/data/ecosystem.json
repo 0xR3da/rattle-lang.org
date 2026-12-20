@@ -54,6 +54,24 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "danieljohnmorris/rattle-async",
+    "url": "https://github.com/danieljohnmorris/rattle-async",
+    "category": "tools",
+    "author": "Daniel Morris (@danieljohnmorris)",
+    "date": "2026-12-20",
+    "tag": "Async Runtime",
+    "description": "Pure-Rattle, zero-C 6-mode async runtime (inline reactor, lock-free Vyukov deque, io_uring, ThreadPerCore, and SimCluster fault simulator) with AnTT-checked kernels and docs at danieljohnmorris.github.io/rattle-async. Author reports up to 13.1M ops/s on LocalIoUring (preliminary, unverified benchmarks; not audited)."
+  },
+  {
+    "title": "danieljohnmorris/rattle-tls",
+    "url": "https://github.com/danieljohnmorris/rattle-tls",
+    "category": "tools",
+    "author": "Daniel Morris (@danieljohnmorris)",
+    "date": "2026-12-20",
+    "tag": "TLS 1.3",
+    "description": "Pure-Rattle, zero-C TLS 1.3 (RFC 8446) implementation built on rattle-async with AnTT-checked handshake FSM and AEAD nonce-reuse guards, plus author-tested OpenSSL 4.1.0 interop. Experimental crypto; not independently audited."
+  },
+  {
     "title": "BastianMIllan/rattlesnake",
     "url": "https://github.com/BastianMIllan/rattlesnake",
     "category": "tools",
