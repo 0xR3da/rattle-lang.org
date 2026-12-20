@@ -300,7 +300,13 @@ main [id] {
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   min-height: 40px;
+}
+
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
 }
 
 .brand:hover {

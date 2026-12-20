@@ -93,6 +93,82 @@ const jsonLd = [
     </div>
   </section>
 
+  <section class="section" id="mark">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE-COMMUNITY — EMBLEM &amp; VISUAL IDENTITY</span>
+        <span>64×64 GEOMETRIC GRID</span>
+      </div>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h2>The mark</h2>
+          <p>
+            The <code>rattle-lang.org</code> emblem pairs a segmented rattlesnake rattle with
+            mathematics’ end-of-proof tombstone (<code>∎</code>) on a strict 64-unit grid.
+          </p>
+          <div style="display:flex; align-items:flex-end; gap:1.5rem; padding:1.1rem 1.25rem; background:var(--well); border:1px solid var(--border); margin:1rem 0;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+              <img src="/favicon.svg" width="64" height="64" alt="rattle-lang.org segmented rattle-tail mark at 64px" />
+              <span class="tag">64px</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+              <img src="/favicon.svg" width="32" height="32" alt="" aria-hidden="true" />
+              <span class="tag">32px</span>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:0.4rem;">
+              <img src="/favicon.svg" width="16" height="16" alt="" aria-hidden="true" />
+              <span class="tag">16px</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem 1rem; font-family:var(--font-mono); font-size:0.74rem; color:var(--ink-muted);">
+            <span style="display:inline-flex; align-items:center; gap:0.4rem;">
+              <span style="width:10px; height:10px; background:#0e1012; border:1px solid var(--border-strong); display:inline-block;"></span>
+              #0e1012 carbon
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:0.4rem;">
+              <span style="width:10px; height:10px; background:#e5a00d; display:inline-block;"></span>
+              #e5a00d signal amber
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:0.4rem;">
+              <span style="width:10px; height:10px; background:#7ee787; display:inline-block;"></span>
+              #7ee787 verified green
+            </span>
+          </div>
+          <p style="font-size:0.82rem; margin:0.85rem 0 0;">
+            Vector source: <a href="/favicon.svg">/favicon.svg</a>
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <h2>Design considerations</h2>
+          <ul style="margin-bottom:0;">
+            <li>
+              <strong>Segmented rattle-tail:</strong> Three interlocking diagonal segments nod to
+              the <em>Rattle</em> name (echoed by day-1 community projects like <code>fang</code>)
+              without looking cartoonish, while mirroring compiler stages
+              (<code>source → MIR → x86-64</code>) locking together.
+            </li>
+            <li>
+              <strong>QED tombstone (<code>∎</code>):</strong> The solid green capstone doubles as
+              the tip of the rattle and mathematics’ Halmos symbol (<code>∎</code>, <em>quod erat
+              demonstrandum</em>)—signaling a completed, machine-checked proof in AnTT.
+            </li>
+            <li>
+              <strong>16px tab clarity:</strong> Drawn with chunky geometric fills, 4px+ negative
+              space gaps, and zero gradients or hairlines so the silhouette stays crisp in a 16×16
+              browser tab across dark and light chrome.
+            </li>
+            <li>
+              <strong>Independent identity:</strong> Uses matte carbon and signal amber
+              (<code>#e5a00d</code>) rather than Anthropic’s terracotta (<code>#d97757</code>) or
+              starburst motif so community non-affiliation is clear at a glance.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <h2>Contributing &amp; automation</h2>

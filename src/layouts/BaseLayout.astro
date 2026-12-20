@@ -97,7 +97,16 @@ const navItems = [
 
     <header class="site-header">
       <div class="container header-inner">
-        <a href="/" class="brand">rattle<span class="brand-accent">-</span>lang<span class="brand-accent">.org</span></a>
+        <a href="/" class="brand">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="6" fill="#0e1012" stroke="#262a30" stroke-width="2" />
+            <polygon points="9,43 21,55 27,49 15,37" fill="#e5a00d" />
+            <polygon points="15,31 33,49 40,42 22,24" fill="#e5a00d" />
+            <polygon points="23,19 45,41 52,34 30,12" fill="#e5a00d" />
+            <polygon points="39,15 49,25 55,19 45,9" fill="#7ee787" />
+          </svg>
+          <span>rattle<span class="brand-accent">-</span>lang<span class="brand-accent">.org</span></span>
+        </a>
 
         <nav class="desktop-nav" aria-label="Primary navigation">
           {
