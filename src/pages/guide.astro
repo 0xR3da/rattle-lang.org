@@ -14,9 +14,9 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'Rattle Setup, Architecture & Repo Guide',
+    headline: 'Rattle Field Guide: Repo Architecture, Crates & Dev Loop',
     description:
-      'Guide to anthropics/rattle: repo layout, crate structure, proof ratios, x86-64 Linux & Mac/ARM setup options, missing features, and Agent Skills.',
+      'Guide to anthropics/rattle: repo layout, 4-layer dev loop, crate structure, proof ratios, x86-64 Linux setup options, missing features, and Agent Skills.',
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/guide/',
     datePublished: '2026-12-18',
@@ -27,15 +27,17 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Rattle Setup, Architecture & Repo Guide | rattle-lang.org"
-  description="Guide to anthropics/rattle: repo layout, crate structure, proof ratios, x86-64 Linux & Mac/ARM setup options, missing features, and Agent Skills."
+  title="Rattle Field Guide: Repo Architecture, Crates & Dev Loop"
+  description="Guide to anthropics/rattle: repo layout, 4-layer dev loop, crate structure, proof ratios, x86-64 Linux setup options, missing features, and Agent Skills."
+  ogType="article"
+  updatedDate="2026-12-20"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — FIELD GUIDE</span>
-        <span>REPO: ~151 MB · 2026-12-17</span>
+        <span>UPDATED 2026-12-20</span>
       </div>
       <h1>Getting oriented in <code>anthropics/rattle</code></h1>
       <p>
@@ -334,7 +336,8 @@ const jsonLd = [
       <h2>Hardware, bootstrap &amp; how to try Rattle today</h2>
       <p class="section-lead">
         There are no official prebuilt binaries yet, and full compilation only targets x86-64 Linux
-        with AVX2. Depending on your machine, you have three practical options:
+        with AVX2. Use our <a href="/install/">interactive Host Readiness Checker</a> for tailored
+        Linux, WSL 2, macOS, and Modal commands, or compare the three main paths below:
       </p>
 
       <div class="rule-grid rule-grid-3" style="margin-bottom:1.25rem;">
@@ -434,8 +437,9 @@ bazel test //tests/runner/stack:stack_test</code></pre>
       <p class="section-lead">
         Rattle ships two drop-in skills under <code>skills/</code> (<code>skills/rattle</code> and
         <code>skills/antt</code>) in the Agent Skills format, plus top-level
-        <code>AGENTS.md</code> and <code>CLAUDE.md</code> files to help coding agents write Rattle
-        and AnTT proofs.
+        <code>AGENTS.md</code> and <code>CLAUDE.md</code> files. See the full
+        <a href="/agent-skills/">Agent Skills guide &amp; contract starter</a> for the 4-step
+        verification loop.
       </p>
       <div class="rule-grid rule-grid-2">
         <div class="rule-cell">

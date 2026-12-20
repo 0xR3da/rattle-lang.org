@@ -2,14 +2,16 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 const PAGE_LASTMOD = {
-  'https://rattle-lang.org/': '2026-12-19',
-  'https://rattle-lang.org/compare/': '2026-12-19',
-  'https://rattle-lang.org/ecosystem/': '2026-12-19',
-  'https://rattle-lang.org/glossary/': '2026-12-19',
-  'https://rattle-lang.org/guide/': '2026-12-19',
-  'https://rattle-lang.org/threat-model/': '2026-12-19',
-  'https://rattle-lang.org/walkthroughs/': '2026-12-19',
-  'https://rattle-lang.org/about/': '2026-12-18',
+  '/': '2026-12-20',
+  '/agent-skills/': '2026-12-20',
+  '/compare/': '2026-12-20',
+  '/ecosystem/': '2026-12-20',
+  '/glossary/': '2026-12-20',
+  '/guide/': '2026-12-20',
+  '/install/': '2026-12-20',
+  '/threat-model/': '2026-12-20',
+  '/walkthroughs/': '2026-12-20',
+  '/about/': '2026-12-20',
 };
 
 export default defineConfig({
@@ -19,7 +21,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       serialize(item) {
-        item.lastmod = PAGE_LASTMOD[item.url] ?? '2026-12-19';
+        const pathname = new URL(item.url).pathname;
+        item.lastmod = PAGE_LASTMOD[pathname] ?? '2026-12-20';
         return item;
       },
     }),

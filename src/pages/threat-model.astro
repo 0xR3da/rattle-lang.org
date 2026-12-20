@@ -15,28 +15,60 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
-    headline: 'Rattle Threat Model, Known Holes & Audit Log',
+    headline: 'Rattle Threat Model: What a Verified Build Actually Proves',
     description:
-      'Plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack-overflow aborts, known soundness holes, and audits.',
+      'Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits.',
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-19',
+    dateModified: '2026-12-20',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Does a verified build make Rattle production-ready?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Guarantees hold only inside the trusted base; Anthropic states both Rattle and AnTT have known holes and are not security audited.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why is the frontend still trusted?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Formal proofs start at MIR, not surface .rt syntax. Parser or lowering mismatches sit inside the TCB.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'What does #[total] not guarantee?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'It does not bound stack depth, heap usage, latency, or side channels — verified binaries can still abort on stack overflow or OOM.',
+        },
+      },
+    ],
   },
 ];
 ---
 
 <BaseLayout
-  title="Rattle Threat Model, Holes & Audit Log | rattle-lang.org"
-  description="Plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack-overflow aborts, known soundness holes, and audits."
+  title="Rattle Threat Model: What a Verified Build Actually Proves"
+  description="Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits."
+  ogType="article"
+  updatedDate="2026-12-20"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
-        <span>UPSTREAM: 78 KB DETAILS</span>
+        <span>UPDATED 2026-12-20 · UPSTREAM: 78 KB DETAILS</span>
       </div>
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
@@ -208,6 +240,35 @@ const jsonLd = [
               checking its formal sBPF spec against Solana’s Agave 4.3.2.
             </li>
           </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Threat model FAQ</h2>
+      <div class="rule-grid rule-grid-3">
+        <div class="rule-cell">
+          <h3>Does a verified build make Rattle production-ready?</h3>
+          <p style="margin:0;">
+            <strong>No.</strong> Guarantees hold only inside the trusted base; Anthropic states both
+            Rattle and AnTT have known holes and are not security audited.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Why is the frontend still trusted?</h3>
+          <p style="margin:0;">
+            Formal proofs start at <Term id="mir">MIR</Term>, not surface <code>.rt</code> syntax.
+            Parser or lowering mismatches sit inside the <Term id="tcb">TCB</Term>.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>What does <code>#[total]</code> not guarantee?</h3>
+          <p style="margin:0;">
+            It does not bound stack depth, heap usage, latency, or side channels — verified
+            binaries can still abort on stack overflow or OOM.
+          </p>
         </div>
       </div>
     </div>

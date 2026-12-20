@@ -3,11 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
+const updatedDate = '2026-12-20';
+
 const sections = [
   {
     href: '/guide/',
     path: '/guide',
-    desc: 'Tour the repo layout, crate structure, Linux build requirements, missing features, and bundled Agent Skills.',
+    desc: 'Tour the repo layout, 4-layer dev loop, crate structure, proof ratios, and missing language features.',
+  },
+  {
+    href: '/install/',
+    path: '/install',
+    desc: 'Interactive host readiness checker for x86-64 Linux, WSL 2, macOS, and Modal, plus bootstrap requirements.',
+  },
+  {
+    href: '/agent-skills/',
+    path: '/agent-skills',
+    desc: 'Official skills/rattle & skills/antt workflow for AI coding agents, plus an interactive contract & spec starter.',
   },
   {
     href: '/walkthroughs/',
@@ -17,12 +29,17 @@ const sections = [
   {
     href: '/threat-model/',
     path: '/threat-model',
-    desc: 'Plain-English digest of what’s proved, what’s trusted, known soundness holes, unofficial binaries, and community findings.',
+    desc: 'Interactive trust boundary, plain-English digest of what’s proved vs. trusted, known soundness holes, and community audits.',
   },
   {
     href: '/compare/',
     path: '/compare',
     desc: 'Rattle vs. Rust (compile & runtime speed), Verus/Kani, Lean 4, Bend, and CompCert/CakeML — plus creator Q&A.',
+  },
+  {
+    href: '/glossary/',
+    path: '/glossary',
+    desc: 'Searchable plain-English glossary of formal verification, AnTT cubical type theory, and compiler terms.',
   },
   {
     href: '/ecosystem/',
@@ -36,26 +53,69 @@ const sections = [
   },
 ];
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'rattle-lang.org',
-  alternateName: 'Rattle Field Guide & Ecosystem Hub',
-  url: 'https://rattle-lang.org/',
-  description:
-    'Independent guide to Anthropic’s Rattle language (anthropics/rattle): Rattle vs. Rust benchmarks, walkthroughs, threat model, and community ecosystem.',
-  inLanguage: 'en',
-  publisher: {
-    '@type': 'Organization',
-    name: 'rattle-community',
-    url: 'https://github.com/rattle-community',
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'rattle-lang.org',
+    alternateName: 'Rattle Field Guide & Ecosystem Hub',
+    url: 'https://rattle-lang.org/',
+    description:
+      'Independent guide to Anthropic’s Rattle language: host checker, AI Agent Skills, Rattle vs. Rust benchmarks, code walkthroughs, and threat model.',
+    inLanguage: 'en',
+    datePublished: '2026-12-18',
+    dateModified: updatedDate,
+    publisher: {
+      '@type': 'Organization',
+      name: 'rattle-community',
+      url: 'https://github.com/rattle-community',
+    },
   },
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is Anthropic’s Rattle programming language?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'An open-source, Rust-like systems language paired with AnTT (a dependently-typed proof assistant) and a formal x86-64/Linux model that proves compiled machine code satisfies its contract.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Is Rattle ready for production software?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Upstream marks it an unmaintained research preview with known soundness holes and no security audit. For production verified Rust today, use Rust + Verus.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I run Rattle on macOS or Windows?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Not natively — only x86-64 Linux with AVX2 is supported. Use our host checker for WSL 2, Modal cloud VM, and Apple Silicon AnTT-only options.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How does Rattle work with AI coding agents?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'The repo bundles skills/rattle and skills/antt so agents can write code and proofs against locked specs. See the Agent Skills workflow & contract starter.',
+        },
+      },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title="Rattle Programming Language Guide | rattle-lang.org"
-  description="Independent guide to Anthropic’s Rattle language (anthropics/rattle): Rattle vs. Rust benchmarks, walkthroughs, threat model, and community ecosystem."
+  title="Anthropic’s Rattle Programming Language: Field Guide & Hub"
+  description="Independent guide to Anthropic’s Rattle language: host checker, AI Agent Skills, Rattle vs. Rust benchmarks, code walkthroughs, and threat model."
+  updatedDate={updatedDate}
   jsonLd={jsonLd}
 >
   <section class="hero-grid-wrap">
@@ -64,7 +124,7 @@ const jsonLd = {
         <div class="hero-left">
           <div class="man-line">
             <span>RATTLE(1) — RESEARCH PREVIEW</span>
-            <span>X86-64 LINUX / AVX2</span>
+            <span>X86-64 LINUX / AVX2 · UPDATED {updatedDate}</span>
           </div>
           <h1>Rattle: verified systems code. <br /><em>Minus the hype.</em></h1>
           <p class="hero-lead">
@@ -78,8 +138,9 @@ const jsonLd = {
           </div>
           <div class="btn-row">
             <a href="/guide/" class="btn btn-primary">Read Guide</a>
+            <a href="/install/" class="btn btn-ghost">Host Checker</a>
+            <a href="/agent-skills/" class="btn btn-ghost">Agent Skills</a>
             <a href="/compare/" class="btn btn-ghost">Rattle vs. Rust</a>
-            <a href="/threat-model/" class="btn btn-ghost">Threat Model</a>
           </div>
         </div>
 
@@ -101,7 +162,7 @@ const jsonLd = {
           <div class="term-box">
             <div class="term-bar">
               <span>TRUST_BOUNDARY.txt</span>
-              <span>{repoStatus.repo} @ {repoStatus.snapshotDate}</span>
+              <a href={repoStatus.url} target="_blank" rel="noopener noreferrer">{repoStatus.repo} ↗</a>
             </div>
             <pre>.rt source ──► <span class="tok-attr">[frontend: TRUSTED]</span> ──► <span class="tok-sym">[MIR: FORMAL]</span>
                                           │
@@ -205,7 +266,7 @@ const jsonLd = {
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">WHAT’S IN THE REPO</h2>
-        <span>SNAPSHOT: {repoStatus.snapshotDate}</span>
+        <span><a href={repoStatus.url} target="_blank" rel="noopener noreferrer">VIEW {repoStatus.repo.toUpperCase()} ↗</a></span>
       </div>
       <div class="table-wrap">
         <table class="tbl">
@@ -300,7 +361,7 @@ const jsonLd = {
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">MANUAL INDEX</h2>
-        <span>6 SECTIONS · <a href="/glossary/">GLOSSARY →</a></span>
+        <span>{sections.length} SECTIONS · UPDATED {updatedDate}</span>
       </div>
       <div class="rule-grid rule-grid-3">
         {
@@ -312,6 +373,49 @@ const jsonLd = {
             </a>
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">QUICK FAQ</h2>
+        <span><a href="/compare/">FULL FAQ &amp; BENCHMARKS →</a></span>
+      </div>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h3>What is Anthropic’s Rattle programming language?</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            An open-source, Rust-like systems language paired with <strong>AnTT</strong> (a
+            dependently-typed proof assistant) and a formal x86-64/Linux model that proves compiled
+            machine code satisfies its contract.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Is Rattle ready for production software?</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            <strong>No.</strong> Upstream marks it an unmaintained research preview with known
+            <a href="/threat-model/">soundness holes</a> and no security audit. For production
+            verified Rust today, use Rust + Verus.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Can I run Rattle on macOS or Windows?</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Not natively — only x86-64 Linux with AVX2 is supported. Use
+            <a href="/install/">our host checker</a> for WSL 2, Modal cloud VM, and Apple Silicon
+            AnTT-only options.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>How does Rattle work with AI coding agents?</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            The repo bundles <code>skills/rattle</code> and <code>skills/antt</code> so agents can
+            write code and proofs against locked specs. See the
+            <a href="/agent-skills/">Agent Skills workflow &amp; contract starter</a>.
+          </p>
+        </div>
       </div>
     </div>
   </section>

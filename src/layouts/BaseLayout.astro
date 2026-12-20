@@ -7,6 +7,8 @@ interface Props {
   description?: string;
   noindex?: boolean;
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  updatedDate?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -15,6 +17,8 @@ const {
   description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like systems language paired with the dependently-typed AnTT proof checker.',
   noindex = false,
   ogImage = '/og.png',
+  ogType = 'website',
+  updatedDate,
   jsonLd,
 } = Astro.props;
 
@@ -23,16 +27,17 @@ const ogImageUrl = new URL(ogImage, Astro.site);
 const currentPath = Astro.url.pathname;
 const starsFormatted = repoStatus.stars.toLocaleString('en-US');
 const forksFormatted = repoStatus.forks.toLocaleString('en-US');
-const fetchedDate = repoStatus.fetchedAt.slice(0, 10);
+const modifiedDate = updatedDate ?? '2026-12-20';
 
 const navItems = [
   { href: '/guide/', label: '/guide' },
+  { href: '/install/', label: '/install' },
+  { href: '/agent-skills/', label: '/skills' },
   { href: '/walkthroughs/', label: '/walkthroughs' },
   { href: '/threat-model/', label: '/threat-model' },
   { href: '/compare/', label: '/compare' },
   { href: '/glossary/', label: '/glossary' },
   { href: '/ecosystem/', label: '/ecosystem' },
-  { href: '/about/', label: '/about' },
 ];
 ---
 
@@ -53,11 +58,12 @@ const navItems = [
     <title>{title}</title>
     <meta name="description" content={description} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="rattle-lang.org" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    {!noindex && ogType === 'article' && <meta property="article:modified_time" content={modifiedDate} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -113,9 +119,9 @@ const navItems = [
             class="hdr-stats"
             target="_blank"
             rel="noopener noreferrer"
-            title="Upstream repository snapshot"
+            title="View anthropics/rattle on GitHub"
           >
-            {starsFormatted}★ · {forksFormatted} forks · {fetchedDate}
+            {starsFormatted}★ · {forksFormatted} forks ↗
           </a>
           <button
             type="button"
@@ -146,6 +152,9 @@ const navItems = [
             </a>
           ))
         }
+        <a href="/about/" aria-current={currentPath === '/about/' ? 'page' : undefined}>
+          /about
+        </a>
         <a href="https://github.com/rattle-community" target="_blank" rel="noopener noreferrer">
           github.com/rattle-community ↗
         </a>
@@ -176,6 +185,8 @@ const navItems = [
             <p class="footer-heading">Manual</p>
             <ul class="footer-links">
               <li><a href="/guide/">/guide</a></li>
+              <li><a href="/install/">/install</a></li>
+              <li><a href="/agent-skills/">/agent-skills</a></li>
               <li><a href="/walkthroughs/">/walkthroughs</a></li>
               <li><a href="/threat-model/">/threat-model</a></li>
               <li><a href="/compare/">/compare</a></li>

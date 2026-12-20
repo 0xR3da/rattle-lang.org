@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HostChecker from '../components/HostChecker.astro';
+import Term from '../components/Term.astro';
+
+const pageUrl = new URL('/install/', Astro.site).href;
+const homeUrl = new URL('/', Astro.site).href;
+const ogUrl = new URL('/og.png', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Install & Setup', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Install Rattle: Linux, WSL 2, macOS & Host Readiness Checker',
+    description:
+      'Check if your machine can build Anthropic’s Rattle compiler (x86-64 Linux, AVX2, 32 GiB RAM), compare Mac/WSL 2/Modal options, and run the bootstrap.',
+    image: ogUrl,
+    url: pageUrl,
+    datePublished: '2026-12-20',
+    dateModified: '2026-12-20',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Can I install Rattle natively on macOS or Apple Silicon?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Only x86-64 Linux with AVX2 is supported today. Use a temporary cloud Linux VM (such as Modal) for full builds, or build antt/ alone on Apple Silicon to experiment with the proof checker.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'How much RAM and time does bootstrapping Rattle take?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Plan for 32 GiB RAM and 4–6 hours on 12 cores. After bootstrapping, normal builds run comfortably on 16 GiB RAM and take ~5 minutes for the first stdlib check.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I install Rattle on Windows with WSL 2?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes, on an x86-64 Windows host with AVX2 exposed to WSL 2 and enough RAM configured in .wslconfig.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Are unofficial prebuilt Rattle binaries safe?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Treat them as untrusted research inputs and run them only in an isolated sandbox — they bypass Rattle’s reproducible two-stage bootstrap.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Install Rattle: Linux, WSL 2, macOS & Host Readiness Checker"
+  description="Check if your machine can build Anthropic’s Rattle compiler (x86-64 Linux, AVX2, 32 GiB RAM), compare Mac/WSL 2/Modal options, and run the bootstrap."
+  ogType="article"
+  updatedDate="2026-12-20"
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — INSTALL &amp; HOST CHECKER</span>
+        <span>X86-64 LINUX / AVX2 · UPDATED 2026-12-20</span>
+      </div>
+      <h1>Install Rattle &amp; check host requirements</h1>
+      <p>
+        Anthropic’s Rattle research preview has no official prebuilt binaries yet and targets
+        <strong>x86-64 Linux with AVX2</strong> only. Use the checker below to confirm whether
+        your machine can run the 4–6 hour source bootstrap, or pick the fastest workaround for
+        macOS, WSL 2, or cloud VMs.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">HOST READINESS CHECKER</h2>
+        <span>EVALUATES DOCUMENTED UPSTREAM REQUIREMENTS</span>
+      </div>
+      <HostChecker />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Official hardware &amp; tooling requirements</h2>
+      <p class="section-lead">
+        <code>rattle/README.md</code> separates day-to-day running requirements from the heavier
+        initial <Term id="two-stage-bootstrap">two-stage bootstrap</Term>.
+      </p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Running after bootstrap</th>
+              <th>Bootstrapping from source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">OS &amp; Architecture</td>
+              <td>x86-64 Linux (no glibc required)</td>
+              <td>x86-64 Linux</td>
+            </tr>
+            <tr>
+              <td class="mono-key">CPU Feature</td>
+              <td><strong>AVX2</strong> required</td>
+              <td><strong>AVX2</strong> required (12+ cores recommended)</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Memory (RAM)</td>
+              <td>16 GiB RAM</td>
+              <td><strong>32 GiB RAM</strong> (15–16 GiB boxes can OOM)</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Disk Space</td>
+              <td>~10 GB free disk</td>
+              <td>20+ GB recommended (Bazel + build caches)</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Build Tools</td>
+              <td><code>gcc</code>, Bazelisk installed as <code>bazel</code>, network</td>
+              <td><code>rustup</code> (<code>x86_64-unknown-linux-musl</code>), Bash ≥ 4.4, GNU coreutils ≥ 8.31</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Build Time</td>
+              <td>~5 min first stdlib check on 12 cores</td>
+              <td><strong>4–6 hours</strong> on 12 cores (two byte-identical O3 builds)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Platform paths: Linux, WSL 2, macOS &amp; Cloud</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[NATIVE LINUX / CLOUD VM]</span>
+          <h3 style="margin-top:0.4rem;">Best path for full verification</h3>
+          <p style="margin-bottom:0.65rem;">
+            Verify architecture and AVX2 with <code>uname -m</code> and
+            <code>lscpu | grep -i avx2</code>, then add the musl Rust target and run
+            <code>./bootstrap.sh</code>. On cloud providers, pick an explicit AVX2 instance with
+            32+ GiB RAM; co-creator Sujay Jayakar recommends <strong>Modal</strong> for one-off
+            runs.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[WINDOWS WSL 2]</span>
+          <h3 style="margin-top:0.4rem;">Works if AVX2 &amp; RAM are allocated</h3>
+          <p style="margin-bottom:0.65rem;">
+            Windows has no native target, so use an x86-64 Linux distro inside WSL 2. Check
+            <code>.wslconfig</code> to ensure at least 32 GiB RAM is exposed before bootstrapping
+            and verify <code>lscpu | grep -i avx2</code> inside WSL.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[MACOS / APPLE SILICON]</span>
+          <h3 style="margin-top:0.4rem;">Cloud VM for Rattle, or local AnTT only</h3>
+          <p style="margin-bottom:0.65rem;">
+            No native macOS or ARM64 backend exists yet. You can still build <code>antt/</code>
+            (Rust) locally on Apple Silicon to inspect proofs, or read our
+            <a href="/walkthroughs/">4 annotated walkthroughs</a> without installing anything.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-err">[UNOFFICIAL BINARIES · SANDBOX ONLY]</span>
+          <h3 style="margin-top:0.4rem;">Skipping the 4–6 hour wait</h3>
+          <p style="margin-bottom:0.65rem;">
+            Community builds like
+            <a href="https://github.com/oh-meh/rattle-unofficial-build" target="_blank" rel="noopener noreferrer"><code>oh-meh/rattle-unofficial-build</code></a>
+            ship prebuilt x86-64 Linux binaries. Because they break the reproducible bootstrap
+            chain, run them only in a disposable sandbox with no credentials.
+          </p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem;">First verified run after bootstrap</h3>
+      <pre class="code-block"><code># From rattle/ after ./bootstrap.sh finishes
+echo hello | bazel run //tests/programs/cat
+bazel test //tests/runner/stack:stack_test</code></pre>
+
+      <div class="callout callout-err" style="margin-bottom:0;">
+        <div class="callout-title">[WARNING] Never confuse <code>--unproved</code> with a verified build</div>
+        <p>
+          <code>rattle build --unproved</code> skips proof checking for fast experiments and carries
+          <strong>zero safety guarantees</strong>. Once your host is ready, connect your coding
+          agent using the <a href="/agent-skills/">Agent Skills workflow →</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Install FAQ</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h3>Can I install Rattle natively on macOS or Apple Silicon?</h3>
+          <p style="margin:0;">
+            <strong>No.</strong> Only x86-64 Linux with AVX2 is supported today. Use a temporary
+            cloud Linux VM (such as Modal) for full builds, or build <code>antt/</code> alone on
+            Apple Silicon to experiment with the proof checker.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>How much RAM and time does bootstrapping Rattle take?</h3>
+          <p style="margin:0;">
+            Plan for <strong>32 GiB RAM</strong> and <strong>4–6 hours on 12 cores</strong>. After
+            bootstrapping, normal builds run comfortably on 16 GiB RAM and take ~5 minutes for the
+            first stdlib check.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Can I install Rattle on Windows with WSL 2?</h3>
+          <p style="margin:0;">
+            Yes, on an x86-64 Windows host with AVX2 exposed to WSL 2 and enough RAM configured in
+            <code>.wslconfig</code>.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Are unofficial prebuilt Rattle binaries safe?</h3>
+          <p style="margin:0;">
+            Treat them as untrusted research inputs and run them only in an isolated sandbox — they
+            bypass Rattle’s reproducible two-stage bootstrap.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

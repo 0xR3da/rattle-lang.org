@@ -9,10 +9,12 @@ const DIST_DIR = path.resolve('dist');
 const FALLBACK_URLS = [
   `${ORIGIN}/`,
   `${ORIGIN}/about/`,
+  `${ORIGIN}/agent-skills/`,
   `${ORIGIN}/compare/`,
   `${ORIGIN}/ecosystem/`,
   `${ORIGIN}/glossary/`,
   `${ORIGIN}/guide/`,
+  `${ORIGIN}/install/`,
   `${ORIGIN}/threat-model/`,
   `${ORIGIN}/walkthroughs/`,
 ];

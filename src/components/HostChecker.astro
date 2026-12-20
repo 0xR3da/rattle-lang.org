@@ -1,0 +1,405 @@
+---
+// Zero-backend, client-side Rattle host readiness checker matching rattle-lang.org's Bare-Metal Manual design.
+---
+
+<div class="hc-wrap" id="host-checker">
+  <div class="term-bar">
+    <span>HOST_CHECK.sh — INTERACTIVE READINESS CHECKER</span>
+    <span>CLIENT-SIDE ONLY · NO HARDWARE PROBES</span>
+  </div>
+
+  <div class="hc-grid">
+    <form class="hc-form" id="hc-form">
+      <div class="hc-field">
+        <label for="hc-os" class="hc-label">Operating system &amp; arch</label>
+        <select id="hc-os" class="hc-input">
+          <option value="linux-x86">Native x86-64 Linux</option>
+          <option value="wsl2">Windows with x86-64 WSL 2</option>
+          <option value="mac-arm">macOS (Apple Silicon / ARM64)</option>
+          <option value="mac-intel">macOS (Intel x86-64)</option>
+          <option value="cloud">Cloud x86-64 Linux VM (Modal / AWS / GCP)</option>
+        </select>
+      </div>
+
+      <div class="hc-field">
+        <label for="hc-avx2" class="hc-label">AVX2 CPU support</label>
+        <select id="hc-avx2" class="hc-input">
+          <option value="yes">Yes (AVX2 confirmed)</option>
+          <option value="unsure">Not sure</option>
+          <option value="no">No / ARM64</option>
+        </select>
+      </div>
+
+      <div class="hc-row-2">
+        <div class="hc-field">
+          <label for="hc-ram" class="hc-label">Available RAM (GiB)</label>
+          <input id="hc-ram" class="hc-input" type="number" min="2" max="512" step="1" value="32" />
+        </div>
+        <div class="hc-field">
+          <label for="hc-disk" class="hc-label">Free disk (GB)</label>
+          <input id="hc-disk" class="hc-input" type="number" min="1" max="4000" step="1" value="25" />
+        </div>
+      </div>
+
+      <div class="hc-field">
+        <label for="hc-goal" class="hc-label">Target workflow</label>
+        <select id="hc-goal" class="hc-input">
+          <option value="bootstrap">Full source bootstrap (4–6h, two-stage O3)</option>
+          <option value="run">Run Rattle after bootstrap (dev / verify crates)</option>
+          <option value="antt">Build AnTT proof checker only (Rust crate)</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="hc-out" id="hc-out" aria-live="polite">
+      <div class="hc-verdict-row">
+        <span id="hc-badge" class="tag tag-ok">[READY FOR BOOTSTRAP]</span>
+        <span class="hc-meta" id="hc-meta">x86-64 Linux · AVX2 · 32 GiB</span>
+      </div>
+      <h3 class="hc-summary" id="hc-summary">Your host meets the documented source-bootstrap baseline.</h3>
+      <ul class="hc-list" id="hc-list"></ul>
+      <div class="hc-cmd-wrap">
+        <div class="hc-cmd-head">
+          <span>RECOMMENDED COMMANDS</span>
+          <button type="button" class="ctrl-btn" id="hc-copy">COPY</button>
+        </div>
+        <pre class="hc-cmd" id="hc-cmd"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const osEl = document.getElementById('hc-os') as HTMLSelectElement | null;
+  const avxEl = document.getElementById('hc-avx2') as HTMLSelectElement | null;
+  const ramEl = document.getElementById('hc-ram') as HTMLInputElement | null;
+  const diskEl = document.getElementById('hc-disk') as HTMLInputElement | null;
+  const goalEl = document.getElementById('hc-goal') as HTMLSelectElement | null;
+
+  const badgeEl = document.getElementById('hc-badge');
+  const metaEl = document.getElementById('hc-meta');
+  const summaryEl = document.getElementById('hc-summary');
+  const listEl = document.getElementById('hc-list');
+  const cmdEl = document.getElementById('hc-cmd');
+  const copyBtn = document.getElementById('hc-copy');
+
+  function appendFormattedText(parent: HTMLElement, text: string) {
+    const parts = text.split(/(`[^`]+`)/g);
+    parts.forEach((part) => {
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        const code = document.createElement('code');
+        code.textContent = part.slice(1, -1);
+        parent.appendChild(code);
+      } else if (part) {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  let prevOs = osEl?.value || 'linux-x86';
+
+  function syncAvxForOs() {
+    if (!osEl || !avxEl) return;
+    const os = osEl.value;
+    if (os === 'mac-arm') {
+      avxEl.value = 'no';
+      avxEl.disabled = true;
+    } else {
+      avxEl.disabled = false;
+      if (prevOs === 'mac-arm' && avxEl.value === 'no') {
+        avxEl.value = 'yes';
+      }
+    }
+    prevOs = os;
+  }
+
+  function evaluateHost() {
+    if (!osEl || !avxEl || !ramEl || !diskEl || !goalEl) return;
+    syncAvxForOs();
+    const os = osEl.value;
+    const avx = avxEl.value;
+    const ram = Math.max(0, Number(ramEl.value) || 0);
+    const disk = Math.max(0, Number(diskEl.value) || 0);
+    const goal = goalEl.value;
+
+    const minRam = goal === 'bootstrap' ? 32 : goal === 'run' ? 16 : 8;
+    const minDisk = goal === 'bootstrap' ? 20 : 10;
+
+    const notes: string[] = [];
+    let status: 'ok' | 'warn' | 'err' = 'ok';
+    let badge = '[READY]';
+    let summary = '';
+    let cmds = '';
+
+    if (goal === 'antt') {
+      if (ram < 8) {
+        status = 'warn';
+        badge = '[LOW RAM]';
+        summary = 'AnTT compiles as a standard Rust crate, but 8+ GiB RAM is recommended.';
+      } else {
+        status = 'ok';
+        badge = '[READY FOR ANTT ONLY]';
+        summary = 'You can build and run the AnTT proof checker natively (including on Apple Silicon).';
+      }
+      notes.push('AnTT is written in Rust and does not require the x86-64 Linux Rattle compiler bootstrap.');
+      notes.push('Full .rt compilation and verified x86-64 ELF output still require x86-64 Linux with AVX2.');
+      if (disk < 10) notes.push(`Free disk (${disk} GB) is tight — leave at least 10 GB for repo + cargo target/.`);
+      cmds = [
+        'git clone https://github.com/anthropics/rattle.git',
+        'cd rattle/antt',
+        'cargo build --release',
+        './target/release/antt check src',
+      ].join('\n');
+    } else if (os === 'mac-arm' || os === 'mac-intel') {
+      status = 'err';
+      badge = '[NO NATIVE MACOS TARGET]';
+      summary =
+        os === 'mac-arm'
+          ? 'Apple Silicon cannot run Rattle natively — use a cloud x86-64 Linux VM (e.g. Modal) or build AnTT alone.'
+          : 'macOS is not a supported native target — use an x86-64 Linux VM or cloud box with AVX2.';
+      notes.push('Rattle’s research preview only targets x86-64 Linux with AVX2 (no macOS/ARM64 backend yet).');
+      notes.push('Co-creator Sujay Jayakar recommends Modal (or a temporary 12+ core / 32 GiB x86-64 Linux VM) for one-off runs.');
+      notes.push('To study proofs locally on your Mac, switch “Target workflow” above to “Build AnTT proof checker only”.');
+      cmds = [
+        '# On a remote x86-64 Linux VM (12+ cores, 32 GiB RAM, AVX2):',
+        'uname -m && lscpu | grep -i avx2',
+        'git clone https://github.com/anthropics/rattle.git',
+        'cd rattle/rattle && ./bootstrap.sh',
+      ].join('\n');
+    } else {
+      const issues: string[] = [];
+      const warns: string[] = [];
+
+      if (avx === 'no') {
+        issues.push('AVX2 is required by the Rattle toolchain; non-AVX2 CPUs are not supported.');
+      } else if (avx === 'unsure') {
+        warns.push('Verify AVX2 before starting a 4–6h build: run `lscpu | grep -i avx2`.');
+      }
+
+      if (ram < minRam) {
+        issues.push(
+          `Available RAM (${ram} GiB) is below the documented ${minRam} GiB baseline for ${goal === 'bootstrap' ? 'source bootstrap' : 'running Rattle'} (15–16 GiB boxes have OOM’d during full bootstrap).`,
+        );
+      }
+
+      if (disk < 10) {
+        issues.push(`Free disk (${disk} GB) is below the documented 10 GB minimum for Rattle builds.`);
+      } else if (disk < minDisk) {
+        warns.push(`Free disk (${disk} GB) is below ${minDisk} GB — Bazel caches and source bootstrap grow quickly.`);
+      }
+
+      if (os === 'wsl2') {
+        warns.push('In WSL 2, confirm `.wslconfig` allocates enough RAM (`memory=32GB` for bootstrap) and that AVX2 is exposed inside the VM.');
+      }
+
+      if (issues.length > 0) {
+        status = 'err';
+        badge = '[BLOCKER DETECTED]';
+        summary = 'One or more documented requirements are missing for this workflow.';
+      } else if (warns.length > 0) {
+        status = 'warn';
+        badge = '[CHECK BEFORE BUILDING]';
+        summary = 'Host looks viable, but confirm the flagged items before committing build time.';
+      } else {
+        status = 'ok';
+        badge = goal === 'bootstrap' ? '[READY FOR BOOTSTRAP]' : '[READY TO RUN]';
+        summary =
+          goal === 'bootstrap'
+            ? 'Your host meets the documented baseline for the 4–6h two-stage source bootstrap.'
+            : 'Your host meets the documented baseline for running Rattle and checking crates.';
+      }
+
+      issues.forEach((m) => notes.push(`Blocker: ${m}`));
+      warns.forEach((m) => notes.push(`Check: ${m}`));
+      notes.push(
+        goal === 'bootstrap'
+          ? 'Required tools: rustup (x86_64-unknown-linux-musl), gcc, Bazelisk (as bazel), Bash ≥ 4.4, GNU coreutils ≥ 8.31.'
+          : 'Required tools: gcc, Bazelisk (as bazel), network access. First stdlib check takes ~5 min on 12 cores.',
+      );
+
+      cmds =
+        goal === 'bootstrap'
+          ? [
+              'uname -m && lscpu | grep -i avx2 && free -h',
+              'git clone https://github.com/anthropics/rattle.git',
+              'cd rattle/antt && rustup target add x86_64-unknown-linux-musl',
+              'cd ../rattle && ./bootstrap.sh',
+            ].join('\n')
+          : [
+              'uname -m && lscpu | grep -i avx2',
+              'cd rattle/rattle',
+              'echo hello | bazel run //tests/programs/cat',
+            ].join('\n');
+    }
+
+    if (badgeEl) {
+      badgeEl.textContent = badge;
+      badgeEl.className = `tag ${status === 'ok' ? 'tag-ok' : status === 'warn' ? 'tag-warn' : 'tag-err'}`;
+    }
+    if (metaEl) {
+      const osLabel = osEl.options[osEl.selectedIndex]?.text || os;
+      metaEl.textContent = `${osLabel} · ${ram} GiB RAM · ${disk} GB disk`;
+    }
+    if (summaryEl) summaryEl.textContent = summary;
+    if (listEl) {
+      listEl.innerHTML = '';
+      notes.forEach((n) => {
+        const li = document.createElement('li');
+        appendFormattedText(li, n);
+        listEl.appendChild(li);
+      });
+    }
+    if (cmdEl) cmdEl.textContent = cmds;
+  }
+
+  [osEl, avxEl, ramEl, diskEl, goalEl].forEach((el) => {
+    el?.addEventListener('input', evaluateHost);
+    el?.addEventListener('change', evaluateHost);
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    if (!cmdEl?.textContent) return;
+    try {
+      await navigator.clipboard.writeText(cmdEl.textContent);
+      copyBtn.textContent = 'COPIED';
+      window.setTimeout(() => {
+        copyBtn.textContent = 'COPY';
+      }, 1400);
+    } catch {
+      copyBtn.textContent = 'FAILED';
+      window.setTimeout(() => {
+        copyBtn.textContent = 'COPY';
+      }, 1400);
+    }
+  });
+
+  evaluateHost();
+</script>
+
+<style>
+  .hc-wrap {
+    border: 1px solid var(--border);
+    background: var(--well);
+  }
+
+  .hc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .hc-form {
+    padding: 1.25rem;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .hc-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .hc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .hc-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .hc-input {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 0.5rem 0.65rem;
+    min-height: 38px;
+    background: var(--well);
+    color: var(--ink-strong);
+    border: 1px solid var(--border-strong);
+  }
+
+  .hc-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hc-out {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .hc-verdict-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem 0.85rem;
+  }
+
+  .hc-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .hc-summary {
+    font-size: 0.98rem;
+    margin: 0;
+    color: var(--ink-strong);
+  }
+
+  .hc-list {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  .hc-cmd-wrap {
+    margin-top: auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .hc-cmd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .hc-cmd {
+    margin: 0;
+    padding: 0.75rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--well);
+    overflow-x: auto;
+  }
+
+  @media (max-width: 860px) {
+    .hc-grid {
+      grid-template-columns: 1fr;
+    }
+    .hc-form {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>

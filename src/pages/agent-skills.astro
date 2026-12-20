@@ -1,0 +1,254 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContractBuilder from '../components/ContractBuilder.astro';
+import Term from '../components/Term.astro';
+
+const pageUrl = new URL('/agent-skills/', Astro.site).href;
+const homeUrl = new URL('/', Astro.site).href;
+const ogUrl = new URL('/og.png', Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Agent Skills', item: pageUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle Agent Skills: AI Coding Agent Verification Workflow',
+    description:
+      'How to use Anthropic’s official skills/rattle and skills/antt Agent Skills with coding agents, plus an interactive Rattle contract & AnTT spec starter.',
+    image: ogUrl,
+    url: pageUrl,
+    datePublished: '2026-12-20',
+    dateModified: '2026-12-20',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is the difference between skills/rattle and skills/antt?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'skills/rattle covers .rt source, contracts, loop invariants, and Bazel verification loops; skills/antt covers mathematical specs, lemmas, and AnTT proof tactics.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Do Agent Skills install the Rattle compiler?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. They are instruction files for AI coding tools — you still need a bootstrapped x86-64 Linux AVX2 environment to compile and check proofs.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why did my agent simulate Rattle instead of running it?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'When SKILL.md isn’t explicitly loaded or the host lacks Bazel/Rattle, agents sometimes mock output. Confirm both skill files are loaded and require real compiler goal output.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can an agent finish verification without human review?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'No. Proofs only check code against your written specification — humans still must review contracts, specs/, axioms, and TCB limits.',
+        },
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Agent Skills: AI Coding Agent Verification Workflow"
+  description="How to use Anthropic’s official skills/rattle and skills/antt Agent Skills with coding agents, plus an interactive Rattle contract & AnTT spec starter."
+  ogType="article"
+  updatedDate="2026-12-20"
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — AGENT SKILLS &amp; WORKFLOW</span>
+        <span>SKILLS/RATTLE · SKILLS/ANTT · UPDATED 2026-12-20</span>
+      </div>
+      <h1>Rattle Agent Skills for AI coding agents</h1>
+      <p>
+        Anthropic designed Rattle for a workflow where AI agents write both systems code and
+        proofs while humans audit compact specifications. The repo ships two drop-in skills
+        (<code>skills/rattle</code> and <code>skills/antt</code>) alongside <code>AGENTS.md</code>
+        and <code>CLAUDE.md</code>.
+      </p>
+      <div class="btn-row">
+        <a
+          href="https://github.com/anthropics/rattle/tree/main/skills"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Browse official skills/ ↗
+        </a>
+        <a href="/install/" class="btn btn-ghost">Check Agent Host</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>The two bundled skills</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <span class="tag tag-ok">[SKILLS/RATTLE]</span>
+          <h3 style="margin-top:0.4rem;">Write, prove &amp; optimize <code>.rt</code> crates</h3>
+          <p style="margin-bottom:0.6rem;">
+            Teaches coding agents crate layout (<code>src/</code>, <code>specs/</code>,
+            <code>proofs/</code>), contract clauses (<code>requires</code>, <code>ensures</code>,
+            <code>#[total]</code>), loop invariants, reading compiler open goals, and running
+            iterative <code>.dev</code> targets before a final full Bazel build.
+          </p>
+          <p class="cell-meta">
+            <a
+              href="https://github.com/anthropics/rattle/tree/main/skills/rattle"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              skills/rattle/SKILL.md ↗
+            </a>
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[SKILLS/ANTT]</span>
+          <h3 style="margin-top:0.4rem;">Author mathematical specs &amp; proofs in AnTT</h3>
+          <p style="margin-bottom:0.6rem;">
+            Guides agents through AnTT definitions, bidirectional tactics, controlled unfolding,
+            and CLI checks (<code>antt check src</code>, <code>antt info</code>,
+            <code>antt type</code>, <code>antt nf</code>, <code>antt fmt</code>) without weakening
+            contracts.
+          </p>
+          <p class="cell-meta">
+            <a
+              href="https://github.com/anthropics/rattle/tree/main/skills/antt"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              skills/antt/SKILL.md ↗
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
+        <h2 class="man-heading">DRAFT A CONTRACT BEFORE THE AGENT WRITES PROOFS</h2>
+        <span>UNCOMPILED STUDY STARTER</span>
+      </div>
+      <p class="section-lead">
+        Generate a bounded starter pair (<code>src/lib.rt</code> + <code>specs/Lib.antt</code>) to
+        hand to your coding agent as a locked requirement. This tool runs purely in the browser and
+        does not invoke the Rattle compiler or AnTT.
+      </p>
+      <ContractBuilder />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>The 4-step agent verification loop</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <span class="tag">[STEP 01 · LOAD SKILLS]</span>
+          <h3 style="margin-top:0.4rem;">Confirm <code>SKILL.md</code> &amp; host access</h3>
+          <p style="margin:0;">
+            Copy <code>skills/rattle</code> and <code>skills/antt</code> into your coding tool’s
+            skills directory on an <a href="/install/">x86-64 Linux AVX2 host</a>. Verify the agent
+            actually loads both <code>SKILL.md</code> files so it doesn’t simulate Rattle in another
+            language.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-warn">[STEP 02 · LOCK THE SPEC]</span>
+          <h3 style="margin-top:0.4rem;">Review <code>specs/</code> &amp; contracts first</h3>
+          <p style="margin:0;">
+            Because AnTT forbids <code>specs/</code> from importing <code>proofs/</code>, humans
+            only need to audit <code>requires</code>/<code>ensures</code> contracts,
+            <code>specs/</code>, imported <code>lemmas/</code>, and <code>BUILD.bazel</code>.
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-ok">[STEP 03 · ITERATE ON OPEN GOALS]</span>
+          <h3 style="margin-top:0.4rem;">Use <code>.dev</code> targets, finish with full build</h3>
+          <p style="margin:0;">
+            Have the agent iterate with <code>bazel run //PACKAGE:NAME.dev</code> to inspect live
+            unproved goals and add loop invariants, then finish with a full <code>bazel build</code>
+            (never accept <code>--unproved</code> as verified).
+          </p>
+        </div>
+
+        <div class="rule-cell">
+          <span class="tag tag-err">[STEP 04 · MUTATE &amp; AUDIT AXIOMS]</span>
+          <h3 style="margin-top:0.4rem;">Break the body &amp; check <code>.verdict.axioms</code></h3>
+          <p style="margin:0;">
+            Follow the official skill’s <strong>spec mutation test</strong>: deliberately break the
+            function body and confirm AnTT rejects it. Then inspect
+            <code>NAME.verdict.axioms</code> for unproved foreign <Term id="axiom">axioms</Term> and
+            review the <a href="/threat-model/">threat model</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Agent Skills FAQ</h2>
+      <div class="rule-grid rule-grid-2">
+        <div class="rule-cell">
+          <h3>What is the difference between <code>skills/rattle</code> and <code>skills/antt</code>?</h3>
+          <p style="margin:0;">
+            <code>skills/rattle</code> covers <code>.rt</code> source, contracts, loop invariants,
+            and Bazel verification loops; <code>skills/antt</code> covers mathematical specs,
+            lemmas, and AnTT proof tactics.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Do Agent Skills install the Rattle compiler?</h3>
+          <p style="margin:0;">
+            No. They are instruction files for AI coding tools — you still need a bootstrapped
+            x86-64 Linux AVX2 environment to compile and check proofs.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Why did my agent simulate Rattle instead of running it?</h3>
+          <p style="margin:0;">
+            When <code>SKILL.md</code> isn’t explicitly loaded or the host lacks Bazel/Rattle,
+            agents sometimes mock output. Confirm both skill files are loaded and require real
+            compiler goal output.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Can an agent finish verification without human review?</h3>
+          <p style="margin:0;">
+            No. Proofs only check code against your written specification — humans still must review
+            contracts, <code>specs/</code>, axioms, and <Term id="tcb">TCB</Term> limits.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
