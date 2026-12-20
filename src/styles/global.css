@@ -682,6 +682,179 @@ table.tbl td.mono-key {
   font-size: 0.92rem;
 }
 
+/* Inline glossary triggers & shared floating popover */
+.term-trigger {
+  display: inline;
+  font: inherit;
+  color: var(--ink-strong);
+  background: none;
+  border: none;
+  border-bottom: 1px dotted var(--accent);
+  padding: 0 0.04em;
+  margin: 0;
+  cursor: help;
+  text-align: inherit;
+  line-height: inherit;
+  transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+
+.term-trigger:hover,
+.term-trigger[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--warn-bg);
+  border-bottom-style: solid;
+}
+
+.term-popover {
+  position: fixed;
+  z-index: 400;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--well);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.term-popover[hidden] {
+  display: none;
+}
+
+.term-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.term-popover-title {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.term-popover-close {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0.15rem 0.35rem;
+}
+
+.term-popover-close:hover {
+  color: var(--ink-strong);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.term-popover-body {
+  padding: 0.7rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.term-popover-plain {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.term-popover-analogy {
+  margin: 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.term-popover-analogy strong {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.term-popover-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-faint);
+}
+
+/* Progressive disclosure for deep PL / formal-methods notes */
+details.deep-note {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+details.deep-note summary {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  user-select: none;
+}
+
+details.deep-note summary::-webkit-details-marker {
+  display: none;
+}
+
+details.deep-note summary::after {
+  content: '[+]';
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+details.deep-note[open] summary {
+  color: var(--ink-strong);
+  border-bottom: 1px solid var(--border);
+}
+
+details.deep-note[open] summary::after {
+  content: '[-]';
+}
+
+details.deep-note summary:hover {
+  background: var(--surface-hover);
+  color: var(--ink-strong);
+}
+
+.deep-note-body {
+  padding: 0.65rem 0.8rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  background: var(--well);
+}
+
+.deep-note-body p:last-child {
+  margin-bottom: 0;
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
@@ -745,6 +918,15 @@ table.tbl td.mono-key {
 }
 
 /* Responsive */
+@media (max-width: 1240px) {
+  .hdr-stats {
+    display: none;
+  }
+  .desktop-nav {
+    gap: 0.9rem;
+  }
+}
+
 @media (max-width: 980px) {
   .desktop-nav,
   .hdr-stats {

@@ -13,6 +13,9 @@ function escapeHtml(s: string): string {
 
 function formatInline(s: string): string {
   return escapeHtml(s)
+    .replace(/\[\[([a-z0-9-]+)\|([^\]]+)\]\]/g, (_m, id: string, label: string) => {
+      return `<button type="button" class="term-trigger" data-term-id="${id}" aria-haspopup="dialog" aria-expanded="false">${label}</button>`;
+    })
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 }
@@ -30,7 +33,7 @@ function highlightRt(line: string): string {
   html = html.replace(/(&quot;[^&]*&quot;|"[^"]*"|'[^']*')/g, '<span class="tok-str">$1</span>');
   html = html.replace(/(#\[[^\]]+\])/g, '<span class="tok-attr">$1</span>');
   html = html.replace(
-    /\b(pub|fn|let|mut|unsafe|match|impl|trait|for|requires|ensures|always|spec|room|next|kept|moves|return|self|Self|result|usize|u8|char|bool|Copy|Sized)\b/g,
+    /\b(pub|fn|let|mut|unsafe|match|impl|trait|for|requires|ensures|always|spec|room|next|kept|moves|return|self|Self|result|usize|u8|char|bool|Copy|Sized|debug_assert)\b/g,
     '<span class="tok-kw">$1</span>',
   );
   html = html.replace(/(≡|≤|×|→|&lt;|&gt;)/g, '<span class="tok-sym">$1</span>');
@@ -50,6 +53,19 @@ function tagClass(status: TrustStatus): string {
 function tagText(label: string): string {
   return `[${label.toUpperCase()}]`;
 }
+
+// Map each line number to all matching step indices so clicking shared lines cycles through them
+const lineToSteps = new Map<number, number[]>();
+walkthrough.steps.forEach((step, idx) => {
+  step.highlightLines.forEach((n) => {
+    const list = lineToSteps.get(n);
+    if (list) {
+      list.push(idx);
+    } else {
+      lineToSteps.set(n, [idx]);
+    }
+  });
+});
 ---
 
 <article id={walkthrough.id} class="wt-article" data-walkthrough={walkthrough.id}>
@@ -66,14 +82,30 @@ function tagText(label: string): string {
     </a>
   </div>
 
+  {
+    walkthrough.symbolLegend && walkthrough.symbolLegend.length > 0 && (
+      <div class="wt-legend" aria-label="Symbol and syntax cheat sheet">
+        <span class="wt-legend-title">SYNTAX KEY:</span>
+        {walkthrough.symbolLegend.map((item) => (
+          <span class="wt-legend-item">
+            <code>{item.symbol}</code>
+            <span>= {item.meaning}</span>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
   <div class="wt-tabs" role="tablist" aria-label={`Steps for ${walkthrough.title}`}>
     {
       walkthrough.steps.map((step, idx) => (
         <button
           type="button"
+          id={`wt-tab-${walkthrough.id}-${step.id}`}
           class={`wt-tab ${idx === 0 ? 'is-active' : ''}`}
           role="tab"
           aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls={`wt-panel-${walkthrough.id}-${step.id}`}
           data-step-btn={idx}
           data-status={step.status}
           data-lines={JSON.stringify(step.highlightLines)}
@@ -86,25 +118,77 @@ function tagText(label: string): string {
   <div class="wt-grid">
     <div class="term-box wt-code">
       <div class="term-bar">
-        <span>{walkthrough.filename}</span>
-        <span>.rt / .antt</span>
+        <span
+          data-code-filename
+          data-rust-filename={walkthrough.rustComparison?.filename}
+        >{walkthrough.filename}</span>
+        {
+          walkthrough.rustComparison ? (
+            <div class="wt-lang-switch" role="group" aria-label="Compare Rattle and Rust code">
+              <button type="button" class="wt-lang-btn is-active" data-lang-btn="rattle" aria-pressed="true">
+                Rattle (.rt)
+              </button>
+              <button type="button" class="wt-lang-btn" data-lang-btn="rust" aria-pressed="false">
+                Plain Rust (.rs)
+              </button>
+            </div>
+          ) : (
+            <span>click highlighted lines to inspect</span>
+          )
+        }
       </div>
-      <div class="wt-scroll">
-        <pre class="wt-pre"><code>{walkthrough.lines.map((line) => (
-          <div class="wt-line" data-line={line.num}>
-            <span class="wt-num">{String(line.num).padStart(2, '0')}</span>
-            <span class="wt-text" set:html={highlightRt(line.text)} />
+
+      <div class="wt-scroll" data-code-view="rattle">
+        <pre class="wt-pre"><code>{walkthrough.lines.map((line) => {
+          const targetSteps = lineToSteps.get(line.num);
+          const isClickable = targetSteps !== undefined && targetSteps.length > 0;
+          return (
+            <div
+              class={`wt-line ${isClickable ? 'is-clickable' : ''}`}
+              data-line={line.num}
+              data-target-steps={isClickable ? JSON.stringify(targetSteps) : undefined}
+              tabindex={isClickable ? 0 : undefined}
+              role={isClickable ? 'button' : undefined}
+              title={
+                isClickable
+                  ? targetSteps.length > 1
+                    ? `Click to cycle steps ${targetSteps.map((s) => s + 1).join(' & ')}`
+                    : `Inspect step ${targetSteps[0] + 1}`
+                  : undefined
+              }
+            >
+              <span class="wt-num">{String(line.num).padStart(2, '0')}</span>
+              <span class="wt-text" set:html={highlightRt(line.text)} />
+            </div>
+          );
+        })}</code></pre>
+      </div>
+
+      {
+        walkthrough.rustComparison && (
+          <div class="wt-rust-view" data-code-view="rust" hidden>
+            <div class="wt-rust-note" set:html={formatInline(walkthrough.rustComparison.summary)} />
+            <div class="wt-scroll">
+              <pre class="wt-pre"><code>{walkthrough.rustComparison.lines.map((line) => (
+                <div class="wt-line">
+                  <span class="wt-num">{String(line.num).padStart(2, '0')}</span>
+                  <span class="wt-text" set:html={highlightRt(line.text)} />
+                </div>
+              ))}</code></pre>
+            </div>
           </div>
-        ))}</code></pre>
-      </div>
+        )
+      }
     </div>
 
     <div class="wt-notes">
       {
         walkthrough.steps.map((step, idx) => (
           <div
+            id={`wt-panel-${walkthrough.id}-${step.id}`}
             class={`wt-panel ${idx === 0 ? 'is-active' : ''}`}
             role="tabpanel"
+            aria-labelledby={`wt-tab-${walkthrough.id}-${step.id}`}
             data-step-panel={idx}
             hidden={idx !== 0}
           >
@@ -127,6 +211,28 @@ function tagText(label: string): string {
               <div class="wt-label">Takeaway</div>
               <p set:html={formatInline(step.takeaway)} />
             </div>
+
+            <div class="wt-step-nav">
+              <button
+                type="button"
+                class="wt-nav-btn"
+                data-step-prev
+                disabled={idx === 0}
+              >
+                ← Prev
+              </button>
+              <span class="wt-step-count">
+                Step {idx + 1} / {walkthrough.steps.length}
+              </span>
+              <button
+                type="button"
+                class="wt-nav-btn"
+                data-step-next
+                disabled={idx === walkthrough.steps.length - 1}
+              >
+                Next →
+              </button>
+            </div>
           </div>
         ))
       }
@@ -140,13 +246,42 @@ function tagText(label: string): string {
   document.querySelectorAll<HTMLElement>('[data-walkthrough]').forEach((root) => {
     const buttons = root.querySelectorAll<HTMLButtonElement>('[data-step-btn]');
     const panels = root.querySelectorAll<HTMLElement>('[data-step-panel]');
-    const lines = root.querySelectorAll<HTMLElement>('.wt-line');
+    const lines = root.querySelectorAll<HTMLElement>('[data-code-view="rattle"] .wt-line');
+    const langButtons = root.querySelectorAll<HTMLButtonElement>('[data-lang-btn]');
+    const rattleView = root.querySelector<HTMLElement>('[data-code-view="rattle"]');
+    const rustView = root.querySelector<HTMLElement>('[data-code-view="rust"]');
+    const filenameEl = root.querySelector<HTMLElement>('[data-code-filename]');
+    const rattleFilename = filenameEl?.textContent || '';
+    const rustFilename = filenameEl?.dataset.rustFilename || 'Equivalent in plain Rust (.rs)';
 
-    const activate = (idx: number) => {
+    let currentStep = 0;
+
+    const setLang = (lang: 'rattle' | 'rust') => {
+      if (!rattleView || !rustView) return;
+      const isRust = lang === 'rust';
+      rattleView.hidden = isRust;
+      rustView.hidden = !isRust;
+      langButtons.forEach((btn) => {
+        const active = btn.dataset.langBtn === lang;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (filenameEl) {
+        filenameEl.textContent = isRust ? rustFilename : rattleFilename;
+      }
+    };
+
+    const activate = (idx: number, focusNav?: 'prev' | 'next') => {
+      if (idx < 0 || idx >= buttons.length) return;
+      currentStep = idx;
       const activeBtn = buttons[idx];
-      if (!activeBtn) return;
       const highlight: number[] = JSON.parse(activeBtn.dataset.lines || '[]');
       const status = activeBtn.dataset.status || 'verified';
+
+      // Switch back to Rattle view if user clicks a walkthrough step while viewing Rust comparison
+      if (rustView && !rustView.hidden) {
+        setLang('rattle');
+      }
 
       buttons.forEach((b, i) => {
         const selected = i === idx;
@@ -167,10 +302,58 @@ function tagText(label: string): string {
           lineEl.classList.add(`hl-${status}`);
         }
       });
+
+      if (focusNav) {
+        const panel = panels[idx];
+        const primary = panel?.querySelector<HTMLButtonElement>(`[data-step-${focusNav}]`);
+        const fallback = panel?.querySelector<HTMLButtonElement>(
+          focusNav === 'next' ? '[data-step-prev]' : '[data-step-next]',
+        );
+        if (primary && !primary.disabled) {
+          primary.focus();
+        } else if (fallback && !fallback.disabled) {
+          fallback.focus();
+        } else {
+          activeBtn.focus();
+        }
+      }
     };
 
     buttons.forEach((btn, idx) => {
       btn.addEventListener('click', () => activate(idx));
+    });
+
+    lines.forEach((lineEl) => {
+      const raw = lineEl.dataset.targetSteps;
+      if (!raw) return;
+      const steps: number[] = JSON.parse(raw);
+      const triggerLine = () => {
+        const pos = steps.indexOf(currentStep);
+        const nextIdx = pos >= 0 ? steps[(pos + 1) % steps.length] : steps[0];
+        activate(nextIdx);
+      };
+      lineEl.addEventListener('click', triggerLine);
+      lineEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerLine();
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-step-prev]').forEach((btn) => {
+      btn.addEventListener('click', () => activate(currentStep - 1, 'prev'));
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-step-next]').forEach((btn) => {
+      btn.addEventListener('click', () => activate(currentStep + 1, 'next'));
+    });
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.langBtn === 'rust' ? 'rust' : 'rattle';
+        setLang(lang);
+      });
     });
 
     activate(0);
@@ -196,7 +379,7 @@ function tagText(label: string): string {
     justify-content: space-between;
     align-items: flex-start;
     gap: 0.75rem 1.5rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.9rem;
   }
 
   .wt-head-main {
@@ -225,6 +408,33 @@ function tagText(label: string): string {
     color: var(--accent);
     border-color: var(--border-strong);
     text-decoration: none;
+  }
+
+  .wt-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .wt-legend-title {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .wt-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
   }
 
   .wt-tabs {
@@ -284,6 +494,46 @@ function tagText(label: string): string {
     border: none;
     border-right: 1px solid var(--border);
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wt-lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    background: var(--well);
+  }
+
+  .wt-lang-btn {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    padding: 0.18rem 0.5rem;
+    background: transparent;
+    color: var(--ink-muted);
+    border: none;
+    cursor: pointer;
+  }
+
+  .wt-lang-btn:first-child {
+    border-right: 1px solid var(--border);
+  }
+
+  .wt-lang-btn:hover {
+    color: var(--ink-strong);
+  }
+
+  .wt-lang-btn.is-active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .wt-rust-note {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--surface);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
   }
 
   .wt-scroll {
@@ -303,6 +553,14 @@ function tagText(label: string): string {
     padding: 0 0.85rem;
     border-left: 3px solid transparent;
     white-space: pre;
+  }
+
+  .wt-line.is-clickable {
+    cursor: pointer;
+  }
+
+  .wt-line.is-clickable:hover {
+    background: var(--surface-hover);
   }
 
   .wt-line.hl-verified {
@@ -339,6 +597,16 @@ function tagText(label: string): string {
     flex-direction: column;
   }
 
+  .wt-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .wt-panel[hidden] {
+    display: none;
+  }
+
   .wt-panel-bar {
     padding: 0.45rem 0.9rem;
     background: var(--surface);
@@ -355,10 +623,6 @@ function tagText(label: string): string {
   .wt-block {
     padding: 0.85rem 0.95rem;
     border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .wt-block:last-child {
-    border-bottom: none;
   }
 
   .wt-label {
@@ -378,6 +642,43 @@ function tagText(label: string): string {
 
   .wt-takeaway {
     background: var(--surface);
+    flex: 1;
+  }
+
+  .wt-step-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.9rem;
+    border-top: 1px solid var(--border);
+    background: var(--well);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .wt-step-count {
+    color: var(--ink-faint);
+  }
+
+  .wt-nav-btn {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 0.28rem 0.6rem;
+    background: var(--surface);
+    color: var(--ink-strong);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .wt-nav-btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    color: var(--accent);
+  }
+
+  .wt-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .wt-foot {

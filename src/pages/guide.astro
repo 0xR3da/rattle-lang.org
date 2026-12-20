@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Term from '../components/Term.astro';
 
 const jsonLd = [
   {
@@ -54,6 +55,59 @@ const jsonLd = [
     </div>
   </section>
 
+  <section class="section" id="mental-model">
+    <div class="container">
+      <div class="man-line">
+        <span>MENTAL-MODEL BRIDGE</span>
+        <span>FORMAL VERIFICATION FOR SOFTWARE ENGINEERS</span>
+      </div>
+      <h2>If you know tests, types, and CI, you already know the concepts</h2>
+      <p class="section-lead">
+        Rattle’s docs mix systems engineering with formal-methods jargon. Hover or tap any
+        dotted-underline term on this site for a quick definition, or start with this 30-second
+        translation table:
+      </p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>If you already know…</th>
+              <th>In Rattle, the closest equivalent is…</th>
+              <th>The key difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">debug_assert! / runtime checks</td>
+              <td><code>requires</code> &amp; <code>ensures</code> contracts</td>
+              <td>Checked <strong>once at compile time</strong> for <em>every</em> possible input, then erased from the compiled binary.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">API contract / test oracle</td>
+              <td><code>specs/</code> (<Term id="spec-vs-proof">specifications</Term>)</td>
+              <td>Machine-readable definition of <em>what</em> the code should do. <strong>Humans must review this</strong> — a proof only checks code against the spec.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Unit tests</td>
+              <td><code>proofs/</code></td>
+              <td>Covers all inputs instead of sampled test cases. AnTT checks <code>proofs/</code> automatically, so reviewers don’t have to read them.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Compiler &amp; OS you assume work</td>
+              <td><Term id="tcb">TCB</Term> (Trusted Computing Base)</td>
+              <td>Explicit list of what is <em>not</em> proved yet (surface parser, fast proof kernel, CPU/OS). One bug here voids guarantees.</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Shadow testing / fuzzing</td>
+              <td><Term id="differential-fuzzing">Differential fuzzing</Term> &amp; spec mutation</td>
+              <td>Catches <em>spec</em> bugs (“we proved the wrong thing”), which mathematical proofs alone cannot catch.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <h2>The three main folders</h2>
@@ -61,12 +115,23 @@ const jsonLd = [
         <div class="rule-cell">
           <h3><code>rattle/</code></h3>
           <p>
-            The self-hosted compiler (written in <code>.rt</code>), program logic (building on
-            Iris, RustBelt, and RefinedRust), standard library (<code>core</code>, <code>os</code>,
+            The <Term id="self-hosted">self-hosted</Term> compiler (written in <code>.rt</code>),
+            verification logic, standard library (<code>core</code>, <code>os</code>,
             <code>access</code>, <code>heap</code>, <code>global</code>, <code>alloc</code>,
             <code>std</code>), tests, and demos (<code>exprc</code>, <code>zlib</code>,
             <code>ray_tracer</code>).
           </p>
+          <details class="deep-note">
+            <summary>PL / research lineage</summary>
+            <div class="deep-note-body">
+              <p>
+                Rattle’s program logic builds on academic separation-logic work for Rust —
+                specifically <strong>Iris</strong>, <strong>RustBelt</strong>, and
+                <strong>RefinedRust</strong> — to reason about ownership, aliasing, and
+                <code>unsafe</code> pointers.
+              </p>
+            </div>
+          </details>
           <p class="cell-meta">
             <a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md" target="_blank" rel="noopener noreferrer">
               rattle/README.md ↗
@@ -76,11 +141,21 @@ const jsonLd = [
         <div class="rule-cell">
           <h3><code>antt/</code></h3>
           <p>
-            <strong>AnTT</strong> (pronounced “ant”): a proof assistant based on predicative
-            Cartesian cubical type theory (inspired by Cubical Agda and <code>cooltt</code>). It
-            uses controlled unfolding, stateless bidirectional tactics, and parallel caching per
-            declaration.
+            <strong>AnTT</strong> (pronounced “ant”): Rattle’s custom proof checker, designed for
+            fast parallel checking across CPU cores and AI-generated proofs. It verifies
+            <code>proofs/</code> against <code>specs/</code> on every build.
           </p>
+          <details class="deep-note">
+            <summary>Type-theory details</summary>
+            <div class="deep-note-body">
+              <p>
+                Built on predicative <Term id="cubical-type-theory">Cartesian cubical type theory</Term>
+                (inspired by Cubical Agda and <code>cooltt</code>), combining
+                <Term id="controlled-unfolding">controlled unfolding</Term>, stateless bidirectional
+                tactics, and per-declaration parallel caching.
+              </p>
+            </div>
+          </details>
           <p class="cell-meta">
             <a href="https://github.com/anthropics/rattle/blob/main/antt/README.md" target="_blank" rel="noopener noreferrer">
               antt/README.md ↗
@@ -90,9 +165,10 @@ const jsonLd = [
         <div class="rule-cell">
           <h3><code>x86-model/</code></h3>
           <p>
-            A formal model of x86-64 CPUs (using Intel XED and x86-TSO memory ordering) and Linux
-            6.18 user processes, written in both Lean and AnTT. The Lean runner executes Linux,
-            Doom, GCC, and Python on the model.
+            A formal model of x86-64 CPUs (using <Term id="intel-xed">Intel XED</Term> and
+            <Term id="x86-tso">x86-TSO</Term> memory ordering) and Linux 6.18 user processes,
+            written in both Lean and AnTT. The Lean runner executes Linux, Doom, GCC, and Python on
+            the model.
           </p>
           <p class="cell-meta">
             <a href="https://github.com/anthropics/rattle/blob/main/x86-model/README.md" target="_blank" rel="noopener noreferrer">
@@ -158,8 +234,8 @@ const jsonLd = [
           proof files</strong> and <strong>6% <code>.rt</code> source</strong>. Proof overhead
           splits sharply by pattern: high-level safe apps like <code>zlib</code> and the ray tracer
           average ~1.8× proof lines per line of code (by funneling unproved heuristics through a
-          verified gatekeeper), whereas low-level <code>unsafe</code> primitives like
-          <code>Vec</code> jump to ~16×.
+          verified <Term id="gatekeeper-pattern">gatekeeper pattern</Term>), whereas low-level
+          <code>unsafe</code> primitives like <code>Vec</code> jump to ~16×.
         </p>
       </div>
     </div>
@@ -217,7 +293,7 @@ const jsonLd = [
             <li><strong>Time:</strong> <strong>4–6 hours</strong> on 12 cores</li>
             <li><strong>Memory:</strong> <strong>32 GiB RAM</strong></li>
             <li><strong>Tools:</strong> <code>rustup</code> (<code>x86_64-unknown-linux-musl</code>), Bash ≥ 4.4, GNU coreutils ≥ 8.31</li>
-            <li><strong>Process:</strong> Build AnTT → run reference compiler → self-host to two byte-identical O3 builds</li>
+            <li><strong>Process:</strong> Build AnTT → run reference compiler → <Term id="two-stage-bootstrap">two-stage bootstrap</Term> to two byte-identical O3 builds</li>
           </ul>
         </div>
       </div>
@@ -255,7 +331,7 @@ bazel test //tests/runner/stack:stack_test</code></pre>
           <ul>
             <li>Can’t spawn processes; <code>os::linux</code> lacks <code>mmap</code> and <code>io_uring</code></li>
             <li>Most stdlib modules are proven memory-safe, but don’t have full functional specs yet</li>
-            <li>No verified FFI — foreign C contracts are taken as unverified axioms</li>
+            <li>No verified FFI — foreign C contracts are taken as unverified <Term id="axiom">axioms</Term></li>
             <li>Proof generation is incomplete; very large functions can hit AnTT step limits</li>
             <li>Oversized or deeply nested generic types can compile and abort at runtime</li>
           </ul>

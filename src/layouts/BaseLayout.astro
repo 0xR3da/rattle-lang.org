@@ -12,7 +12,7 @@ interface Props {
 
 const {
   title,
-  description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like systems language paired with the dependently-typed AnTT proof assistant.',
+  description = 'Independent field guide and ecosystem hub for Rattle — Anthropic’s Rust-like systems language paired with the dependently-typed AnTT proof checker.',
   noindex = false,
   ogImage = '/og.png',
   jsonLd,
@@ -30,6 +30,7 @@ const navItems = [
   { href: '/walkthroughs/', label: '/walkthroughs' },
   { href: '/threat-model/', label: '/threat-model' },
   { href: '/compare/', label: '/compare' },
+  { href: '/glossary/', label: '/glossary' },
   { href: '/ecosystem/', label: '/ecosystem' },
   { href: '/about/', label: '/about' },
 ];
@@ -178,6 +179,7 @@ const navItems = [
               <li><a href="/walkthroughs/">/walkthroughs</a></li>
               <li><a href="/threat-model/">/threat-model</a></li>
               <li><a href="/compare/">/compare</a></li>
+              <li><a href="/glossary/">/glossary</a></li>
               <li><a href="/ecosystem/">/ecosystem</a></li>
               <li><a href="/about/">/about</a></li>
             </ul>
@@ -230,7 +232,33 @@ const navItems = [
       </div>
     </footer>
 
+    <div
+      id="term-popover"
+      class="term-popover"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="term-popover-title"
+      hidden
+    >
+      <div class="term-popover-head">
+        <span id="term-popover-title" class="term-popover-title"></span>
+        <button type="button" class="term-popover-close" id="term-popover-close" aria-label="Close definition">
+          ×
+        </button>
+      </div>
+      <div class="term-popover-body">
+        <p class="term-popover-plain" id="term-popover-plain"></p>
+        <p class="term-popover-analogy" id="term-popover-analogy"></p>
+      </div>
+      <div class="term-popover-foot">
+        <span id="term-popover-cat"></span>
+        <a id="term-popover-link" href="/glossary/">Open in /glossary →</a>
+      </div>
+    </div>
+
     <script>
+      import { GLOSSARY_MAP } from '../data/glossary';
+
       const themeBtn = document.getElementById('theme-toggle');
       const syncLabel = () => {
         if (!themeBtn) return;
@@ -253,6 +281,157 @@ const navItems = [
         const open = mobileNav?.classList.toggle('is-open');
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         menuBtn.textContent = open ? 'CLOSE' : 'MENU';
+      });
+
+      // Shared inline glossary popover controller
+      const popover = document.getElementById('term-popover');
+      const popTitle = document.getElementById('term-popover-title');
+      const popPlain = document.getElementById('term-popover-plain');
+      const popAnalogy = document.getElementById('term-popover-analogy');
+      const popCat = document.getElementById('term-popover-cat');
+      const popLink = document.getElementById('term-popover-link') as HTMLAnchorElement | null;
+      const popClose = document.getElementById('term-popover-close');
+
+      let activeTrigger: HTMLElement | null = null;
+      let isPinned = false;
+      let closeTimer: number | null = null;
+
+      const cancelClose = () => {
+        if (closeTimer !== null) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+      };
+
+      const positionPopover = (trigger: HTMLElement) => {
+        if (!popover || popover.hidden) return;
+        const rect = trigger.getBoundingClientRect();
+        const popRect = popover.getBoundingClientRect();
+        const margin = 12;
+
+        let top = rect.bottom + 8;
+        if (top + popRect.height > window.innerHeight - margin && rect.top - popRect.height - 8 >= margin) {
+          top = rect.top - popRect.height - 8;
+        }
+        top = Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin));
+
+        let left = rect.left;
+        if (left + popRect.width > window.innerWidth - margin) {
+          left = window.innerWidth - popRect.width - margin;
+        }
+        left = Math.max(margin, left);
+
+        popover.style.top = `${Math.round(top)}px`;
+        popover.style.left = `${Math.round(left)}px`;
+      };
+
+      const closePopover = () => {
+        cancelClose();
+        if (activeTrigger) {
+          activeTrigger.setAttribute('aria-expanded', 'false');
+          activeTrigger = null;
+        }
+        isPinned = false;
+        if (popover) popover.hidden = true;
+      };
+
+      const openPopover = (trigger: HTMLElement, pin: boolean) => {
+        if (!popover) return;
+        const id = trigger.dataset.termId;
+        if (!id) return;
+        const entry = GLOSSARY_MAP[id];
+        if (!entry) return;
+
+        cancelClose();
+        if (activeTrigger && activeTrigger !== trigger) {
+          activeTrigger.setAttribute('aria-expanded', 'false');
+        }
+        activeTrigger = trigger;
+        if (pin) isPinned = true;
+        trigger.setAttribute('aria-expanded', 'true');
+
+        if (popTitle) popTitle.textContent = entry.term;
+        if (popPlain) popPlain.textContent = entry.plain;
+        if (popAnalogy) {
+          popAnalogy.innerHTML = '';
+          const lbl = document.createElement('strong');
+          lbl.textContent = 'SWE analogy: ';
+          popAnalogy.appendChild(lbl);
+          popAnalogy.appendChild(document.createTextNode(entry.sweAnalogy));
+        }
+        if (popCat) popCat.textContent = `[${entry.categoryLabel.toUpperCase()}]`;
+        if (popLink) popLink.href = `/glossary/#${entry.id}`;
+
+        popover.hidden = false;
+        positionPopover(trigger);
+      };
+
+      const scheduleHoverClose = () => {
+        if (isPinned) return;
+        cancelClose();
+        closeTimer = window.setTimeout(() => {
+          if (!isPinned) closePopover();
+        }, 160);
+      };
+
+      document.querySelectorAll<HTMLElement>('.term-trigger').forEach((trigger) => {
+        trigger.addEventListener('mouseenter', () => {
+          if (!isPinned) openPopover(trigger, false);
+        });
+        trigger.addEventListener('mouseleave', scheduleHoverClose);
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (activeTrigger === trigger && isPinned) {
+            closePopover();
+          } else {
+            openPopover(trigger, true);
+          }
+        });
+      });
+
+      popover?.addEventListener('mouseenter', cancelClose);
+      popover?.addEventListener('mouseleave', scheduleHoverClose);
+      popClose?.addEventListener('click', () => {
+        const prev = activeTrigger;
+        closePopover();
+        prev?.focus();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!popover || popover.hidden) return;
+        const target = e.target as Node;
+        if (!popover.contains(target) && (!activeTrigger || !activeTrigger.contains(target))) {
+          closePopover();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && popover && !popover.hidden) {
+          const prev = activeTrigger;
+          closePopover();
+          prev?.focus();
+        }
+      });
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (activeTrigger && popover && !popover.hidden) {
+            const rect = activeTrigger.getBoundingClientRect();
+            if (rect.bottom < 0 || rect.top > window.innerHeight) {
+              closePopover();
+            } else {
+              positionPopover(activeTrigger);
+            }
+          }
+        },
+        { passive: true },
+      );
+
+      window.addEventListener('resize', () => {
+        if (activeTrigger && popover && !popover.hidden) {
+          positionPopover(activeTrigger);
+        }
       });
     </script>
   </body>

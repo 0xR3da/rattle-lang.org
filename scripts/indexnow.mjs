@@ -11,6 +11,7 @@ const FALLBACK_URLS = [
   `${ORIGIN}/about/`,
   `${ORIGIN}/compare/`,
   `${ORIGIN}/ecosystem/`,
+  `${ORIGIN}/glossary/`,
   `${ORIGIN}/guide/`,
   `${ORIGIN}/threat-model/`,
   `${ORIGIN}/walkthroughs/`,

@@ -1,83 +1,395 @@
 ---
-const stages = [
+interface PipelineStage {
+  id: string;
+  shortName: string;
+  name: string;
+  status: string;
+  tone: 'neutral' | 'ok' | 'warn' | 'err';
+  cls: string;
+  detail: string;
+  catches: string;
+  slipsThrough: string;
+  example?: { label: string; href: string };
+}
+
+const stages: PipelineStage[] = [
   {
-    name: '.rt source',
+    id: 'source',
+    shortName: '.rt source',
+    name: '.rt source & specs/',
     status: '[INPUT]',
+    tone: 'neutral',
     cls: 'tag',
-    detail: 'Rust-like code with AnTT requires / ensures contracts.',
+    detail: 'Rust-like implementation code paired with AnTT requires/ensures contracts and specs/.',
+    catches:
+      'Forces authors to state preconditions, postconditions, and foreign C assumptions explicitly in version-controlled code.',
+    slipsThrough:
+      'Wrong specifications: if a spec asks for the wrong behavior, the compiler will happily prove the code matches that wrong spec.',
+    example: { label: 'See rattlesnake spec-fuzzing walkthrough →', href: '/walkthroughs/#rattlesnake-sbpf' },
   },
   {
+    id: 'frontend',
+    shortName: 'frontend → MIR',
     name: 'frontend → MIR',
     status: '[TRUSTED]',
+    tone: 'err',
     cls: 'tag tag-err',
-    detail: 'Lowering surface syntax into MIR (mid-level IR) isn’t formally specified yet; parser bugs live here.',
+    detail: 'Lowering surface .rt syntax into MIR (mid-level IR) isn’t formally specified yet; parser bugs live here.',
+    catches:
+      'Syntax errors, type mismatches, borrow-checking errors, and malformed contract clauses.',
+    slipsThrough:
+      'Grammar edge cases and lowering mismatches between what you wrote in .rt and the MIR that AnTT actually verifies.',
+    example: { label: 'See the 3 day-1 parser bugs →', href: '/walkthroughs/#parser-bugs' },
   },
   {
+    id: 'mir',
+    shortName: 'MIR + contracts',
     name: 'MIR + contracts',
     status: '[FORMAL]',
+    tone: 'ok',
     cls: 'tag tag-ok',
-    detail: 'Defined operational semantics; contracts compile into proof obligations.',
+    detail: 'Defined operational semantics; contracts compile into mathematical proof obligations.',
+    catches:
+      'Undefined behavior, out-of-bounds memory access, use-after-free, data races, and functions violating their requires/ensures contracts.',
+    slipsThrough:
+      'Known research-preview soundness holes (such as dyn ghost members and shared closure contracts) and unverified foreign C axioms.',
   },
   {
+    id: 'backend',
+    shortName: 'O3 backend',
     name: 'O3 backend',
     status: '[PROVED]',
+    tone: 'ok',
     cls: 'tag tag-ok',
-    detail: 'Self-hosted compiler proves the generated x86-64 code matches MIR behavior.',
+    detail: 'Self-hosted compiler proves the generated x86-64 machine code matches MIR behavior.',
+    catches:
+      'Compiler optimization miscompilations (like LLVM silently breaking edge cases during O3 passes) and invalid inline AVX-512 assembly.',
+    slipsThrough:
+      'Stack overflow aborts (allowed at any call site in the backend theorem), out-of-memory aborts, timing/side channels, and liveness.',
   },
   {
-    name: 'x86-64 / Linux 6.18',
+    id: 'x86-model',
+    shortName: 'x86-64 / Linux',
+    name: 'x86-64 / Linux 6.18 model',
     status: '[TESTED]',
+    tone: 'warn',
     cls: 'tag tag-warn',
     detail: 'Intel XED + x86-TSO memory model; Lean twin is tested, AnTT copy is assumed equivalent.',
+    catches:
+      'Violations of x86-64 instruction semantics, x86-TSO concurrency ordering, and Linux syscall ABI rules.',
+    slipsThrough:
+      'Any drift between the Lean model (tested on Linux/Doom/GCC) and the AnTT copy, real CPU silicon errata, or kernel bugs.',
   },
   {
+    id: 'antt-kernel',
+    shortName: 'AnTT kernel',
     name: 'AnTT fast kernel',
     status: '[TRUSTED]',
+    tone: 'err',
     cls: 'tag tag-err',
     detail: 'New Rust proof checker, not yet read line by line by a human. Slow kernel (antt-core) Aeneas proof is unpublished.',
+    catches:
+      'Invalid proof steps, circular reasoning, or proofs that don’t actually match the stated contract.',
+    slipsThrough:
+      'A bug inside the fast Rust proof checker itself could accept an invalid proof — and there is no independent second checker yet.',
   },
   {
+    id: 'binary',
+    shortName: 'binary / Bazel',
     name: 'rattle binary / Bazel',
     status: '[UNVERIFIED]',
+    tone: 'warn',
     cls: 'tag tag-warn',
     detail: 'The compiler executable links AnTT and musl without proof checks; --unproved skips all proofs.',
+    catches:
+      'Reproducible two-stage bootstrap catches drift when compiling the compiler from source.',
+    slipsThrough:
+      'Passing --unproved removes all guarantees (even for safe code), and unofficial prebuilt binaries bypass the bootstrap chain.',
   },
 ];
 ---
 
-<div class="term-box">
-  <div class="term-bar">
-    <span>TRUST_BOUNDARY.txt</span>
-    <span>anthropics/rattle @ 2026-12-17</span>
-  </div>
-  <pre aria-label="Rattle verification pipeline ASCII diagram">.rt source ──► <span class="tok-attr">[frontend: TRUSTED]</span> ──► <span class="tok-sym">[MIR: FORMAL]</span>
-                                          │
-  <span class="tok-com">(tested, not proved)</span>                    ▼
-  <span class="tok-kw">[x86/Linux 6.18 model]</span> ◄── <span class="tok-sym">[O3 backend: PROVED]</span>
-            │
-            ▼
-  <span class="tok-com">real CPU/kernel (assumed bug-free, no debugger, no /proc tampering)</span></pre>
-</div>
+<div class="vp-wrap" data-pipeline>
+  <div class="term-box">
+    <div class="term-bar">
+      <span>TRUST_BOUNDARY.txt · INTERACTIVE EXPLORER</span>
+      <span>click any stage to inspect what it catches vs. what slips through</span>
+    </div>
 
-<div class="table-wrap" style="margin-top: 1.25rem;">
-  <table class="tbl">
-    <thead>
-      <tr>
-        <th>Stage / Component</th>
-        <th>Status</th>
-        <th>What It Covers</th>
-      </tr>
-    </thead>
-    <tbody>
+    <div class="vp-flow" role="tablist" aria-label="Rattle verification pipeline stages">
       {
-        stages.map((s) => (
-          <tr>
-            <td class="mono-key">{s.name}</td>
-            <td><span class={s.cls}>{s.status}</span></td>
-            <td>{s.detail}</td>
-          </tr>
+        stages.map((s, idx) => (
+          <>
+            <button
+              type="button"
+              id={`vp-tab-${s.id}`}
+              class={`vp-node ${idx === 1 ? 'is-active' : ''}`}
+              role="tab"
+              aria-selected={idx === 1 ? 'true' : 'false'}
+              aria-controls={`vp-panel-${s.id}`}
+              data-stage-btn={idx}
+              data-tone={s.tone}
+            >
+              <span class="vp-node-name">{s.shortName}</span>
+              <span class={s.cls}>{s.status}</span>
+            </button>
+            {idx < stages.length - 1 && (
+              <span class="vp-arrow" aria-hidden="true">→</span>
+            )}
+          </>
         ))
       }
-    </tbody>
-  </table>
+    </div>
+
+    <div class="vp-inspector">
+      {
+        stages.map((s, idx) => (
+          <div
+            id={`vp-panel-${s.id}`}
+            class={`vp-panel ${idx === 1 ? 'is-active' : ''}`}
+            role="tabpanel"
+            aria-labelledby={`vp-tab-${s.id}`}
+            data-stage-panel={idx}
+            hidden={idx !== 1}
+          >
+            <div class="vp-panel-head">
+              <strong>Stage {idx + 1}: {s.name}</strong>
+              <span class={s.cls}>{s.status}</span>
+            </div>
+            <p class="vp-panel-summary">{s.detail}</p>
+            <div class="vp-cols">
+              <div class="vp-col vp-col-ok">
+                <div class="vp-col-label">What this stage catches</div>
+                <p>{s.catches}</p>
+              </div>
+              <div class="vp-col vp-col-risk">
+                <div class="vp-col-label">What can still slip through</div>
+                <p>{s.slipsThrough}</p>
+                {s.example && (
+                  <a class="vp-example-link" href={s.example.href}>{s.example.label}</a>
+                )}
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-top: 1.25rem;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Stage / Component</th>
+          <th>Status</th>
+          <th>What It Covers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          stages.map((s, idx) => (
+            <tr class={`vp-row ${idx === 1 ? 'is-active' : ''}`} data-stage-row={idx} tabindex="0">
+              <td class="mono-key">{s.name}</td>
+              <td><span class={s.cls}>{s.status}</span></td>
+              <td>{s.detail}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((root) => {
+    const btns = root.querySelectorAll<HTMLButtonElement>('[data-stage-btn]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-stage-panel]');
+    const rows = root.querySelectorAll<HTMLElement>('[data-stage-row]');
+
+    const selectStage = (idx: number) => {
+      btns.forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      panels.forEach((p, i) => {
+        const active = i === idx;
+        p.classList.toggle('is-active', active);
+        p.hidden = !active;
+      });
+      rows.forEach((r, i) => {
+        r.classList.toggle('is-active', i === idx);
+      });
+    };
+
+    btns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectStage(idx));
+    });
+
+    rows.forEach((row, idx) => {
+      row.addEventListener('click', () => selectStage(idx));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectStage(idx);
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .vp-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.35rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--well);
+  }
+
+  .vp-node {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.18rem;
+    padding: 0.45rem 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    min-height: 48px;
+  }
+
+  .vp-node:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
+  .vp-node.is-active {
+    background: var(--bg);
+    border-color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .vp-node[data-tone='ok'].is-active {
+    border-color: var(--ok);
+    box-shadow: inset 0 -2px 0 var(--ok);
+  }
+
+  .vp-node[data-tone='err'].is-active {
+    border-color: var(--err);
+    box-shadow: inset 0 -2px 0 var(--err);
+  }
+
+  .vp-node-name {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-strong);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .vp-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    user-select: none;
+  }
+
+  .vp-inspector {
+    background: var(--bg);
+    padding: 1rem 1.1rem;
+  }
+
+  .vp-panel[hidden] {
+    display: none;
+  }
+
+  .vp-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    color: var(--ink-strong);
+    margin-bottom: 0.45rem;
+  }
+
+  .vp-panel-summary {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .vp-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .vp-col {
+    border: 1px solid var(--border);
+    padding: 0.75rem 0.9rem;
+    background: var(--surface);
+  }
+
+  .vp-col-ok {
+    border-left: 3px solid var(--ok);
+  }
+
+  .vp-col-risk {
+    border-left: 3px solid var(--warn);
+  }
+
+  .vp-col-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    margin-bottom: 0.3rem;
+  }
+
+  .vp-col p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+
+  .vp-example-link {
+    display: inline-block;
+    margin-top: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .vp-row {
+    cursor: pointer;
+  }
+
+  .vp-row:hover td {
+    background: var(--surface);
+  }
+
+  .vp-row.is-active td {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .vp-row.is-active td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .vp-cols {
+      grid-template-columns: 1fr;
+    }
+    .vp-arrow {
+      display: none;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VerificationPipeline from '../components/VerificationPipeline.astro';
+import Term from '../components/Term.astro';
 
 const jsonLd = [
   {
@@ -40,8 +41,9 @@ const jsonLd = [
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
         The repo’s <code>THREAT_MODEL.md</code> and 78 KB <code>THREAT_MODEL_DETAILS.md</code> lay
-        out exact guarantees, assumptions, and open soundness issues. Here’s the short version in
-        plain English.
+        out exact guarantees, assumptions, and open <Term id="soundness">soundness issues</Term>.
+        Here’s the short version in plain English — hover or tap any dotted term for a quick
+        definition.
       </p>
       <div class="btn-row">
         <a
@@ -79,7 +81,8 @@ const jsonLd = [
         <p>
           <strong>1) Prebuilt binaries:</strong> Running unofficial third-party compiler builds
           (such as <code>oh-meh/rattle-unofficial-build</code>) bypasses Rattle’s reproducible
-          two-stage bootstrap — treat them as untrusted and sandbox-only.
+          <Term id="two-stage-bootstrap">two-stage bootstrap</Term> — treat them as untrusted and
+          sandbox-only.
           <strong>2) Social impersonation:</strong> Anthropic has <strong>no official Rattle X
           account or crypto token</strong>; treat lookalike accounts (e.g. <code>@RattleClient</code>)
           as unaffiliated third parties.
@@ -99,9 +102,10 @@ const jsonLd = [
           <span class="tag tag-ok">[GUARANTEE 01]</span>
           <h3 style="margin-top:0.4rem;">No undefined behavior</h3>
           <p style="margin:0;">
-            No UB under MIR semantics across any input or thread schedule. Note that heap overflows,
-            use-after-free, and double frees are ruled out by stdlib contracts (<code>core</code>,
-            <code>alloc</code>, <code>heap</code>, <code>global</code>, <code>std</code>).
+            No UB under <Term id="mir">MIR</Term> semantics across any input or thread schedule.
+            Note that heap overflows, use-after-free, and double frees are ruled out by stdlib
+            contracts (<code>core</code>, <code>alloc</code>, <code>heap</code>,
+            <code>global</code>, <code>std</code>).
           </p>
         </div>
         <div class="rule-cell">
@@ -117,9 +121,9 @@ const jsonLd = [
           <span class="tag tag-ok">[GUARANTEE 03]</span>
           <h3 style="margin-top:0.4rem;">Finishes (if <code>#[total]</code>)</h3>
           <p style="margin:0;">
-            Terminates when <code>main</code> is marked <code>#[total]</code>, no thread starves,
-            and Linux answers runtime calls. Because syscalls can block forever, total code does no
-            I/O (aside from printing a panic).
+            Terminates when <code>main</code> is marked <Term id="totality"><code>#[total]</code></Term>,
+            no thread starves, and Linux answers runtime calls. Because syscalls can block forever,
+            total code does no I/O (aside from printing a panic).
           </p>
         </div>
       </div>
@@ -130,7 +134,8 @@ const jsonLd = [
           Rattle’s backend theorem allows a stack overflow abort at <em>any</em> call site, and
           there isn’t yet a way to prove stack or heap usage bounds. In practice, short O3 programs
           can overflow around recursion depth ~100 (or with one 5 MB local array). Verified builds
-          also don’t prove timing, memory limits, liveness, or side-channel resistance.
+          also don’t prove timing, memory limits, <Term id="liveness">liveness</Term>, or
+          side-channel resistance.
         </p>
       </div>
     </div>
@@ -145,11 +150,25 @@ const jsonLd = [
           <h3 style="margin-top:0.4rem;"><code>dyn</code> traits, closures &amp; unproved deps</h3>
           <ul>
             <li><strong>False library contracts:</strong> Libraries can compile assuming foreign functions, stubbed <code>extern "Rattle"</code>, or <code>unproved</code> dependency modules/statics.</li>
-            <li><strong><code>dyn</code> ghost members:</strong> Proofs assume default members for supertraits and bounds; multiple <code>dyn</code>s or hidden types can create vacuous clauses.</li>
-            <li><strong>Closures &amp; <code>async</code> blocks:</strong> Can share one contract across distinct <code>dyn</code>/fn-pointer types with the same signature, exposing <code>unsafe</code> to unproved callers.</li>
-            <li><strong>Foreign C axioms:</strong> Printed to <code>NAME.verdict.axioms</code>. One wrong axiom voids every guarantee, memory safety included.</li>
-            <li><strong>Past audits:</strong> After AI fuzzers cleared 420 trait-solver tests, a later audit still found wrong code and an unsound program that compiled.</li>
+            <li><strong><code>dyn</code> trait &amp; closure gaps:</strong> Edge cases with trait objects and closures can let code pass verification with <Term id="vacuous-clause">vacuous clauses</Term> or expose <code>unsafe</code> code to unproved callers.</li>
+            <li><strong>Foreign C <Term id="axiom">axioms</Term>:</strong> Printed to <code>NAME.verdict.axioms</code>. One wrong axiom voids every guarantee, memory safety included.</li>
+            <li><strong>Past audits:</strong> After AI fuzzers cleared 420 trait-solver tests, a later audit still found wrong code and an <Term id="soundness">unsound</Term> program that compiled.</li>
           </ul>
+          <details class="deep-note">
+            <summary>Exact technical details (dyn ghost members &amp; closures)</summary>
+            <div class="deep-note-body">
+              <p>
+                <strong><code>dyn</code> ghost members:</strong> Proofs assume default members for
+                supertraits and bounds; multiple <code>dyn</code>s or hidden types can create
+                vacuous clauses.
+              </p>
+              <p>
+                <strong>Closures &amp; <code>async</code> blocks:</strong> Can share one contract
+                across distinct <code>dyn</code>/fn-pointer types with the same signature, exposing
+                <code>unsafe</code> to unproved callers.
+              </p>
+            </div>
+          </details>
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
@@ -168,20 +187,23 @@ const jsonLd = [
             </li>
             <li>
               <strong><a href="https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/Anthropic.27s.20Rattle/with/651793207" target="_blank" rel="noopener noreferrer">Lean Zulip — trusting an AI-written proof assistant</a>:</strong>
-              Discusses how to build independent confidence when a new kernel and elaborator don’t
-              yet have separate re-implementations.
+              Discusses how to build independent confidence when a new kernel and
+              <Term id="elaborator">elaborator</Term> don’t yet have separate re-implementations.
             </li>
             <li>
               <strong><a href="https://x.com/txyyss/status/2134310906272374926" target="_blank" rel="noopener noreferrer">Dependent types vs. const generics</a>:</strong>
-              PL researchers flagged that only <strong>AnTT</strong> is dependently typed;
+              PL researchers flagged that only <strong>AnTT</strong> is
+              <Term id="dependent-types">dependently typed</Term>;
               <a href="https://x.com/sujayakar314/status/2134300707994173684" target="_blank" rel="noopener noreferrer">Sujay Jayakar confirmed</a>
-              Rattle core uses Rust-style const generics so runtime effects stay explicit.
+              Rattle core uses Rust-style <Term id="const-generics">const generics</Term> so runtime
+              effects stay explicit.
             </li>
             <li>
               <strong>Validating specs beyond proofs:</strong>
               Because proofs only check code against specs, combine Anthropic’s
               <code>skills/</code> <strong>mutation-testing trick</strong> (deliberately break
-              bodies to verify proofs fail) with differential fuzzing — e.g.
+              bodies to verify proofs fail) with
+              <Term id="differential-fuzzing">differential fuzzing</Term> — e.g.
               <a href="/walkthroughs/#rattlesnake-sbpf"><code>rattlesnake</code>’s 16.5M runs</a>
               checking its formal sBPF spec against Solana’s Agave 4.3.2.
             </li>

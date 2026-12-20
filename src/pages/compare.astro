@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Term from '../components/Term.astro';
 
 const jsonLd = [
   {
@@ -40,10 +41,10 @@ const jsonLd = [
       },
       {
         '@type': 'Question',
-        name: 'Why build AnTT & Cartesian cubical type theory instead of Lean 4?',
+        name: 'Why build AnTT instead of using Lean 4?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'AnTT combines stateless bidirectional tactics, parallel per-declaration caching, and Gratzer-style controlled unfolding (as in cooltt). Cartesian cubical type theory also provides native function extensionality and univalence (like Cubical Agda, unlike Lean 4 or Bend) — trading off Lean 4’s mature ecosystem and independent checkers.',
+          text: 'AnTT was built for fast, parallel proof checking across CPU cores and predictable performance when AI agents generate large proof suites — trading off Lean 4’s mature ecosystem and independent checkers. Under the hood, AnTT uses Cartesian cubical type theory with stateless bidirectional tactics, parallel per-declaration caching, Gratzer-style controlled unfolding (as in cooltt), and native function extensionality and univalence.',
         },
       },
       {
@@ -121,12 +122,14 @@ const jsonLd = [
           <span class="tag tag-ok">[COMPILE SPEED]</span>
           <h3 style="margin-top:0.4rem;">Why debug builds are ~5–7× faster than <code>rustc</code></h3>
           <p style="margin:0;">
-            Instead of monomorphizing (duplicating) every generic function for each concrete type
-            and relinking from scratch, Rattle compiles generics once using
-            <strong>runtime witness tables</strong> and <strong>patches the compiled binary in
-            place</strong> — enabling 2–5 ms incremental edits (~100 ms edit-to-binary loop). The
-            trade-off: initial source bootstrap still takes <strong>4–6 hours on 32 GiB RAM</strong>,
-            and full AnTT proof checking adds verification time.
+            Instead of <Term id="monomorphization">monomorphizing</Term> (duplicating) every generic
+            function for each concrete type and relinking from scratch, Rattle compiles generics
+            once using <strong><Term id="witness-tables">runtime witness tables</Term></strong> and
+            <strong>patches the compiled binary in place</strong> — enabling 2–5 ms incremental
+            edits (~100 ms edit-to-binary loop). The trade-off: initial source
+            <Term id="two-stage-bootstrap">bootstrap</Term> still takes
+            <strong>4–6 hours on 32 GiB RAM</strong>, and full AnTT proof checking adds verification
+            time.
           </p>
         </div>
 
@@ -161,8 +164,9 @@ const jsonLd = [
           <p style="margin:0;">
             Inside <code>anthropics/rattle</code>, roughly <strong>75% of files are proofs</strong>
             and only <strong>6% are <code>.rt</code> code</strong>. Safe high-level apps
-            (<code>zlib</code>, ray tracer) need ~1.8× proof lines per code line via the gatekeeper
-            pattern, while <code>unsafe</code> primitives like <code>Vec</code> jump to ~16×.
+            (<code>zlib</code>, ray tracer) need ~1.8× proof lines per code line via the
+            <Term id="gatekeeper-pattern">gatekeeper pattern</Term>, while <code>unsafe</code>
+            primitives like <code>Vec</code> jump to ~16×.
             <strong>Bottom line:</strong> for verified production Rust today, pick
             <strong>Rust + Verus</strong>; treat Rattle as a research preview.
           </p>
@@ -199,14 +203,14 @@ const jsonLd = [
               <td><span class="tag tag-ok">[2 / 2]</span></td>
               <td>1.6 s / edit (18 lines of spec)</td>
               <td>201 ms</td>
-              <td>Trusts Z3 SMT solver, <code>rustc</code>, and LLVM; practical choice today.</td>
+              <td>Trusts <Term id="smt-solver">Z3 SMT solver</Term>, <code>rustc</code>, and LLVM; practical choice today.</td>
             </tr>
             <tr>
               <td class="mono-key">Rattle + AnTT</td>
               <td><span class="tag tag-warn">[FULL COMPILER OOM]</span></td>
               <td>AnTT checked 10,450 logic proofs in 3.8 s (4 threads)</td>
               <td>Untested on 15 GiB host</td>
-              <td>Zero SMT solver in TCB; proves to x86-64 binary, but full bootstrap needs 32 GiB RAM (4–6 hours).</td>
+              <td>Zero <Term id="smt-solver">SMT solver</Term> in <Term id="tcb">TCB</Term>; proves to x86-64 binary, but full bootstrap needs 32 GiB RAM (4–6 hours).</td>
             </tr>
           </tbody>
         </table>
@@ -232,8 +236,8 @@ const jsonLd = [
             <tr>
               <td class="mono-key">Rattle</td>
               <td>AI-assisted, verified systems code with fast builds</td>
-              <td>MIR → x86-64 Linux ELF (frontend &amp; fast kernel trusted)</td>
-              <td>AnTT (Cartesian cubical type theory; funext &amp; univalence)</td>
+              <td><Term id="mir">MIR</Term> → x86-64 Linux ELF (frontend &amp; fast kernel trusted)</td>
+              <td>AnTT (<Term id="cubical-type-theory">Cartesian cubical type theory</Term>; <Term id="univalence">funext &amp; univalence</Term>)</td>
               <td>x86-64 Linux AVX2 only · Research preview</td>
             </tr>
             <tr>
@@ -247,14 +251,14 @@ const jsonLd = [
               <td class="mono-key">Verus / Kani</td>
               <td>Verify existing Rust crates</td>
               <td>Rust MIR / source (LLVM codegen trusted)</td>
-              <td>Z3 SMT solver (Verus) or CBMC model checker (Kani)</td>
+              <td><Term id="smt-solver">Z3 SMT solver</Term> (Verus) or CBMC model checker (Kani)</td>
               <td>Existing Rust crates · Active research &amp; prod pilots</td>
             </tr>
             <tr>
               <td class="mono-key">Lean 4</td>
               <td>Math formalization &amp; verified functional code</td>
               <td>Kernel-checked proofs (independent checkers exist)</td>
-              <td>Dependent type theory (no native cubical univalence)</td>
+              <td><Term id="dependent-types">Dependent type theory</Term> (no native cubical univalence)</td>
               <td>Cross-platform · Mature community &amp; Mathlib</td>
             </tr>
             <tr>
@@ -305,9 +309,10 @@ const jsonLd = [
             <strong>Not in executable runtime code.</strong> After PL researchers (including
             <a href="https://x.com/txyyss/status/2134310906272374926" target="_blank" rel="noopener noreferrer">Shengyi Wang</a>)
             pointed out that the README’s opening line can mislead readers, Sujay Jayakar clarified
-            on Dec 19, 2026 that <strong>Rattle core uses Rust-style const generics</strong> (with
-            generic constant items planned) so runtime behavior stays explicit, while
-            <strong>AnTT</strong> is the dependently-typed proof language used for specs and proofs.
+            on Dec 19, 2026 that <strong>Rattle core uses Rust-style <Term id="const-generics">const generics</Term></strong>
+            (with generic constant items planned) so runtime behavior stays explicit, while
+            <strong>AnTT</strong> is the <Term id="dependent-types">dependently-typed</Term> proof
+            language used for specs and proofs.
           </p>
         </div>
         <div class="rule-cell">
@@ -321,15 +326,27 @@ const jsonLd = [
           </p>
         </div>
         <div class="rule-cell">
-          <h3>Why build AnTT &amp; Cartesian cubical type theory instead of Lean 4?</h3>
+          <h3>Why build AnTT instead of using Lean 4?</h3>
           <p style="margin:0;">
-            AnTT combines stateless bidirectional tactics, parallel per-declaration caching, and
-            Gratzer-style <strong>controlled unfolding</strong> (as in <code>cooltt</code>). As
-            Bend author <a href="https://x.com/VictorTaelin/status/2134063086977888339" target="_blank" rel="noopener noreferrer">Victor Taelin</a>
-            highlighted, Cartesian cubical type theory also provides native
-            <strong>function extensionality and univalence</strong> (like Cubical Agda, unlike Lean
-            4 or Bend) — trading off Lean 4’s mature ecosystem and independent checkers.
+            AnTT was built for fast, parallel proof checking across CPU cores and predictable
+            performance when AI agents generate large proof suites — trading off Lean 4’s mature
+            ecosystem and independent checkers.
           </p>
+          <details class="deep-note">
+            <summary>Type-theory details (cubical, unfolding, univalence)</summary>
+            <div class="deep-note-body">
+              <p>
+                AnTT combines stateless bidirectional tactics, parallel per-declaration caching, and
+                Gratzer-style <Term id="controlled-unfolding">controlled unfolding</Term> (as in
+                <code>cooltt</code>). As Bend author
+                <a href="https://x.com/VictorTaelin/status/2134063086977888339" target="_blank" rel="noopener noreferrer">Victor Taelin</a>
+                highlighted, <Term id="cubical-type-theory">Cartesian cubical type theory</Term>
+                also provides native
+                <Term id="univalence">function extensionality and univalence</Term> (like Cubical
+                Agda, unlike Lean 4 or Bend).
+              </p>
+            </div>
+          </details>
         </div>
         <div class="rule-cell">
           <h3>Does Rattle run on macOS, ARM64, WASM, or bare metal?</h3>

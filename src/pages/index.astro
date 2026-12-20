@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
 const sections = [
@@ -67,9 +68,10 @@ const jsonLd = {
           </div>
           <h1>Rattle: verified systems code. <br /><em>Minus the hype.</em></h1>
           <p class="hero-lead">
-            A practical field guide to Anthropic’s Rust-like systems language, its dependently-typed
-            AnTT proof assistant, and its x86-64/Linux model — covering what’s proved, what’s still
-            trusted, and how it actually compares to Rust.
+            A practical field guide to Anthropic’s Rust-like systems language, its
+            <Term id="dependent-types">dependently-typed</Term> AnTT proof checker, and its
+            x86-64/Linux model — covering what’s proved, what’s still trusted, and how it actually
+            compares to Rust.
           </p>
           <div class="cmd-bar">
             <span class="prompt">$</span> git clone {repoStatus.url}
@@ -114,6 +116,45 @@ const jsonLd = {
   <section class="section section-first">
     <div class="container">
       <div class="man-line">
+        <h2 class="man-heading">START HERE · PICK YOUR PATH</h2>
+        <span>NEW TO THE JARGON? <a href="/glossary/">BROWSE GLOSSARY →</a></span>
+      </div>
+      <div class="rule-grid rule-grid-3">
+        <a href="/guide/#mental-model" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[NEW TO VERIFICATION]</span>
+          <h3 style="margin-top:0.45rem;">30-second SWE mental model</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Maps Rattle’s <code>requires</code>/<code>ensures</code>, <code>specs/</code>,
+            <code>proofs/</code>, and TCB directly to tests, assertions, and CI — no type-theory
+            background needed.
+          </p>
+          <span class="cell-meta">OPEN MENTAL MODEL →</span>
+        </a>
+        <a href="/compare/#rattle-vs-rust" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[RUST / SYSTEMS DEV]</span>
+          <h3 style="margin-top:0.45rem;">Rattle vs. Rust deep dive</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Why debug builds are ~5–7× faster, when compile-time proofs beat LLVM bounds checks,
+            and every feature Rattle is still missing today.
+          </p>
+          <span class="cell-meta">COMPARE TOOLCHAINS →</span>
+        </a>
+        <a href="/threat-model/" class="rule-cell rule-cell-link">
+          <span class="tag tag-err">[SKEPTIC / SECURITY]</span>
+          <h3 style="margin-top:0.45rem;">Interactive trust boundary</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Click through all 7 pipeline stages to see what Rattle actually proves, what can still
+            slip through, known soundness holes, and day-1 parser bugs.
+          </p>
+          <span class="cell-meta">INSPECT THREAT MODEL →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="man-line">
         <h2 class="man-heading">WHAT’S IN THE REPO</h2>
         <span>SNAPSHOT: {repoStatus.snapshotDate}</span>
       </div>
@@ -130,7 +171,7 @@ const jsonLd = {
             <tr>
               <td class="mono-key">rattle/compiler</td>
               <td><span class="tag tag-ok">[SELF-HOSTED]</span></td>
-              <td>Written in Rattle itself, not a Rust wrapper. GitHub shows ~90% Rust because it ignores <code>.rt</code> files and counts AnTT and tooling.</td>
+              <td><Term id="self-hosted">Written in Rattle itself</Term>, not a Rust wrapper. GitHub shows ~90% Rust because it ignores <code>.rt</code> files and counts AnTT and tooling.</td>
             </tr>
             <tr>
               <td class="mono-key">examples/zlib</td>
@@ -150,7 +191,7 @@ const jsonLd = {
             <tr>
               <td class="mono-key">x86-model</td>
               <td><span class="tag tag-warn">[LEAN ONLY]</span></td>
-              <td>Intel XED + x86-TSO + Linux 6.18 model boots Linux (4 CPUs) and runs GCC, Python, Java JIT, nginx, Doom, and Lean — inside the Lean runner, not AnTT.</td>
+              <td><Term id="intel-xed">Intel XED</Term> + <Term id="x86-tso">x86-TSO</Term> + Linux 6.18 model boots Linux (4 CPUs) and runs GCC, Python, Java JIT, nginx, Doom, and Lean — inside the Lean runner, not AnTT.</td>
             </tr>
             <tr>
               <td class="mono-key">parser &amp; frontend</td>
@@ -160,7 +201,7 @@ const jsonLd = {
             <tr>
               <td class="mono-key">production readiness</td>
               <td><span class="tag tag-err">[RESEARCH PREVIEW]</span></td>
-              <td>README warns: not security audited, has known holes, and not accepting PRs. In Dec 18–19 Q&amp;A, the creators welcomed feedback, clarified Rattle core uses Rust-style const generics (AnTT holds dependent types), and hinted at future ARM64, WASM, and freestanding targets.</td>
+              <td>README warns: not security audited, has known <Term id="soundness">holes</Term>, and not accepting PRs. In Dec 18–19 Q&amp;A, the creators welcomed feedback, clarified Rattle core uses Rust-style <Term id="const-generics">const generics</Term> (AnTT holds <Term id="dependent-types">dependent types</Term>), and hinted at future ARM64, WASM, and freestanding targets.</td>
             </tr>
           </tbody>
         </table>
@@ -210,7 +251,7 @@ const jsonLd = {
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">MANUAL INDEX</h2>
-        <span>6 SECTIONS</span>
+        <span>6 SECTIONS · <a href="/glossary/">GLOSSARY →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
         {

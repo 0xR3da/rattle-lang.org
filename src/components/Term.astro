@@ -1,0 +1,22 @@
+---
+import { GLOSSARY_MAP } from '../data/glossary';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const entry = GLOSSARY_MAP[id];
+
+if (!entry) {
+  throw new Error(`Unknown glossary term id: "${id}"`);
+}
+---
+
+<button
+  type="button"
+  class="term-trigger"
+  data-term-id={id}
+  aria-haspopup="dialog"
+  aria-expanded="false"
+><slot>{entry.term}</slot></button>
