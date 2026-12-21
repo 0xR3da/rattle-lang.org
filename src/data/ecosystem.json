@@ -54,6 +54,24 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "0xR3da/rattle-graph",
+    "url": "https://github.com/0xR3da/rattle-graph",
+    "category": "tools",
+    "author": "0xR3da",
+    "date": "2026-12-21",
+    "tag": "Specs only",
+    "description": "Proposed shortest-path contracts use a hop count to exclude unreachable zero-weight cycles; no implementation or checked proofs yet."
+  },
+  {
+    "title": "0xR3da/rattle-linalg",
+    "url": "https://github.com/0xR3da/rattle-linalg",
+    "category": "tools",
+    "author": "0xR3da",
+    "date": "2026-12-21",
+    "tag": "Specs only",
+    "description": "Draft linear solver contracts contrast exact factorization with floating-point breakdown on rounded inputs; no implementation or checked proofs yet."
+  },
+  {
     "title": "ZW471/ml-with-rattle",
     "url": "https://github.com/ZW471/ml-with-rattle",
     "category": "tools",
