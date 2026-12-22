@@ -84,6 +84,36 @@
     "description": "Compiles .rt source through AnTT’s frontend to Rattle MIR and lowers MIR to WebAssembly to run on Cloudflare Workers (live demo at rattle-workers.southpolesteve.workers.dev). Emitted Wasm is unproved."
   },
   {
+    "title": "alexvresearch/rattle-dataframe",
+    "url": "https://github.com/alexvresearch/rattle-dataframe",
+    "category": "tools",
+    "author": "Alex (@alexvresearch)",
+    "date": "2026-12-21",
+    "tag": "Library",
+    "status": "has-proofs",
+    "description": "DataFrame library with CSV, JSON Lines, Arrow IPC and Parquet I/O, lazy queries, joins and time windows. AnTT proves selected operations (left_join, group_sum, rolling windows, cursor reads); codecs, lazy execution and benchmarks run unproved."
+  },
+  {
+    "title": "alexvresearch/rattle-parallel",
+    "url": "https://github.com/alexvresearch/rattle-parallel",
+    "category": "tools",
+    "author": "Alex (@alexvresearch)",
+    "date": "2026-12-21",
+    "tag": "Library",
+    "status": "has-proofs",
+    "description": "Data-parallel collections on a reusable CPU pool with ordered filter/map pipelines, reductions, search and stable sorting. AnTT proves the layout and gather sub-crates; the public parallel target uses proved = False and is tested against sequential references."
+  },
+  {
+    "title": "alexvresearch/rattle-machine-learning",
+    "url": "https://github.com/alexvresearch/rattle-machine-learning",
+    "category": "tools",
+    "author": "Alex (@alexvresearch)",
+    "date": "2026-12-21",
+    "tag": "Library",
+    "status": "has-proofs",
+    "description": "Classical machine learning with linear models, ridge, k-NN, trees, random forests, k-means, pipelines and persistence. AnTT checks 23 postconditions in the holdout index sub-crate; the public learning target uses proved = False and compares outputs against scikit-learn."
+  },
+  {
     "title": "pnp.fun/rattle-json (rattle-json-ratchets)",
     "url": "https://pnp.fun/rattle-json/",
     "category": "tools",
