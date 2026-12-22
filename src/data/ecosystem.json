@@ -54,6 +54,26 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "codejunkie99/zerochrome",
+    "url": "https://github.com/codejunkie99/zerochrome",
+    "category": "tools",
+    "author": "codejunkie99 (Community)",
+    "date": "2026-12-21",
+    "tag": "Video Engine",
+    "status": "has-proofs",
+    "description": "Experimental zero-browser programmatic video engine (Remotion rewrite) compiling to a 337 KB -O3 native Linux ELF (~9.25 MiB peak RSS). Author reports 150.65 fps pure engine (30.6× vs. Remotion) backed by 502/502 AnTT proofs and bit-exact SHA-256 frame parity (preliminary, unverified benchmarks; arbitrary DOM/CSS incomplete)."
+  },
+  {
+    "title": "Bndrwe/andrewframes",
+    "url": "https://github.com/Bndrwe/andrewframes",
+    "category": "tools",
+    "author": "Andrew (@bndrw88)",
+    "date": "2026-12-21",
+    "tag": "Motion Graphics",
+    "status": "unproved",
+    "description": "HyperFrames rewritten in 100% Rattle by the author of Bob — renders motion graphics from a text file via a single 493 KB native binary (no Chrome, no Node). Author reports 1.8× faster rendering than HyperFrames with a companion write-up in docs/paper/paper.pdf (preliminary, unverified benchmarks)."
+  },
+  {
     "title": "ZW471/ml-with-rattle",
     "url": "https://github.com/ZW471/ml-with-rattle",
     "category": "tools",
@@ -112,6 +132,16 @@
     "tag": "Library",
     "status": "has-proofs",
     "description": "Classical machine learning with linear models, ridge, k-NN, trees, random forests, k-means, pipelines and persistence. AnTT checks 23 postconditions in the holdout index sub-crate; the public learning target uses proved = False and compares outputs against scikit-learn."
+  },
+  {
+    "title": "RitOnchain/opentick",
+    "url": "https://github.com/RitOnchain/opentick",
+    "category": "tools",
+    "author": "RitOnchain (@RitOnchain)",
+    "date": "2026-12-20",
+    "tag": "Trading UI",
+    "status": "has-proofs",
+    "description": "Fast-rising (1,280+ GitHub stars) open-source TradingView alternative in one native Rattle binary with 0 dependencies, 130 KB terminal UI, ~8 MB RAM for 30 days of 4-market data, 8 indicators, bar replay, and paper trading (includes AnTT proof file; not independently audited)."
   },
   {
     "title": "pnp.fun/rattle-json (rattle-json-ratchets)",
