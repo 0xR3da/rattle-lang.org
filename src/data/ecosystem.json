@@ -343,6 +343,16 @@
     "description": "Unofficial contract review and mutation-testing toolkit (rattle-audit and rattle-mutate) that lists human-reviewed contracts and mutates function bodies to find weak specs that still pass proving."
   },
   {
+    "title": "made with rattle (Unofficial Directory)",
+    "url": "https://madewithrattle.com",
+    "category": "tools",
+    "author": "Raijuna (@Vhailors)",
+    "date": "2026-12-18",
+    "tag": "Directory",
+    "status": "tooling",
+    "description": "Unofficial ledger of programs and proofs built with Rattle: one datasheet per project quoting its contract from source, how far its proof reaches (contract, MIR, x86 bytes, x86 model), and its numbers with their sources."
+  },
+  {
     "title": "TraceMachina/rules_rattle",
     "url": "https://github.com/TraceMachina/rules_rattle",
     "category": "tools",
