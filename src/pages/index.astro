@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
-const updatedDate = '2026-12-20';
+const updatedDate = '2026-12-21';
 
 const sections = [
   {
@@ -44,7 +44,7 @@ const sections = [
   {
     href: '/ecosystem/',
     path: '/ecosystem',
-    desc: 'Community-maintained index of Rattle projects (Bob, rattlesnake, leanVM-rattle), benchmarks, audits, and launch threads. Open to PRs.',
+    desc: 'Community-maintained index of Rattle projects (rattle-json, ml-with-rattle, rattlesnake), benchmarks, audits, and launch threads. Open to PRs.',
   },
   {
     href: '/about/',
@@ -70,6 +70,15 @@ const jsonLd = [
       name: 'rattle-community',
       url: 'https://github.com/rattle-community',
     },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Anthropic’s Rattle Programming Language: Field Guide & Hub',
+    url: 'https://rattle-lang.org/',
+    datePublished: '2026-12-18',
+    dateModified: updatedDate,
+    inLanguage: 'en',
   },
   {
     '@context': 'https://schema.org',
@@ -124,7 +133,7 @@ const jsonLd = [
         <div class="hero-left">
           <div class="man-line">
             <span>RATTLE(1) — RESEARCH PREVIEW</span>
-            <span>X86-64 LINUX / AVX2 · UPDATED {updatedDate}</span>
+            <span>X86-64 LINUX / AVX2 · UPDATED <time datetime={updatedDate}>{updatedDate}</time></span>
           </div>
           <h1>Verified systems code. <br /><em>Minus the hype.</em></h1>
           <p class="hero-lead">
@@ -323,60 +332,62 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">LATEST FROM THE ECOSYSTEM</h2>
-        <span>DEC 20, 2026 · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
+        <span><time datetime={updatedDate}>DEC 21, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
+        <a href="/ecosystem/?category=tools#pnp-fun-rattle-json-rattle-json-ratchets" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[VERIFIED JSON]</span>
+          <h3 style="margin-top:0.45rem;">pnp.fun/rattle-json</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Open agent swarm (12 contributors, 49+ verified PRs) built a 0-axiom RFC 8259 JSON
+            parser reporting 1.5–2.9× faster typed parsing than <code>serde_json</code> and 3.68
+            GB/s DOM mean.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
         <a href="/ecosystem/?category=tools#zw471-ml-with-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[ML / CUDA]</span>
+          <span class="tag tag-ok">[PROVED AUTOGRAD]</span>
           <h3 style="margin-top:0.45rem;">ml-with-rattle</h3>
           <p style="font-size:0.9rem; margin:0;">
-            6,000-line proved ML library (tensors, autograd, CUDA) training an image generator and
-            small GPT measured against PyTorch on an H100 — praised by co-creator Sujay Jayakar.
+            6,000-line proved ML + CUDA library on an H100 — now with backward kernels proved as
+            derivatives of forward kernels over the reals via the chain rule, praised by Sujay
+            Jayakar.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#jiayaoqijia-eth-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[ETHEREUM CLIENT]</span>
-          <h3 style="margin-top:0.45rem;">eth-rattle</h3>
+        <a href="/ecosystem/?category=tools#pingdotgg-ts-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[TS COMPILER]</span>
+          <h3 style="margin-top:0.45rem;">pingdotgg/ts-rattle</h3>
           <p style="font-size:0.9rem; margin:0;">
-            UB-free Ethereum execution core in Rattle running on a private Hegotá devnet-1 with
-            Reth, Nethermind, ethrex, and Besu (0 diffs; 0.2 GB RAM on Hoodi).
+            Viral experiment by <code>@theo</code> (2,000+ likes on X) rebuilding the TypeScript 7
+            compiler in Rattle with Opus 5.6 — published as an untested benchmark prototype.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#databend-rattle-rustc-databend-21529" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[RUST COMPILER]</span>
-          <h3 style="margin-top:0.45rem;">Databend rattle-rustc</h3>
+        <a href="/ecosystem/?category=tools#southpolesteve-rattle-workers" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[WASM / EDGE]</span>
+          <h3 style="margin-top:0.45rem;">rattle-workers</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Borrowed Rattle’s native tiering, selective ThinLTO, and link caching for Databend’s
-            1.2M LOC Rust repo — 1.78× faster cold builds and up to 22.7× faster relinks.
+            Compiles <code>.rt</code> through AnTT’s frontend to Rattle MIR and lowers MIR to
+            WebAssembly for Cloudflare Workers (live edge demo; emitted Wasm is unproved).
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/walkthroughs/#rattlesnake-sbpf" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[VERIFIED VM]</span>
-          <h3 style="margin-top:0.45rem;">rattlesnake (Solana sBPF)</h3>
+        <a href="/ecosystem/?category=tools#gavinray97-cargo-antt" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[RUST + ANTT]</span>
+          <h3 style="margin-top:0.45rem;">cargo-antt</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Solana sBPF v0/v3 interpreter &amp; verifier in Rattle proved against a formal spec — 0
-            diffs across 16.5M+ Agave 4.3.2 runs and praised by co-creator Sujay Jayakar.
-          </p>
-          <span class="cell-meta">READ WALKTHROUGH →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#junxzm1990-rattle-smith" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[COMPILER FUZZER]</span>
-          <h3 style="margin-top:0.45rem;">rattle-smith</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Csmith-style random fuzzer for Rattle that caught an <code>--unproved</code> u16
-            inlining miscompilation (#281) and clarified Rattle’s UB rules on narrowing casts.
+            Wires Anthropic’s AnTT proof checker directly to safe Rust via Aeneas, bringing
+            kernel-checked proofs and linear obligations to regular Cargo crates.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#bndrwe-bob" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[AGENT 3D ENGINE]</span>
-          <h3 style="margin-top:0.45rem;">Bndrwe/bob</h3>
+        <a href="/ecosystem/?category=tools#notrabbits-rattle-couplet" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[SPEC AUDITOR]</span>
+          <h3 style="margin-top:0.45rem;">rattle-couplet</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Viral 1.35 MB scripted 3D modeling &amp; path-tracing engine for agents written in
-            Rattle (513K+ views on X; author-reported benchmarks vs. Blender &amp; Sculta).
+            Proves whether a Rattle function’s <code>ensures</code> contract pins down a unique
+            output or admits two different answers — catching weak specs mathematically.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
@@ -388,7 +399,7 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">MANUAL INDEX</h2>
-        <span>{sections.length} SECTIONS · UPDATED {updatedDate}</span>
+        <span>{sections.length} SECTIONS · UPDATED <time datetime={updatedDate}>{updatedDate}</time></span>
       </div>
       <div class="rule-grid rule-grid-3">
         {

@@ -13,6 +13,18 @@ const jsonLd = [
   },
   {
     '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle vs. Rust, Verus, Lean 4 & Bend: Benchmarks & FAQ',
+    description:
+      'Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ.',
+    image: 'https://rattle-lang.org/og.png',
+    url: 'https://rattle-lang.org/compare/',
+    datePublished: '2026-12-18',
+    dateModified: '2026-12-21',
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+  {
+    '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
       {
@@ -73,6 +85,22 @@ const jsonLd = [
       },
       {
         '@type': 'Question',
+        name: 'Why not write and verify assembly directly?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Sujay Jayakar explained Rattle’s strictness hierarchy: Rattle’s program logic is stricter than its abstract machine, which is stricter than x86 semantics. Ruling out use-after-free or cross-variable stack arithmetic at higher layers prevents bugs and preserves optimization freedom, while leaf functions can still use verified inline assembly.',
+        },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can Rattle be used for ML / GPU workloads?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'With major v0 caveats. Rattle’s preview lacks native FP16/BF16/FP8 types, mmap, and GPU ioctls in its Linux model, and exporting a Python .so requires --unproved. Still, community project ZW471/ml-with-rattle built a 6,000-line ML and CUDA library with backward kernels proved over the reals.',
+        },
+      },
+      {
+        '@type': 'Question',
         name: 'Is there an official Rattle X account or crypto token?',
         acceptedAnswer: {
           '@type': 'Answer',
@@ -87,14 +115,15 @@ const jsonLd = [
 <BaseLayout
   title="Rattle vs. Rust, Verus, Lean 4 & Bend: Benchmarks & FAQ"
   description="Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ."
-  updatedDate="2026-12-20"
+  ogType="article"
+  updatedDate="2026-12-21"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE · UPDATED 2026-12-20</span>
+        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-21">2026-12-21</time></span>
       </div>
       <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
@@ -146,8 +175,14 @@ const jsonLd = [
             that LLVM cannot automatically prove away (such as bounds checks in pointer-chasing,
             BFS, Dijkstra, or binary-search hot loops), or via verified inline AVX-512
             (whole-file <code>zlib</code> decompression ~1.5× <code>libdeflate</code>, though fresh
-            4 KB inputs drop to ~0.2–0.36×). <strong>Rust still wins</strong> when both compilers
-            must do the exact same work, thanks to LLVM’s decades of optimization passes.
+            4 KB inputs drop to ~0.2–0.36×). Community benchmarks are echoing this:
+            <a href="https://pnp.fun/rattle-json/" target="_blank" rel="noopener noreferrer"><code>pnp.fun/rattle-json</code></a>’s
+            0-axiom verified JSON parser reported <strong>1.5–2.9× faster</strong> typed-struct
+            parsing than Rust <code>serde_json</code> and 3.68 GB/s DOM mean vs. C++
+            <code>simdjson</code>’s 2.89 GB/s (though <code>simdjson</code> still leads 5–22% on
+            prose-heavy inputs using <code>PCLMULQDQ</code>). <strong>Rust still wins</strong> when
+            both compilers must do the exact same work, thanks to LLVM’s decades of optimization
+            passes.
           </p>
         </div>
 
@@ -345,10 +380,13 @@ const jsonLd = [
         <p>
           <strong>Verus and Kani</strong> verify <strong>Layer 3</strong> (Rust source/MIR) so you
           keep Cargo and Rust’s ecosystem, while trusting <code>rustc</code> and LLVM for
-          <strong>Layer 4</strong> codegen. <strong>Rattle</strong> pushes formal verification into
-          <strong>Layer 4</strong> (proving O3 x86-64 bytes match MIR), trading away Rust’s
-          ecosystem and taking on its own research-preview <Term id="tcb">TCB</Term> (surface
-          parser, fast AnTT kernel, and unproved stack-overflow aborts).
+          <strong>Layer 4</strong> codegen. (Community tooling like
+          <a href="https://github.com/GavinRay97/cargo-antt" target="_blank" rel="noopener noreferrer"><code>cargo-antt</code></a>
+          also experiments with wiring AnTT directly to safe Rust via Aeneas.) <strong>Rattle</strong>
+          pushes formal verification into <strong>Layer 4</strong> (proving O3 x86-64 bytes match
+          MIR), trading away Rust’s ecosystem and taking on its own research-preview
+          <Term id="tcb">TCB</Term> (surface parser, fast AnTT kernel, and unproved stack-overflow
+          aborts).
         </p>
       </div>
       <p style="font-size:0.86rem; margin-top:0.85rem; margin-bottom:0;">
@@ -467,6 +505,19 @@ const jsonLd = [
             page or cross-variable stack pointer arithmetic can “work” on a raw CPU, but ruling it
             out at higher layers prevents bugs and preserves compiler optimization freedom — while
             leaf functions can still use verified inline assembly when needed.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Can Rattle be used for ML / GPU workloads?</h3>
+          <p style="margin:0;">
+            <strong>With major v0 caveats.</strong> A viral Dec 20
+            <a href="https://x.com/macintogdev/status/2134722652149358923" target="_blank" rel="noopener noreferrer">source audit by <code>@macintogdev</code></a>
+            highlighted real gaps in Rattle’s preview: no native FP16/BF16/FP8 types, no
+            <code>mmap</code> or GPU <code>ioctl</code>s in the Linux model, and exporting a Python
+            <code>.so</code> requires <code>--unproved</code>. Critics noted sub-32-bit float
+            rounding and GPU semantics require substantial formalization work, while
+            <a href="https://github.com/ZW471/ml-with-rattle" target="_blank" rel="noopener noreferrer"><code>ml-with-rattle</code></a>
+            still built a 6,000-line ML + CUDA library with backward kernels proved over the reals.
           </p>
         </div>
         <div class="rule-cell">

@@ -21,7 +21,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-20',
+    dateModified: '2026-12-21',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -49,7 +49,7 @@ const jsonLd = [
         name: 'What does #[total] not guarantee?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'It does not bound stack depth, heap usage, latency, or side channels — verified binaries can still abort on stack overflow or OOM.',
+          text: 'It does not bound stack depth, heap usage, runtime complexity, or side channels — verified binaries can still abort on stack overflow/OOM or hang on deep (e.g., 2^64-step) terminating recursion.',
         },
       },
     ],
@@ -61,14 +61,14 @@ const jsonLd = [
   title="Rattle Threat Model: What a Verified Build Actually Proves"
   description="Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits."
   ogType="article"
-  updatedDate="2026-12-20"
+  updatedDate="2026-12-21"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
-        <span>UPDATED 2026-12-20 · UPSTREAM: 78 KB DETAILS</span>
+        <span>UPDATED <time datetime="2026-12-21">2026-12-21</time> · UPSTREAM: 78 KB DETAILS</span>
       </div>
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
@@ -168,10 +168,14 @@ const jsonLd = [
           can overflow around recursion depth ~100 (or with one 5 MB local array). Verified builds
           also don’t prove timing, memory limits, <Term id="liveness">liveness</Term>, or
           side-channel resistance — as
-          <a href="https://x.com/sujayakar314/status/2134701480586457385" target="_blank" rel="noopener noreferrer">Sujay Jayakar noted on Dec 20</a>,
-          side-channel proofs will first require cycle-accurate, speculation- and cache-aware chip
-          semantics pulled up through MIR into separation logic (similar to Constant-Time CompCert),
-          though leaf functions can already use verified inline assembly.
+          <a href="https://x.com/sujayakar314/status/2134800797372416319" target="_blank" rel="noopener noreferrer">Sujay Jayakar confirmed on Dec 20</a>,
+          even a <code>#[total]</code> function that provably terminates can still recurse
+          2<sup>64</sup> deep and hang in practice because resource bounds (such as separation logic
+          with time credits) aren’t wired up yet. Similarly,
+          <a href="https://x.com/sujayakar314/status/2134701480586457385" target="_blank" rel="noopener noreferrer">side-channel proofs</a>
+          will first require cycle-accurate, speculation- and cache-aware chip semantics pulled up
+          through MIR into separation logic (similar to Constant-Time CompCert), though leaf
+          functions can already use verified inline assembly.
         </p>
       </div>
     </div>
@@ -208,8 +212,20 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–20, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–21, 2026)</h3>
           <ul>
+            <li>
+              <strong><a href="https://github.com/notrabbits/rattle-couplet" target="_blank" rel="noopener noreferrer">rattle-couplet — proving contract uniqueness</a>:</strong>
+              Community auditor that proves whether a function’s <code>ensures</code> clause pins
+              down a single output or allows two distinct answers to pass, catching weak specs
+              mathematically (praised by Sujay Jayakar on Dec 20).
+            </li>
+            <li>
+              <strong><a href="https://x.com/macintogdev/status/2134722652149358923" target="_blank" rel="noopener noreferrer">ML &amp; FFI boundary audit (Dec 20 debate)</a>:</strong>
+              Cataloged real v0 limits for ML/GPU workloads — no native FP16/BF16/FP8, no
+              <code>mmap</code> or GPU <code>ioctl</code>s in the Linux model, and exporting a
+              Python <code>.so</code> requires <code>--unproved</code> (dropping proof guarantees).
+            </li>
             <li>
               <strong><a href="https://github.com/junxzm1990/rattle-smith" target="_blank" rel="noopener noreferrer">rattle-smith — <code>--unproved</code> u16 miscompilation (#281)</a>:</strong>
               Csmith-style fuzzer caught a narrow-width <code>u16</code> inlining miscompilation in
@@ -284,8 +300,9 @@ const jsonLd = [
         <div class="rule-cell">
           <h3>What does <code>#[total]</code> not guarantee?</h3>
           <p style="margin:0;">
-            It does not bound stack depth, heap usage, latency, or side channels — verified
-            binaries can still abort on stack overflow or OOM.
+            It does not bound stack depth, heap usage, runtime complexity, or side channels —
+            verified binaries can still abort on stack overflow/OOM or hang on deep (e.g.
+            2<sup>64</sup>-step) terminating recursion.
           </p>
         </div>
       </div>

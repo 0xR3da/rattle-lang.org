@@ -58,10 +58,70 @@
     "url": "https://github.com/ZW471/ml-with-rattle",
     "category": "tools",
     "author": "Zhiyu Wang (@WangZhiyu33374)",
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "tag": "ML / CUDA",
     "status": "has-proofs",
-    "description": "6,000-line proved machine-learning library in Rattle (tensors, autograd, layers, plotting, CUDA) with seven examples training an image generator and small GPT measured against PyTorch on an H100 (docs at zw471.github.io/ml-with-rattle). Praised by co-creator Sujay Jayakar, who noted Rattle’s mathlib analysis should be sufficient to prove the backwards kernel."
+    "description": "6,000-line proved machine-learning library in Rattle (tensors, autograd, layers, plotting, CUDA) with seven examples training an image generator and small GPT measured against PyTorch on an H100 (docs at zw471.github.io/ml-with-rattle). On Dec 21, the author proved the backward kernels as derivatives of their forward kernels over the reals with the chain rule through the whole graph (docs/PROVING.md), praised by co-creator Sujay Jayakar."
+  },
+  {
+    "title": "pingdotgg/ts-rattle",
+    "url": "https://github.com/pingdotgg/ts-rattle",
+    "category": "tools",
+    "author": "Theo (@theo)",
+    "date": "2026-12-21",
+    "tag": "TS Compiler",
+    "status": "unproved",
+    "description": "Viral experiment (2,000+ likes on X) rebuilding the TypeScript 7 compiler in Rattle using Claude Opus 5.6; author caveats it as an untested benchmark experiment, and co-creator Sujay Jayakar engaged on X asking for compiler feedback."
+  },
+  {
+    "title": "southpolesteve/rattle-workers",
+    "url": "https://github.com/southpolesteve/rattle-workers",
+    "category": "tools",
+    "author": "Steve Faulkner (@southpolesteve)",
+    "date": "2026-12-21",
+    "tag": "Wasm / Edge",
+    "status": "unproved",
+    "description": "Compiles .rt source through AnTT’s frontend to Rattle MIR and lowers MIR to WebAssembly to run on Cloudflare Workers (live demo at rattle-workers.southpolesteve.workers.dev). Emitted Wasm is unproved."
+  },
+  {
+    "title": "pnp.fun/rattle-json (rattle-json-ratchets)",
+    "url": "https://pnp.fun/rattle-json/",
+    "category": "tools",
+    "author": "Edgars Nemše (@EdgarsNemse) & Contributors",
+    "date": "2026-12-20",
+    "tag": "JSON Parser",
+    "status": "has-proofs",
+    "description": "Open AI-agent swarm arena (12 contributors, 49+ verified PRs) that built an RFC 8259-proved, 0-axiom Rattle JSON parser usable as a Rust drop-in. Author-reported benchmarks show 1.5–2.9× faster typed-struct parsing than Rust serde_json and 3.68 GB/s DOM mean vs. C++ simdjson’s 2.89 GB/s (simdjson still leads 5–22% on prose-heavy files using PCLMULQDQ)."
+  },
+  {
+    "title": "GavinRay97/cargo-antt",
+    "url": "https://github.com/GavinRay97/cargo-antt",
+    "category": "tools",
+    "author": "Gavin Ray (@GavinRayDev)",
+    "date": "2026-12-20",
+    "tag": "Rust + AnTT",
+    "status": "tooling",
+    "description": "Wires Anthropic’s AnTT proof checker directly to safe Rust via Aeneas — bringing Rust-native contracts, linear obligations, and kernel-checked proofs to regular Cargo projects without switching languages, with a README comparison against Kani and Verus."
+  },
+  {
+    "title": "notrabbits/rattle-couplet",
+    "url": "https://github.com/notrabbits/rattle-couplet",
+    "category": "tools",
+    "author": "Angel (@ItsAlsoNotAngel)",
+    "date": "2026-12-20",
+    "tag": "Spec Auditor",
+    "status": "tooling",
+    "description": "Contract-strength prover that checks whether a Rattle function’s ensures clause pins down a unique output or lets two distinct answers pass — catching weak specs with proofs rather than guesswork."
+  },
+  {
+    "title": "ryogrid/JomoDB_rattle",
+    "url": "https://github.com/ryogrid/JomoDB_rattle",
+    "category": "tools",
+    "author": "Ryo Kanbayashi (@ryo_grid)",
+    "date": "2026-12-20",
+    "tag": "Database",
+    "status": "has-proofs",
+    "description": "Embedded transactional key-value database implemented in Rattle with AnTT formal verification; co-creator Sujay Jayakar engaged on X asking about its end-to-end KV theorems."
   },
   {
     "title": "jiayaoqijia/eth-rattle",
@@ -311,6 +371,15 @@
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
   },
   {
+    "title": "Rattle ML-Workload Source Audit & Community Debate",
+    "url": "https://x.com/macintogdev/status/2134722652149358923",
+    "category": "audits",
+    "author": "macintog (@macintogdev)",
+    "date": "2026-12-20",
+    "tag": "ML Debate",
+    "description": "Viral audit (3,800+ likes, 600+ reposts) cataloging Rattle v0’s ML/GPU gaps (no FP16/BF16/FP8, no AVX-512 vpdpbusd in normal code, --unproved Python .so exports, no mmap or GPU ioctls) and alleging intentional ML hindrance. Technical critics countered that sub-32-bit float rounding and GPU semantics require major formalization work, while ZW471/ml-with-rattle demonstrated a proved 6K-line ML + CUDA library on an H100."
+  },
+  {
     "title": "PerpUp Dual-Prover Benchmark: Lean 4 vs. AnTT",
     "url": "https://x.com/perpupfun/status/2134725955776025012",
     "category": "audits",
@@ -372,6 +441,15 @@
     "date": "2026-12-18",
     "tag": "Type Theory",
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
+  },
+  {
+    "title": "#[total] Termination vs. Resource Bounds & Time Credits",
+    "url": "https://x.com/sujayakar314/status/2134800797372416319",
+    "category": "discussions",
+    "author": "Justin Pryor (@pryor_justin) & Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-20",
+    "tag": "Complexity",
+    "description": "Red-team test showed a #[total] function that provably terminates yet recurses 2^64 deep and hangs in practice. Sujay confirmed Rattle does not yet prove resource or complexity bounds, citing separation logic with time credits as a future path."
   },
   {
     "title": "Binary Verification, Side Channels & Verified Inline ASM",

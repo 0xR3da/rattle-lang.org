@@ -41,6 +41,11 @@ const timeline = [
     title: '25K+ stars, CUDA ML & Ethereum clients, Databend rustc crossover & fuzzing',
     detail: 'anthropics/rattle passed 25,400 stars. New projects included ml-with-rattle (CUDA/H100 ML library), eth-rattle (UB-free Ethereum execution core on Hegotá/Hoodi), Databend’s rattle-rustc build speedup (1.78× cold / up to 22.7× relink on 1.2M LOC Rust), rattle-smith compiler fuzzing (#281), rattle-json-parser, and PerpUp’s Lean 4 vs. AnTT benchmark. @sujayakar314 detailed Rattle’s 10M+ LOC goal, strictness hierarchy, and side-channel roadmap.',
   },
+  {
+    date: '2026-12-21',
+    title: '30K+ stars, verified JSON swarm, TS compiler port, Cloudflare Workers Wasm & proved autograd',
+    detail: 'anthropics/rattle crossed 30,300 stars and 2,460 forks. Highlights: pnp.fun/rattle-json (12-contributor agent swarm, 49+ verified PRs beating serde_json), ml-with-rattle proving backward kernels over the reals, @theo’s pingdotgg/ts-rattle TypeScript 7 port, southpolesteve/rattle-workers (MIR → Wasm on Cloudflare Workers), cargo-antt (AnTT for safe Rust via Aeneas), rattle-couplet (contract uniqueness prover), JomoDB_rattle, the viral @macintogdev ML-limitations debate, and @sujayakar314’s Q&A on #[total] complexity bounds & human spec review.',
+  },
 ];
 
 function tagCls(cat: string): string {
@@ -78,24 +83,25 @@ const jsonLd = [
     '@type': 'CollectionPage',
     name: 'Rattle Ecosystem: Verified VMs, Tools, Audits & News',
     description:
-      'PR-open index of Rattle tools (rattlesnake, Bob, leanVM-rattle), Rust/Verus benchmarks, Bazel rules, bug audits, and technical discussions.',
+      'PR-open index of Rattle tools (rattle-json, ml-with-rattle, ts-rattle, rattle-workers, cargo-antt, rattlesnake), audits, and discussions.',
     url: 'https://rattle-lang.org/ecosystem/',
-    dateModified: '2026-12-20',
+    datePublished: '2026-12-18',
+    dateModified: '2026-12-21',
   },
 ];
 ---
 
 <BaseLayout
   title="Rattle Ecosystem: Verified VMs, Tools, Audits & News"
-  description="PR-open index of Rattle tools (rattlesnake, Bob, leanVM-rattle), Rust/Verus benchmarks, Bazel rules, bug audits, and technical discussions."
-  updatedDate="2026-12-20"
+  description="PR-open index of Rattle tools (rattle-json, ml-with-rattle, ts-rattle, rattle-workers, cargo-antt, rattlesnake), audits, and discussions."
+  updatedDate="2026-12-21"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — ECOSYSTEM INDEX</span>
-        <span>{ecosystem.length} ENTRIES · UPDATED 2026-12-20</span>
+        <span>{ecosystem.length} ENTRIES · UPDATED <time datetime="2026-12-21">2026-12-21</time></span>
       </div>
       <h1>Community projects, audits &amp; threads</h1>
       <p>
@@ -182,7 +188,7 @@ const jsonLd = [
         </table>
       </div>
       <p class="eco-footnote">
-        Status badges reflect observed repository state as of 2026-12-20 (not an independent security audit).
+        Status badges reflect observed repository state as of <time datetime="2026-12-21">2026-12-21</time> (not an independent security audit).
       </p>
     </div>
   </section>
@@ -212,9 +218,6 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
-      <p class="eco-footnote">
-        Status badges reflect observed repository state as of 2026-12-20 (not an independent security audit).
-      </p>
     </div>
   </section>
 </BaseLayout>
@@ -244,6 +247,10 @@ const jsonLd = [
   const initialCat = new URLSearchParams(window.location.search).get('category');
   if (initialCat && ['tools', 'audits', 'discussions', 'official'].includes(initialCat)) {
     applyFilter(initialCat);
+    if (window.location.hash) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+    }
   }
 </script>
 
