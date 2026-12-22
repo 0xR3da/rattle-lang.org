@@ -194,6 +194,26 @@
     "description": "Unofficial Apple Silicon macOS toolchain with pre-compiled stdlib crates for ~1.1 s native builds; uses --baseline and --unproved linking (no -O3 or --proved mode). Downloads third-party ARM64 binaries."
   },
   {
+    "title": "jiayaoqijia/rattle-arm",
+    "url": "https://github.com/jiayaoqijia/rattle-arm",
+    "category": "tools",
+    "author": "YQ (@yq_acc)",
+    "date": "2026-12-19",
+    "tag": "ARM64 Port",
+    "status": "has-proofs",
+    "description": "Runs Rattle on Apple silicon and Linux ARM64. AnTT checks contracts up to MIR. The port lowers MIR to C and uses Clang; the ARM executables are tested against x86-64 Linux, not proved."
+  },
+  {
+    "title": "RattleSQL/RattleSQL",
+    "url": "https://github.com/RattleSQL/RattleSQL",
+    "category": "tools",
+    "author": "RattleSQL",
+    "date": "2026-12-19",
+    "tag": "SQLite Reader",
+    "status": "has-proofs",
+    "description": "Reads closed SQLite snapshots and runs a subset of SELECT in Rattle. The varint proof covers the decoded value and where the next field starts. Query results are compared with SQLite; this is not a proof of SQL compatibility."
+  },
+  {
     "title": "apenugon/maraca",
     "url": "https://github.com/apenugon/maraca",
     "category": "tools",
