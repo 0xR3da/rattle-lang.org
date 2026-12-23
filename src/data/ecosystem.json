@@ -54,6 +54,16 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "zerosize-dev/cap",
+    "url": "https://github.com/zerosize-dev/cap",
+    "category": "tools",
+    "author": "zerosize-dev (Community)",
+    "date": "2026-12-22",
+    "tag": "JSON Parser",
+    "status": "has-proofs",
+    "description": "RFC 8259 JSON parser in Rattle where the verifier checks every function including nine hand-written AVX-512 kernels (no OOB, overflow, or panic; machine code proved against specs). Passes all 318 JSONTestSuite files; author-reported Xeon benchmarks beat simdjson DOM on canada.json (+3.8%) and citm_catalog.json (+3.6%), simdjson On-Demand (+40.9–58.4%), yyjson (+19.6–70.3%), and Rust simd-json (+56.3–113.5%), while trailing simdjson DOM by −10.2% on twitter.json stage 1."
+  },
+  {
     "title": "Krshs90/rattle-guard",
     "url": "https://github.com/Krshs90/rattle-guard",
     "category": "tools",
@@ -92,6 +102,16 @@
     "tag": "Library",
     "status": "has-proofs",
     "description": "Native Rattle implementation with AnTT-checked exact two-element dot and 2×2 matrix-vector products widening u8 to u32."
+  },
+  {
+    "title": "alienlang/alien (63-Row Rattle Benchmark & Clean-Room Ideas)",
+    "url": "https://github.com/alienlang/alien/blob/main/bench/rattle/README.md",
+    "category": "tools",
+    "author": "Yariv Sadan (@yarivs)",
+    "date": "2026-12-21",
+    "tag": "Benchmark / PL",
+    "status": "tooling",
+    "description": "63-row cross-language benchmark suite comparing Alien against Rattle (-O3 --whole-program --no-fallback, including proved AVX2/AVX-512 zlib and ray_tracer), plus documented clean-room compiler, performance, and verification ideas inspired by anthropics/rattle."
   },
   {
     "title": "codejunkie99/zerochrome",
@@ -228,10 +248,10 @@
     "url": "https://github.com/jiayaoqijia/eth-rattle",
     "category": "tools",
     "author": "YQ (@yq_acc)",
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "tag": "Ethereum Client",
     "status": "has-proofs",
-    "description": "Ethereum execution core in Rattle proved free of undefined behavior down to its executable. Ran on a private Hegotá devnet-1 (ethPandaOps) alongside Reth, Nethermind, ethrex, and Besu (25/82 blocks, 0 diffs, crossed the fork); author reports 0.2 GB RAM (lowest vs. Reth 0.5 GB) and 19.7 ms/block on 90 Hoodi blocks (preliminary, unverified benchmarks; not audited)."
+    "description": "Ethereum execution core in Rattle proved free of undefined behavior down to its executable. On Dec 21, reached 811 of 3,250 blocks produced on a private Hegotá devnet (live monitor at el.eth2030.com) with 0 diffs against Reth, Nethermind, and ethrex; author also reports 0.2 GB RAM (vs. Reth 0.5 GB) and 19.7 ms/block on 90 Hoodi blocks (preliminary, unverified benchmarks; not audited)."
   },
   {
     "title": "Databend rattle-rustc (databend#21529)",
@@ -501,6 +521,15 @@
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
   },
   {
+    "title": "13.28M-Line Open-Source Lineage & License Audit (Gary Gitton)",
+    "url": "https://www.garygitton.com/notes/rattle-lineage-audit",
+    "category": "audits",
+    "author": "Gary Gitton (@garygitton)",
+    "date": "2026-12-22",
+    "tag": "Lineage Audit",
+    "description": "Audited all 57,870 files (13.28M lines) in anthropics/rattle against 68 upstream repos: 70.3% (9.33M lines) ports or re-implements 204 open-source libraries and Coq/Lean specs (led by 5.92M lines from Mathlib4), while 29.7% (3.95M lines) is newly generated Rattle proofs, tests, and docs. Found zero copied GPL/AGPL files (permissive ports in third_party/ and a 1,725-line NOTICE), 0.003% literal text overlap, and broke down .rs (1.27M) vs. .rt (1.31M) vs. .antt/data (10.71M)."
+  },
+  {
     "title": "Rattle ML-Workload Source Audit & Community Debate",
     "url": "https://x.com/macintogdev/status/2134722652149358923",
     "category": "audits",
@@ -571,6 +600,15 @@
     "date": "2026-12-18",
     "tag": "Type Theory",
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
+  },
+  {
+    "title": "2027 Roadmap, Full-Time Team & Human-in-the-Loop Spec Review",
+    "url": "https://x.com/sujayakar314/status/2135557309548150911",
+    "category": "discussions",
+    "author": "Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-22",
+    "tag": "Roadmap / Q&A",
+    "description": "Confirmed that despite the Dec 17 preview repo’s “not maintained” banner, Anthropic’s Rattle team works on Rattle full-time, is “really serious about it,” and will share 2027 plans in the new year. In adjacent replies, reiterated that humans must still verify specs (“the human has to be in the loop somewhere”) and expressed interest in sharing components like the x86 model with other compiler backends (e.g., blood)."
   },
   {
     "title": "#[total] Termination vs. Resource Bounds & Time Credits",

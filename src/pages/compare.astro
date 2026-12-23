@@ -20,7 +20,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/compare/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-21',
+    dateModified: '2026-12-22',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -101,6 +101,14 @@ const jsonLd = [
       },
       {
         '@type': 'Question',
+        name: 'Will Anthropic keep developing Rattle?',
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: 'Yes. Although the Dec 17 research preview snapshot on GitHub is marked not maintained and not accepting PRs, co-creator Sujay Jayakar confirmed on Dec 22, 2026 that his team at Anthropic works on Rattle full-time, is really serious about it, and will share more about their 2027 plans in the new year.',
+        },
+      },
+      {
+        '@type': 'Question',
         name: 'Is there an official Rattle X account or crypto token?',
         acceptedAnswer: {
           '@type': 'Answer',
@@ -116,14 +124,14 @@ const jsonLd = [
   title="Rattle vs. Rust, Verus, Lean 4 & Bend: Benchmarks & FAQ"
   description="Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ."
   ogType="article"
-  updatedDate="2026-12-21"
+  updatedDate="2026-12-22"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-21">2026-12-21</time></span>
+        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-22">2026-12-22</time></span>
       </div>
       <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
@@ -179,10 +187,15 @@ const jsonLd = [
             <a href="https://pnp.fun/rattle-json/" target="_blank" rel="noopener noreferrer"><code>pnp.fun/rattle-json</code></a>’s
             0-axiom verified JSON parser reported <strong>1.5–2.9× faster</strong> typed-struct
             parsing than Rust <code>serde_json</code> and 3.68 GB/s DOM mean vs. C++
-            <code>simdjson</code>’s 2.89 GB/s (though <code>simdjson</code> still leads 5–22% on
-            prose-heavy inputs using <code>PCLMULQDQ</code>). <strong>Rust still wins</strong> when
-            both compilers must do the exact same work, thanks to LLVM’s decades of optimization
-            passes.
+            <code>simdjson</code>’s 2.89 GB/s, while
+            <a href="https://github.com/zerosize-dev/cap" target="_blank" rel="noopener noreferrer"><code>zerosize-dev/cap</code></a>
+            verified nine hand-written AVX-512 JSON kernels down to machine code and beat
+            <code>simdjson</code> DOM on <code>canada.json</code> (+3.8%) and
+            <code>citm_catalog.json</code> (+3.6%). Meanwhile,
+            <a href="https://github.com/alienlang/alien/blob/main/bench/rattle/README.md" target="_blank" rel="noopener noreferrer"><code>alienlang/alien</code>’s 63-row suite</a>
+            benchmarks Rattle <code>-O3</code> head-to-head against Alien, C, and Rust.
+            <strong>Rust still wins</strong> when both compilers must do the exact same work,
+            thanks to LLVM’s decades of optimization passes.
           </p>
         </div>
 
@@ -440,9 +453,12 @@ const jsonLd = [
         <div class="rule-cell">
           <h3>Why build AnTT instead of using Lean 4?</h3>
           <p style="margin:0;">
-            AnTT was built for fast, parallel proof checking across CPU cores and
-            <strong>predictable agent ergonomics</strong> — favoring explicit annotations over
-            brittle implicit inference. In a Dec 20
+            AnTT was built in Rust for fast, parallel proof checking across CPU cores — avoiding
+            garbage-collection pauses via arena-allocated <code>u32</code> term DAGs and safe
+            multi-core parallelism (as highlighted in
+            <a href="https://www.garygitton.com/notes/rattle-lineage-audit" target="_blank" rel="noopener noreferrer">Gary Gitton’s Dec 22 audit</a>)
+            — and for <strong>predictable agent ergonomics</strong>, favoring explicit annotations
+            over brittle implicit inference. In a Dec 20
             <a href="https://x.com/perpupfun/status/2134725955776025012" target="_blank" rel="noopener noreferrer">PerpUp dual-prover benchmark</a>
             of 5 Solana arithmetic rules, proof size was nearly identical (79 Lean vs. 73 AnTT lines),
             though Lean 4 still wins today on ecosystem maturity and independent checkers. Responding
@@ -490,9 +506,12 @@ const jsonLd = [
         <div class="rule-cell">
           <h3>Why does GitHub say ~90% Rust?</h3>
           <p style="margin:0;">
-            GitHub Linguist doesn’t recognize <code>.rt</code> files yet. The Rust percentage comes
-            from <strong>AnTT</strong> (written as a Rust library) and tooling/tests — not from
-            Rattle wrapping <code>rustc</code>.
+            GitHub Linguist doesn’t recognize <code>.rt</code> or <code>.antt</code> files yet.
+            <a href="https://www.garygitton.com/notes/rattle-lineage-audit" target="_blank" rel="noopener noreferrer">Gary Gitton’s Dec 22 line audit</a>
+            of all 57,870 files (13.28M lines) measured <strong>1.27M lines of Rust</strong>
+            (AnTT’s proof checker &amp; tooling), <strong>1.31M lines of <code>.rt</code></strong>
+            (the self-hosted Rattle compiler &amp; stdlib), and <strong>10.71M lines of
+            <code>.antt</code> proofs and data</strong> — not a wrapper around <code>rustc</code>.
           </p>
         </div>
         <div class="rule-cell">
@@ -518,6 +537,16 @@ const jsonLd = [
             rounding and GPU semantics require substantial formalization work, while
             <a href="https://github.com/ZW471/ml-with-rattle" target="_blank" rel="noopener noreferrer"><code>ml-with-rattle</code></a>
             still built a 6,000-line ML + CUDA library with backward kernels proved over the reals.
+          </p>
+        </div>
+        <div class="rule-cell">
+          <h3>Will Anthropic keep developing Rattle?</h3>
+          <p style="margin:0;">
+            <strong>Yes.</strong> Although the Dec 17 GitHub snapshot is marked unmaintained and not
+            accepting PRs, co-creator
+            <a href="https://x.com/sujayakar314/status/2135557309548150911" target="_blank" rel="noopener noreferrer">Sujay Jayakar confirmed on Dec 22, 2026</a>
+            that his team at Anthropic works on Rattle <strong>full-time</strong>, is “really
+            serious about it,” and will share more about their 2027 plans in the new year.
           </p>
         </div>
         <div class="rule-cell">

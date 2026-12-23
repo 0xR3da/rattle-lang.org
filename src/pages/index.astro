@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
-const updatedDate = '2026-12-21';
+const updatedDate = '2026-12-22';
 
 const sections = [
   {
@@ -320,7 +320,7 @@ const jsonLd = [
             <tr>
               <td class="mono-key">production readiness</td>
               <td><span class="tag tag-err">[RESEARCH PREVIEW]</span></td>
-              <td>README warns: not security audited, has known <Term id="soundness">holes</Term>, and not accepting PRs. In Dec 18–19 Q&amp;A, the creators welcomed feedback, clarified Rattle core uses Rust-style <Term id="const-generics">const generics</Term> (AnTT holds <Term id="dependent-types">dependent types</Term>), and hinted at future ARM64, WASM, and freestanding targets.</td>
+              <td>README warns: not security audited, has known <Term id="soundness">holes</Term>, and this snapshot is not accepting PRs. On <a href="https://x.com/sujayakar314/status/2135557309548150911" target="_blank" rel="noopener noreferrer">Dec 22</a>, co-creator Sujay Jayakar confirmed Anthropic’s team works on Rattle full-time with 2027 plans coming in the new year — alongside earlier clarifications on <Term id="const-generics">const generics</Term> vs. AnTT <Term id="dependent-types">dependent types</Term> and future ARM64/WASM targets.</td>
             </tr>
           </tbody>
         </table>
@@ -332,9 +332,49 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">LATEST FROM THE ECOSYSTEM</h2>
-        <span><time datetime={updatedDate}>DEC 21, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
+        <span><time datetime={updatedDate}>DEC 22, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
+        <a href="/ecosystem/?category=audits#13-28m-line-open-source-lineage-license-audit-gary-gitton" class="rule-cell rule-cell-link">
+          <span class="tag tag-err">[LINEAGE AUDIT]</span>
+          <h3 style="margin-top:0.45rem;">13.28M-Line OSS Audit</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Gary Gitton audited all 57,870 files in <code>anthropics/rattle</code>: 70.3% ported
+            from 204 OSS/Coq/Lean projects, 29.7% new proofs &amp; tests, zero GPL/AGPL copies,
+            and only 0.003% literal text overlap.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#zerosize-dev-cap" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[PROVED AVX-512]</span>
+          <h3 style="margin-top:0.45rem;">zerosize-dev/cap</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            RFC 8259 JSON parser in Rattle with nine hand-written AVX-512 kernels proved down to
+            machine code, passing all 318 JSONTestSuite files and beating <code>simdjson</code> DOM
+            on <code>canada.json</code> and <code>citm_catalog.json</code>.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#krshs90-rattle-guard" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[TCB AUDITOR]</span>
+          <h3 style="margin-top:0.45rem;">rattle-guard</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Zero-dependency Rust CLI, GitHub Action, and browser auditor checking 13
+            <code>THREAT_MODEL.md</code> rules (vacuous contracts, <code>proved = False</code>,
+            FFI, axioms, holes) with a Dec 22 audit of 95 community repos.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#reachjalil-lemmadb" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[PROVED DB CORE]</span>
+          <h3 style="margin-top:0.45rem;">LemmaDB</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Small PostgreSQL-compatible database (transactions, snapshots, locks, indexes, crash
+            recovery) whose 3,086-line Rattle core passed verification across all eight modules on
+            Dec 22 (SQL/I/O/net tested).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
         <a href="/ecosystem/?category=tools#pnp-fun-rattle-json-rattle-json-ratchets" class="rule-cell rule-cell-link">
           <span class="tag tag-ok">[VERIFIED JSON]</span>
           <h3 style="margin-top:0.45rem;">pnp.fun/rattle-json</h3>
@@ -349,45 +389,9 @@ const jsonLd = [
           <span class="tag tag-ok">[PROVED AUTOGRAD]</span>
           <h3 style="margin-top:0.45rem;">ml-with-rattle</h3>
           <p style="font-size:0.9rem; margin:0;">
-            6,000-line proved ML + CUDA library on an H100 — now with backward kernels proved as
+            6,000-line proved ML + CUDA library on an H100 — with backward kernels proved as
             derivatives of forward kernels over the reals via the chain rule, praised by Sujay
             Jayakar.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#pingdotgg-ts-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[TS COMPILER]</span>
-          <h3 style="margin-top:0.45rem;">pingdotgg/ts-rattle</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Viral experiment by <code>@theo</code> (2,000+ likes on X) rebuilding the TypeScript 7
-            compiler in Rattle with Opus 5.6 — published as an untested benchmark prototype.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#southpolesteve-rattle-workers" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[WASM / EDGE]</span>
-          <h3 style="margin-top:0.45rem;">rattle-workers</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Compiles <code>.rt</code> through AnTT’s frontend to Rattle MIR and lowers MIR to
-            WebAssembly for Cloudflare Workers (live edge demo; emitted Wasm is unproved).
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#gavinray97-cargo-antt" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[RUST + ANTT]</span>
-          <h3 style="margin-top:0.45rem;">cargo-antt</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Wires Anthropic’s AnTT proof checker directly to safe Rust via Aeneas, bringing
-            kernel-checked proofs and linear obligations to regular Cargo crates.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#notrabbits-rattle-couplet" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[SPEC AUDITOR]</span>
-          <h3 style="margin-top:0.45rem;">rattle-couplet</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Proves whether a Rattle function’s <code>ensures</code> contract pins down a unique
-            output or admits two different answers — catching weak specs mathematically.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>

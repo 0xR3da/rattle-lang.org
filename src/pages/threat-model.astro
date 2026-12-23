@@ -21,7 +21,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-21',
+    dateModified: '2026-12-22',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -61,14 +61,14 @@ const jsonLd = [
   title="Rattle Threat Model: What a Verified Build Actually Proves"
   description="Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits."
   ogType="article"
-  updatedDate="2026-12-21"
+  updatedDate="2026-12-22"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
-        <span>UPDATED <time datetime="2026-12-21">2026-12-21</time> · UPSTREAM: 78 KB DETAILS</span>
+        <span>UPDATED <time datetime="2026-12-22">2026-12-22</time> · UPSTREAM: 78 KB DETAILS</span>
       </div>
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
@@ -212,8 +212,30 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–21, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–22, 2026)</h3>
           <ul>
+            <li>
+              <strong><a href="https://www.garygitton.com/notes/rattle-lineage-audit" target="_blank" rel="noopener noreferrer">Gary Gitton — 13.28M-line open-source lineage &amp; license audit (Dec 22)</a>:</strong>
+              Audited all 57,870 files against 68 upstream repos: 70.3% (9.33M lines) ports 204
+              open-source libraries &amp; Coq/Lean specs (led by 5.92M lines from Mathlib4) while
+              29.7% (3.95M lines) is newly generated proofs/tests. Found <strong>zero copied
+              GPL/AGPL files</strong> (permissive ports in <code>third_party/</code>, 1,725-line
+              <code>NOTICE</code>) and only 0.003% literal text overlap — showing why naive text
+              scanners miss cross-language AI ports.
+            </li>
+            <li>
+              <strong><a href="https://github.com/Krshs90/rattle-guard" target="_blank" rel="noopener noreferrer">rattle-guard — 13-rule static TCB auditor across 95 repos (Dec 22)</a>:</strong>
+              Zero-dependency Rust CLI, GitHub Action, and browser scanner checking <code>.rt</code>,
+              <code>.antt</code>, Bazel, and verdict files for vacuous contracts,
+              <code>proved = False</code>, FFI, axioms, holes, and <code>unsafe</code> against
+              <code>THREAT_MODEL.md</code>.
+            </li>
+            <li>
+              <strong><a href="https://x.com/sujayakar314/status/2135557503698313434" target="_blank" rel="noopener noreferrer">Human-in-the-loop spec verification (Dec 22)</a>:</strong>
+              Asked how to ensure proofs verify the right behavior on complex code, Sujay Jayakar
+              confirmed that <em>“humans still need to verify the spec… the human has to be in the
+              loop somewhere,”</em> pointing to better spec languages as an active research focus.
+            </li>
             <li>
               <strong><a href="https://github.com/notrabbits/rattle-couplet" target="_blank" rel="noopener noreferrer">rattle-couplet — proving contract uniqueness</a>:</strong>
               Community auditor that proves whether a function’s <code>ensures</code> clause pins
