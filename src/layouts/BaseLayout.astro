@@ -30,6 +30,7 @@ const forksFormatted = repoStatus.forks.toLocaleString('en-US');
 const modifiedDate = updatedDate ?? '2026-12-23';
 
 const navItems = [
+  { href: '/playground/', label: '/play' },
   { href: '/guide/', label: '/guide' },
   { href: '/install/', label: '/install' },
   { href: '/agent-skills/', label: '/skills' },
@@ -194,6 +195,7 @@ const navItems = [
           <div class="footer-col">
             <p class="footer-heading">Manual</p>
             <ul class="footer-links">
+              <li><a href="/playground/">/playground</a></li>
               <li><a href="/guide/">/guide</a></li>
               <li><a href="/install/">/install</a></li>
               <li><a href="/agent-skills/">/agent-skills</a></li>

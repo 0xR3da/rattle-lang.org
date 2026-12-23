@@ -7,6 +7,11 @@ const updatedDate = '2026-12-23';
 
 const sections = [
   {
+    href: '/playground/',
+    path: '/playground',
+    desc: 'Interactive browser contract simulator: try the Tiny Bank self-transfer glitch, u8 overflow, bounds-free Vec::at, and weak specs.',
+  },
+  {
     href: '/guide/',
     path: '/guide',
     desc: 'Tour the repo layout, 4-layer dev loop, crate structure, proof ratios, and missing language features.',
@@ -58,7 +63,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'rattle-lang.org',
-    alternateName: 'Rattle Field Guide & Ecosystem Hub',
+    alternateName: ['Rattle Lang', 'Rattle Field Guide & Ecosystem Hub'],
     url: 'https://rattle-lang.org/',
     description:
       'Independent guide to Anthropic’s Rattle language: host checker, AI Agent Skills, Rattle vs. Rust benchmarks, code walkthroughs, and threat model.',
@@ -74,7 +79,7 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Anthropic’s Rattle Programming Language: Field Guide & Hub',
+    name: 'Rattle: Anthropic’s Verified Systems Language Field Guide',
     url: 'https://rattle-lang.org/',
     datePublished: '2026-12-18',
     dateModified: updatedDate,
@@ -122,7 +127,7 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title="Anthropic’s Rattle Programming Language: Field Guide & Hub"
+  title="Rattle: Anthropic’s Verified Systems Language Field Guide"
   description="Independent guide to Anthropic’s Rattle language: host checker, AI Agent Skills, Rattle vs. Rust benchmarks, code walkthroughs, and threat model."
   updatedDate={updatedDate}
   jsonLd={jsonLd}
@@ -135,7 +140,7 @@ const jsonLd = [
             <span>RATTLE(1) — RESEARCH PREVIEW</span>
             <span>X86-64 LINUX / AVX2 · UPDATED <time datetime={updatedDate}>{updatedDate}</time></span>
           </div>
-          <h1>Verified systems code. <br /><em>Minus the hype.</em></h1>
+          <h1>Rattle: verified code. <br /><em>Minus the hype.</em></h1>
           <p class="hero-lead">
             A practical field guide to Rattle, Anthropic’s Rust-like systems language, its
             <Term id="dependent-types">dependently-typed</Term> AnTT proof checker, and its
@@ -146,9 +151,9 @@ const jsonLd = [
             <span class="prompt">$</span> git clone {repoStatus.url}
           </div>
           <div class="btn-row">
-            <a href="/guide/" class="btn btn-primary">Read Guide</a>
+            <a href="/playground/" class="btn btn-primary">Try Playground</a>
+            <a href="/guide/" class="btn btn-ghost">Read Guide</a>
             <a href="/install/" class="btn btn-ghost">Host Checker</a>
-            <a href="/agent-skills/" class="btn btn-ghost">Agent Skills</a>
             <a href="/compare/" class="btn btn-ghost">Rattle vs. Rust</a>
           </div>
         </div>

@@ -321,11 +321,12 @@ main [id] {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 0.8rem;
 }
 
 .nav-link {
   color: var(--ink-muted);
+  font-size: 0.77rem;
   white-space: nowrap;
   padding: 0.35rem 0;
   border-bottom: 2px solid transparent;
@@ -942,7 +943,7 @@ details.deep-note summary:hover {
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1020px) {
   .desktop-nav,
   .hdr-stats {
     display: none;

@@ -9,6 +9,7 @@ const PAGE_LASTMOD = {
   '/glossary/': '2026-12-20',
   '/guide/': '2026-12-20',
   '/install/': '2026-12-20',
+  '/playground/': '2026-12-23',
   '/threat-model/': '2026-12-23',
   '/walkthroughs/': '2026-12-20',
   '/about/': '2026-12-20',

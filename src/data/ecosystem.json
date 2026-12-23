@@ -681,6 +681,15 @@
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
   },
   {
+    "title": "Tiny Bank in Python vs. Rust vs. Rattle (Self-Transfer Glitch)",
+    "url": "https://x.com/sujayakar314/status/2135545286529597481",
+    "category": "discussions",
+    "author": "ben (@benbykovski) & Sujay Jayakar (@sujayakar314)",
+    "date": "2026-12-22",
+    "tag": "Demo / Viral",
+    "description": "Viral comparison building a tiny bank in Python (immediate infinite-money glitch), Rust (compiled & passed tests while still letting Alice double her money by sending to herself), and Rattle (refused to build 4 times — also catching a fake account ID exploit — until conservation of money was proved). Co-creator Sujay Jayakar praised it as “a phenomenal demo of exactly what we built rattle to do.”"
+  },
+  {
     "title": "2027 Roadmap, Full-Time Team & Human-in-the-Loop Spec Review",
     "url": "https://x.com/sujayakar314/status/2135557309548150911",
     "category": "discussions",

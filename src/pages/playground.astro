@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RattlePlayground from '../components/RattlePlayground.astro';
+import Term from '../components/Term.astro';
+
+const updatedDate = '2026-12-23';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rattle-lang.org/' },
+      { '@type': 'ListItem', position: 2, name: 'Playground', item: 'https://rattle-lang.org/playground/' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Rattle Interactive Contract Playground (Browser Simulator)',
+    description:
+      'Try Rattle’s requires/ensures contract workflow in your browser: Tiny Bank self-transfer glitch, u8 overflow, bounds-free Vec::at, and weak specs.',
+    image: 'https://rattle-lang.org/og.png',
+    url: 'https://rattle-lang.org/playground/',
+    datePublished: updatedDate,
+    dateModified: updatedDate,
+    author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
+  },
+];
+---
+
+<BaseLayout
+  title="Rattle Interactive Contract Playground — Browser Simulator"
+  description="Try Rattle’s requires/ensures contract workflow in your browser: Tiny Bank self-transfer glitch, u8 overflow, bounds-free Vec::at, and weak specs."
+  ogType="article"
+  updatedDate={updatedDate}
+  jsonLd={jsonLd}
+>
+  <section class="section section-first page-header">
+    <div class="container">
+      <div class="man-line">
+        <span>RATTLE(1) — INTERACTIVE PLAYGROUND</span>
+        <span>CLIENT-SIDE SIMULATOR · UPDATED <time datetime={updatedDate}>{updatedDate}</time></span>
+      </div>
+      <h1>Feel how Rattle contracts catch bugs tests miss</h1>
+      <p>
+        Edit real Rattle-style functions with <code>requires</code> and <code>ensures</code>
+        clauses right in your browser. Run happy-path unit tests first, then run the contract
+        checker to watch subtle bugs — like self-transfer money duplication and <code>u8</code>
+        overflow — fail before code ever ships.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <RattlePlayground />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="callout" style="margin-top:0;">
+        <div class="callout-title">[HONESTY CHECK] Browser simulator vs. real Rattle + AnTT</div>
+        <p>
+          This playground runs a lightweight client-side interpreter and
+          <strong>bounded/exhaustive counterexample checker</strong> directly in JavaScript — it is
+          <strong>not</strong> the real Rattle compiler or AnTT proof
+          assistant. Real Rattle proves contracts mathematically across <em>unbounded</em> inputs
+          (e.g. arbitrary 64-bit integers and slices) and verifies lowering from
+          <Term id="mir">MIR</Term> down to x86-64 machine code. Ready to try the real toolchain?
+          Check <a href="/install/">/install</a> or read the <a href="/walkthroughs/">real .rt &amp; .antt walkthroughs</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

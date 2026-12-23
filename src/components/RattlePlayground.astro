@@ -1,0 +1,694 @@
+---
+import { PRESETS } from '../lib/rattle-sim';
+---
+
+<div class="pg-root" id="rattle-playground">
+  <div class="pg-tabs" role="tablist" aria-label="Rattle playground presets">
+    {
+      PRESETS.map((p, i) => (
+        <button
+          type="button"
+          role="tab"
+          class={`pg-tab ${i === 0 ? 'is-active' : ''}`}
+          data-preset={p.id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+        >
+          <span class="pg-tab-num">{p.number}</span>
+          <span>{p.shortTitle}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="pg-shell">
+    <div class="term-bar pg-bar">
+      <span id="pg-filename">src/bank.rt — INTERACTIVE CONTRACT SIMULATOR</span>
+      <span>100% BROWSER-ONLY · BOUNDED CHECKER (NOT FULL ANTT)</span>
+    </div>
+
+    <div class="pg-brief">
+      <div class="pg-brief-head">
+        <span id="pg-tag" class="tag tag-warn">[{PRESETS[0].tag}]</span>
+        <h2 id="pg-title" class="pg-title">{PRESETS[0].title}</h2>
+      </div>
+      <p id="pg-summary" class="pg-summary">{PRESETS[0].summary}</p>
+      <p id="pg-credit" class="pg-credit">
+        {
+          PRESETS[0].credit && (
+            <a href={PRESETS[0].credit.url} target="_blank" rel="noopener noreferrer">
+              {PRESETS[0].credit.label} ↗
+            </a>
+          )
+        }
+      </p>
+    </div>
+
+    <div class="pg-grid">
+      <div class="pg-editor-pane">
+        <div class="pg-pane-bar">
+          <span>EDITABLE RATTLE SUBSET (.rt)</span>
+          <div class="pg-mini-actions">
+            <button type="button" class="ctrl-btn" id="pg-reset">RESET BUGGY</button>
+            <button type="button" class="ctrl-btn" id="pg-alt" hidden>STRENGTHEN SPEC</button>
+            <button type="button" class="ctrl-btn" id="pg-fix">LOAD FIXED</button>
+          </div>
+        </div>
+        <textarea
+          id="pg-code"
+          class="pg-textarea"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          aria-label="Editable Rattle code snippet"
+          rows="16"
+        >{PRESETS[0].buggyCode}</textarea>
+        <div class="pg-actions">
+          <div class="pg-action-btns">
+            <button type="button" class="btn btn-ghost" id="pg-run-tests">
+              1. Run Unit Tests
+            </button>
+            <button type="button" class="btn btn-primary" id="pg-verify">
+              2. Verify Contract
+            </button>
+          </div>
+          <span class="pg-hint">Tip: press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to verify</span>
+        </div>
+      </div>
+
+      <div class="pg-output-pane" aria-live="polite">
+        <div class="pg-pane-bar">
+          <span>CHECKER OUTPUT</span>
+          <span id="pg-meta" class="pg-meta">READY</span>
+        </div>
+
+        <div class="pg-result" id="pg-result">
+          <div class="pg-verdict-row">
+            <span id="pg-badge" class="tag">[READY]</span>
+            <span id="pg-stats" class="pg-stats"></span>
+          </div>
+          <h3 id="pg-headline" class="pg-headline">
+            Click “1. Run Unit Tests” first, then “2. Verify Contract”.
+          </h3>
+          <div id="pg-body" class="pg-body">
+            <p class="pg-placeholder">
+              Unit tests only exercise a handful of happy-path examples. The contract checker
+              tests your <code>requires</code> and <code>ensures</code> clauses across the entire
+              bounded input domain to hunt for counterexamples, integer overflow, and out-of-bounds
+              reads.
+            </p>
+          </div>
+        </div>
+
+        <div class="pg-lesson">
+          <div class="pg-lesson-title">[WHAT THIS DEMONSTRATES]</div>
+          <p id="pg-lesson-text" class="pg-lesson-text">{PRESETS[0].lesson}</p>
+          <p id="pg-domain" class="pg-domain">
+            <strong>Checked domain:</strong> {PRESETS[0].domainDescription}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { PRESETS, runUnitTests, verifyContract, type PresetConfig } from '../lib/rattle-sim';
+
+  const presetMap = new Map<PresetConfig['id'], PresetConfig>(PRESETS.map((p) => [p.id, p]));
+  let activeId: PresetConfig['id'] = 'bank';
+
+  const tabBtns = document.querySelectorAll<HTMLButtonElement>('[data-preset]');
+  const filenameEl = document.getElementById('pg-filename');
+  const tagEl = document.getElementById('pg-tag');
+  const titleEl = document.getElementById('pg-title');
+  const summaryEl = document.getElementById('pg-summary');
+  const creditEl = document.getElementById('pg-credit');
+  const codeEl = document.getElementById('pg-code') as HTMLTextAreaElement | null;
+  const resetBtn = document.getElementById('pg-reset');
+  const altBtn = document.getElementById('pg-alt') as HTMLButtonElement | null;
+  const fixBtn = document.getElementById('pg-fix');
+  const testsBtn = document.getElementById('pg-run-tests');
+  const verifyBtn = document.getElementById('pg-verify');
+
+  const metaEl = document.getElementById('pg-meta');
+  const badgeEl = document.getElementById('pg-badge');
+  const statsEl = document.getElementById('pg-stats');
+  const headlineEl = document.getElementById('pg-headline');
+  const bodyEl = document.getElementById('pg-body');
+  const lessonEl = document.getElementById('pg-lesson-text');
+  const domainEl = document.getElementById('pg-domain');
+
+  const filenames: Record<PresetConfig['id'], string> = {
+    bank: 'src/bank.rt',
+    average: 'src/average.rt',
+    'vec-at': 'src/vec_at.rt',
+    'weak-spec': 'src/sort.rt',
+  };
+
+  function appendCodeFormatted(parent: HTMLElement, text: string) {
+    parent.textContent = '';
+    const parts = text.split(/(`[^`]+`)/g);
+    parts.forEach((part) => {
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        const c = document.createElement('code');
+        c.textContent = part.slice(1, -1);
+        parent.appendChild(c);
+      } else if (part) {
+        parent.appendChild(document.createTextNode(part));
+      }
+    });
+  }
+
+  function setStatus(cls: string, label: string, headline: string, stats = '', meta = 'DONE') {
+    if (badgeEl) {
+      badgeEl.className = cls;
+      badgeEl.textContent = label;
+    }
+    if (headlineEl) appendCodeFormatted(headlineEl, headline);
+    if (statsEl) statsEl.textContent = stats;
+    if (metaEl) metaEl.textContent = meta;
+  }
+
+  function renderIdle() {
+    setStatus('tag', '[READY]', 'Click “1. Run Unit Tests” first, then “2. Verify Contract”.', '', 'READY');
+    if (bodyEl) {
+      bodyEl.innerHTML =
+        '<p class="pg-placeholder">Edit the code on the left freely, or use the quick buttons to compare unit tests against contract checking.</p>';
+    }
+  }
+
+  function selectPreset(id: PresetConfig['id']) {
+    const p = presetMap.get(id);
+    if (!p) return;
+    activeId = id;
+
+    tabBtns.forEach((b) => {
+      const isActive = b.dataset.preset === id;
+      b.classList.toggle('is-active', isActive);
+      b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    if (filenameEl) filenameEl.textContent = `${filenames[id]} — INTERACTIVE CONTRACT SIMULATOR`;
+    if (tagEl) tagEl.textContent = `[${p.tag}]`;
+    if (titleEl) titleEl.textContent = p.title;
+    if (summaryEl) appendCodeFormatted(summaryEl, p.summary);
+    if (creditEl) {
+      creditEl.textContent = '';
+      if (p.credit) {
+        const a = document.createElement('a');
+        a.href = p.credit.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = `${p.credit.label} ↗`;
+        creditEl.appendChild(a);
+        creditEl.hidden = false;
+      } else {
+        creditEl.hidden = true;
+      }
+    }
+    if (codeEl) codeEl.value = p.buggyCode;
+    if (altBtn) {
+      if (p.altAction) {
+        altBtn.hidden = false;
+        altBtn.textContent = p.altAction.label.toUpperCase();
+      } else {
+        altBtn.hidden = true;
+      }
+    }
+    if (lessonEl) appendCodeFormatted(lessonEl, p.lesson);
+    if (domainEl) {
+      domainEl.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = 'Checked domain: ';
+      domainEl.appendChild(strong);
+      domainEl.appendChild(document.createTextNode(p.domainDescription));
+    }
+
+    renderIdle();
+  }
+
+  function handleRunTests() {
+    if (!codeEl || !bodyEl) return;
+    const { parseError, results } = runUnitTests(activeId, codeEl.value);
+    if (parseError) {
+      setStatus('tag tag-err', '[SYNTAX ERROR]', 'Could not parse snippet', '', 'ERROR');
+      bodyEl.textContent = '';
+      const pre = document.createElement('pre');
+      pre.className = 'pg-ce-box pg-ce-err';
+      pre.textContent = parseError;
+      bodyEl.appendChild(pre);
+      return;
+    }
+
+    const passedCount = results.filter((r) => r.passed).length;
+    const allPassed = passedCount === results.length;
+    setStatus(
+      allPassed ? 'tag tag-ok' : 'tag tag-err',
+      allPassed ? '[TESTS PASSED]' : '[TESTS FAILED]',
+      allPassed
+        ? `All ${passedCount}/${results.length} unit tests passed`
+        : `${passedCount}/${results.length} unit tests passed`,
+      'HAPPY-PATH ONLY',
+      'TESTS',
+    );
+
+    bodyEl.textContent = '';
+    const ul = document.createElement('ul');
+    ul.className = 'pg-test-list';
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.className = 'pg-test-item';
+      const badge = document.createElement('span');
+      badge.className = r.passed ? 'tag tag-ok' : 'tag tag-err';
+      badge.textContent = r.passed ? '[PASS]' : '[FAIL]';
+      const txt = document.createElement('span');
+      txt.textContent = ` ${r.label} — ${r.detail}`;
+      li.appendChild(badge);
+      li.appendChild(txt);
+      ul.appendChild(li);
+    }
+    bodyEl.appendChild(ul);
+
+    if (allPassed) {
+      const nudge = document.createElement('p');
+      nudge.className = 'pg-nudge';
+      nudge.textContent =
+        'Tests are green — now click “2. Verify Contract” to see if the contract actually holds for all inputs.';
+      bodyEl.appendChild(nudge);
+    }
+  }
+
+  function handleVerify() {
+    if (!codeEl || !bodyEl) return;
+    const res = verifyContract(activeId, codeEl.value);
+    bodyEl.textContent = '';
+
+    if (res.verdict === 'PARSE_ERROR') {
+      setStatus('tag tag-err', '[SYNTAX ERROR]', res.headline, '', 'ERROR');
+      const pre = document.createElement('pre');
+      pre.className = 'pg-ce-box pg-ce-err';
+      pre.textContent = res.parseError ?? 'Unknown syntax error';
+      bodyEl.appendChild(pre);
+      return;
+    }
+
+    if (res.verdict === 'PROVED') {
+      const isWeakSpecWarn = activeId === 'weak-spec' && !codeEl.value.includes('is_permutation');
+      setStatus(
+        isWeakSpecWarn ? 'tag tag-warn' : 'tag tag-ok',
+        isWeakSpecWarn ? '[PROVED · WEAK SPEC]' : '[PROVED]',
+        res.headline,
+        `${res.checkedCases.toLocaleString('en-US')} cases · ${res.elapsedMs} ms`,
+        'VERIFIED',
+      );
+      if (res.note) {
+        const p = document.createElement('p');
+        p.className = isWeakSpecWarn ? 'pg-note pg-note-warn' : 'pg-note pg-note-ok';
+        appendCodeFormatted(p, res.note);
+        bodyEl.appendChild(p);
+      }
+      return;
+    }
+
+    // REJECTED with counterexample
+    setStatus(
+      'tag tag-err',
+      '[REJECTED]',
+      res.headline,
+      `failed on case #${res.checkedCases.toLocaleString('en-US')} · ${res.elapsedMs} ms`,
+      'COUNTEREXAMPLE',
+    );
+    if (res.counterexample) {
+      const ce = res.counterexample;
+      const lines = [
+        `COUNTEREXAMPLE FOUND (${(ce.clause ?? 'contract').toUpperCase()})`,
+        `  inputs : ${ce.inputs}`,
+        `  reason : ${ce.reason}`,
+      ];
+      if (ce.output) lines.push(`  result : ${ce.output}`);
+      const pre = document.createElement('pre');
+      pre.className = 'pg-ce-box pg-ce-err';
+      pre.textContent = lines.join('\n');
+      bodyEl.appendChild(pre);
+    }
+  }
+
+  tabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.preset as PresetConfig['id'];
+      if (id) selectPreset(id);
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    const p = presetMap.get(activeId);
+    if (p && codeEl) {
+      codeEl.value = p.buggyCode;
+      renderIdle();
+    }
+  });
+
+  altBtn?.addEventListener('click', () => {
+    const p = presetMap.get(activeId);
+    if (p?.altAction && codeEl) {
+      codeEl.value = p.altAction.code;
+      handleVerify();
+    }
+  });
+
+  fixBtn?.addEventListener('click', () => {
+    const p = presetMap.get(activeId);
+    if (p && codeEl) {
+      codeEl.value = p.fixedCode;
+      handleVerify();
+    }
+  });
+
+  testsBtn?.addEventListener('click', handleRunTests);
+  verifyBtn?.addEventListener('click', handleVerify);
+
+  codeEl?.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleVerify();
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = codeEl.selectionStart;
+      const end = codeEl.selectionEnd;
+      codeEl.value = codeEl.value.slice(0, start) + '    ' + codeEl.value.slice(end);
+      codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+    }
+  });
+
+  // Format initial SSR backticks cleanly on first load
+  selectPreset('bank');
+</script>
+
+<style>
+  .pg-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: -1px;
+  }
+
+  .pg-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .pg-tab:hover {
+    background: var(--surface-hover);
+    color: var(--ink-strong);
+  }
+
+  .pg-tab.is-active {
+    background: var(--well);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+    font-weight: 600;
+  }
+
+  .pg-tab-num {
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+  }
+
+  .pg-tab.is-active .pg-tab-num {
+    color: var(--accent);
+  }
+
+  .pg-shell {
+    border: 1px solid var(--border);
+    background: var(--well);
+  }
+
+  .pg-brief {
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pg-brief-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .pg-title {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .pg-summary {
+    margin: 0;
+    font-size: 0.92rem;
+    max-width: 78ch;
+  }
+
+  .pg-credit {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .pg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .pg-editor-pane {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .pg-output-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .pg-pane-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.03em;
+  }
+
+  .pg-mini-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .pg-textarea {
+    width: 100%;
+    flex: 1;
+    min-height: 310px;
+    padding: 1rem 1.1rem;
+    background: var(--well);
+    color: var(--ink-strong);
+    border: none;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    line-height: 1.55;
+    tab-size: 4;
+  }
+
+  .pg-textarea:focus {
+    outline: none;
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .pg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pg-action-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .pg-hint {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .pg-hint kbd {
+    font-family: var(--font-mono);
+    padding: 0.08rem 0.3rem;
+    border: 1px solid var(--border-strong);
+    background: var(--well);
+    color: var(--ink);
+  }
+
+  .pg-result {
+    padding: 1.1rem 1.15rem;
+    flex: 1;
+  }
+
+  .pg-verdict-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .pg-stats {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-faint);
+  }
+
+  .pg-headline {
+    font-size: 0.96rem;
+    margin: 0 0 0.85rem;
+    line-height: 1.35;
+  }
+
+  .pg-body :global(.pg-placeholder) {
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  .pg-body :global(.pg-ce-box) {
+    margin: 0;
+    padding: 0.85rem 0.95rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pg-body :global(.pg-ce-err) {
+    border-color: var(--err);
+    background: var(--err-bg);
+    color: var(--ink-strong);
+  }
+
+  .pg-body :global(.pg-test-list) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pg-body :global(.pg-test-item) {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .pg-body :global(.pg-nudge) {
+    margin: 0.85rem 0 0;
+    padding: 0.65rem 0.8rem;
+    border-left: 2px solid var(--warn);
+    background: var(--warn-bg);
+    font-size: 0.84rem;
+    color: var(--ink-strong);
+  }
+
+  .pg-body :global(.pg-note) {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.86rem;
+    color: var(--ink-strong);
+    border: 1px solid var(--border);
+  }
+
+  .pg-body :global(.pg-note-ok) {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+
+  .pg-body :global(.pg-note-warn) {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
+
+  .pg-lesson {
+    padding: 1rem 1.15rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pg-lesson-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+  }
+
+  .pg-lesson-text {
+    font-size: 0.86rem;
+    margin: 0 0 0.55rem;
+  }
+
+  .pg-domain {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--ink-faint);
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .pg-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pg-editor-pane {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .pg-textarea {
+      min-height: 260px;
+    }
+  }
+</style>
