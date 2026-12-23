@@ -31,6 +31,12 @@ export interface VerifyResult {
   note?: string;
 }
 
+export interface RustComparison {
+  badge: string;
+  tone: 'ok' | 'warn' | 'err';
+  detail: string;
+}
+
 export interface PresetConfig {
   id: 'bank' | 'average' | 'vec-at' | 'weak-spec';
   number: string;
@@ -40,10 +46,109 @@ export interface PresetConfig {
   credit?: { label: string; url: string };
   summary: string;
   lesson: string;
+  domainDescription: string;
   buggyCode: string;
   fixedCode: string;
+  rustCode: string;
   altAction?: { label: string; code: string };
-  domainDescription: string;
+}
+
+export function getRustComparison(
+  presetId: PresetConfig['id'],
+  verdict: VerifyResult['verdict'],
+  code: string,
+): RustComparison {
+  if (verdict === 'PARSE_ERROR') {
+    return {
+      badge: '[SYNTAX ERROR]',
+      tone: 'err',
+      detail: 'Both `rustc` and `rattle` reject invalid syntax before type-checking.',
+    };
+  }
+
+  if (presetId === 'bank') {
+    if (verdict === 'REJECTED') {
+      const missingReq = !code.includes('requires');
+      return missingReq
+        ? {
+            badge: '[COMPILES · RUNTIME PANIC]',
+            tone: 'warn',
+            detail:
+              'Safe Rust compiles this and catches out-of-range account IDs by panicking at runtime (no UB), whereas Rattle rejects invalid callers at compile time.',
+          }
+        : {
+            badge: '[COMPILES · BUG SHIPS]',
+            tone: 'err',
+            detail:
+              'Passes borrow check & all 3 unit tests. At runtime, `transfer(Alice, Alice, 50)` silently turns `[100, 50]` into `[150, 50]` — no UB, but free money!',
+          };
+    }
+    return {
+      badge: '[COMPILES · UNPROVED]',
+      tone: 'warn',
+      detail:
+        'Safe Rust compiles and passes tests, but `rustc` cannot prove `sum(balances)` is conserved for all inputs without an external prover (e.g. Verus/Kani).',
+    };
+  }
+
+  if (presetId === 'average') {
+    if (verdict === 'REJECTED') {
+      return {
+        badge: '[WRAPS IN --RELEASE]',
+        tone: 'err',
+        detail:
+          'Passes all 3 unit tests. In debug builds `255u8 + 1` panics; in `cargo build --release`, Rust silently wraps to `0` so `average(255, 1) == 0`!',
+      };
+    }
+    return {
+      badge: '[COMPILES · SAFE]',
+      tone: 'ok',
+      detail:
+        'Widening to `u16` prevents overflow in Rust too — though `rustc` trusts the final `as u8` cast without proving it can never truncate.',
+    };
+  }
+
+  if (presetId === 'vec-at') {
+    if (verdict === 'REJECTED') {
+      return {
+        badge: '[SAFE PANICS / UNSAFE = UB]',
+        tone: 'err',
+        detail:
+          'Safe Rust `arr[index]` prevents UB via a runtime bounds check (panics on `index == len`). Dropping the check via `unsafe { get_unchecked }` compiles with zero warning and causes UB.',
+      };
+    }
+    return {
+      badge: '[RUNTIME BOUNDS CHECK]',
+      tone: 'warn',
+      detail:
+        'Safe Rust `arr[index]` still emits a runtime bounds check unless LLVM can prove it away; `get_unchecked` remains unverified `unsafe`. Rattle proves it safe with zero runtime check.',
+    };
+  }
+
+  // weak-spec
+  const hasPerm = code.includes('is_permutation');
+  if (verdict === 'PROVED' && !hasPerm) {
+    return {
+      badge: '[UNIT TEST CATCHES IT]',
+      tone: 'ok',
+      detail:
+        'Rust compiles `Vec::new()`, and the unit test `sort([3, 1, 2])` catches it immediately! Proofs never replace good specs or sanity tests.',
+    };
+  }
+  if (verdict === 'REJECTED') {
+    return {
+      badge: '[COMPILES · TEST CATCHES]',
+      tone: 'warn',
+      detail:
+        'Rust still compiles `Vec::new()` and relies on runtime tests to catch it; Rattle now rejects it at compile time because the spec requires `is_permutation`.',
+    };
+  }
+  return {
+    badge: '[COMPILES · TESTS PASS]',
+    tone: 'ok',
+    detail:
+      'Compiles cleanly and passes tests (with runtime bounds checks on `out[j - 1]`), while Rattle checks both sortedness and permutation invariants.',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -96,6 +201,22 @@ pub fn transfer(balances: &mut [u32], from: usize, to: usize, amount: u32) -> bo
     balances[to] = balances[to] + amount;
     true
 }`,
+    rustCode: `// Equivalent Rust (.rs) — compiles cleanly with rustc!
+// Memory-safe (no UB), passes all 3 unit tests, yet Alice doubles her money
+// at runtime when from == to because rustc has no conservation contract.
+pub fn transfer(balances: &mut [u32], from: usize, to: usize, amount: u32) -> bool {
+    let src = balances[from]; // panics at runtime if from >= len
+    let dst = balances[to];   // panics at runtime if to >= len
+    if src < amount {
+        return false;
+    }
+    balances[from] = src - amount;
+    balances[to] = dst + amount; // overwrites debit when from == to!
+    true
+}
+
+// #[test] fn alice_to_bob() -> PASSES!
+// transfer(&mut [100, 50], 0, 0, 50) -> balances becomes [150, 50]!`,
   },
   {
     id: 'average',
@@ -120,6 +241,15 @@ pub fn average(left: u8, right: u8) -> u8
 {
     ((left as u16 + right as u16) / 2) as u8
 }`,
+    rustCode: `// Equivalent Rust (.rs) — identical body, no ensures contract.
+// Compiles cleanly with rustc and passes unit tests on small inputs.
+pub fn average(left: u8, right: u8) -> u8 {
+    (left + right) / 2
+}
+
+// cargo test (debug):       average(255, 1) -> PANICS at runtime (overflow)
+// cargo run --release:      average(255, 1) -> SILENTLY WRAPS to (0 / 2) == 0!
+// Idiomatic Rust fix:       left.midpoint(right)  // safe, but unproved by rustc`,
   },
   {
     id: 'vec-at',
@@ -147,6 +277,19 @@ pub fn at(arr: &[u8], index: usize) -> u8
     ensures  { result == arr[index] }
 {
     unsafe { arr[index] }
+}`,
+    rustCode: `// Equivalent Rust (.rs) — two choices in rustc:
+
+// Option A (Safe Rust): always safe, emits a runtime bounds check
+// unless LLVM can statically prove index < arr.len().
+pub fn at_safe(arr: &[u8], index: usize) -> u8 {
+    arr[index] // panics at runtime if index >= arr.len()
+}
+
+// Option B (Unsafe Rust): zero runtime check, but rustc does NOT
+// check your // SAFETY comment — passing index == arr.len() is UB!
+pub unsafe fn at_unchecked(arr: &[u8], index: usize) -> u8 {
+    unsafe { *arr.get_unchecked(index) }
 }`,
   },
   {
@@ -192,6 +335,17 @@ pub fn sort(xs: &[u8]) -> Vec<u8>
         i = i + 1;
     }
     out
+}`,
+    rustCode: `// Equivalent Rust (.rs) — rustc compiles this, and a basic unit test catches it!
+// Lesson: formal proofs only check code against your spec, so a weak spec
+// (is_sorted alone) can pass a broken function that unit tests catch immediately.
+pub fn sort(_xs: &[u8]) -> Vec<u8> {
+    Vec::new()
+}
+
+#[test]
+fn catches_empty_sort() {
+    assert_eq!(sort(&[3, 1, 2]), vec![1, 2, 3]); // FAILS -> bug caught!
 }`,
   },
 ];

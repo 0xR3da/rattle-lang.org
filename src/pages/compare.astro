@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RattlePlayground from '../components/RattlePlayground.astro';
 import Term from '../components/Term.astro';
 
 const jsonLd = [
@@ -278,6 +279,17 @@ const jsonLd = [
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <h3 id="try-rust-vs-rattle" style="margin-top:0.25rem;">Try Rust vs. Rattle live in your browser</h3>
+      <p class="section-lead" style="margin-bottom:1rem;">
+        See the table above in action — run happy-path unit tests, then click
+        <strong>Verify Contract</strong> to compare what <code>rustc</code> accepts against what
+        <code>rattle --proved</code> rejects (client-side bounded simulator, not the full AnTT
+        kernel).
+      </p>
+      <div style="margin-bottom:2rem;">
+        <RattlePlayground embedded />
       </div>
 
       <h3>Community benchmark: binary search (Rust vs. Verus vs. Rattle)</h3>

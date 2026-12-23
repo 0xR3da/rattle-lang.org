@@ -1,5 +1,11 @@
 ---
 import { PRESETS } from '../lib/rattle-sim';
+
+interface Props {
+  embedded?: boolean;
+}
+
+const { embedded = false } = Astro.props;
 ---
 
 <div class="pg-root" id="rattle-playground">
@@ -22,8 +28,16 @@ import { PRESETS } from '../lib/rattle-sim';
 
   <div class="pg-shell">
     <div class="term-bar pg-bar">
-      <span id="pg-filename">src/bank.rt — INTERACTIVE CONTRACT SIMULATOR</span>
-      <span>100% BROWSER-ONLY · BOUNDED CHECKER (NOT FULL ANTT)</span>
+      <span id="pg-filename">src/bank.rt — RUST VS. RATTLE SIMULATOR</span>
+      <span>
+        {
+          embedded ? (
+            <a href="/playground/">OPEN FULL /PLAYGROUND ↗</a>
+          ) : (
+            '100% BROWSER-ONLY · BOUNDED CHECKER (NOT FULL ANTT)'
+          )
+        }
+      </span>
     </div>
 
     <div class="pg-brief">
@@ -46,12 +60,32 @@ import { PRESETS } from '../lib/rattle-sim';
     <div class="pg-grid">
       <div class="pg-editor-pane">
         <div class="pg-pane-bar">
-          <span>EDITABLE RATTLE SUBSET (.rt)</span>
-          <div class="pg-mini-actions">
+          <div class="pg-lang-tabs" role="tablist" aria-label="Language view">
+            <button
+              type="button"
+              role="tab"
+              class="pg-lang-btn is-active"
+              id="pg-lang-rt"
+              aria-selected="true"
+            >
+              RATTLE (.rt)
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="pg-lang-btn"
+              id="pg-lang-rs"
+              aria-selected="false"
+            >
+              RUST (.rs)
+            </button>
+          </div>
+          <div class="pg-mini-actions" id="pg-rt-actions">
             <button type="button" class="ctrl-btn" id="pg-reset">RESET BUGGY</button>
             <button type="button" class="ctrl-btn" id="pg-alt" hidden>STRENGTHEN SPEC</button>
             <button type="button" class="ctrl-btn" id="pg-fix">LOAD FIXED</button>
           </div>
+          <span class="pg-rs-badge" id="pg-rs-badge" hidden>READ-ONLY RUST EQUIVALENT</span>
         </div>
         <textarea
           id="pg-code"
@@ -63,6 +97,7 @@ import { PRESETS } from '../lib/rattle-sim';
           aria-label="Editable Rattle code snippet"
           rows="16"
         >{PRESETS[0].buggyCode}</textarea>
+        <pre id="pg-rust-code" class="pg-rust-pre" hidden>{PRESETS[0].rustCode}</pre>
         <div class="pg-actions">
           <div class="pg-action-btns">
             <button type="button" class="btn btn-ghost" id="pg-run-tests">
@@ -72,7 +107,7 @@ import { PRESETS } from '../lib/rattle-sim';
               2. Verify Contract
             </button>
           </div>
-          <span class="pg-hint">Tip: press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to verify</span>
+          <span class="pg-hint" id="pg-hint">Tip: press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to verify</span>
         </div>
       </div>
 
@@ -98,6 +133,13 @@ import { PRESETS } from '../lib/rattle-sim';
               reads.
             </p>
           </div>
+          <div id="pg-rust-compare" class="pg-rust-compare" hidden>
+            <div class="pg-rust-head">
+              <span class="pg-rust-label">WHAT <code>rustc</code> DOES ON THIS CODE</span>
+              <span id="pg-rust-badge" class="tag"></span>
+            </div>
+            <p id="pg-rust-detail" class="pg-rust-detail"></p>
+          </div>
         </div>
 
         <div class="pg-lesson">
@@ -113,7 +155,14 @@ import { PRESETS } from '../lib/rattle-sim';
 </div>
 
 <script>
-  import { PRESETS, runUnitTests, verifyContract, type PresetConfig } from '../lib/rattle-sim';
+  import {
+    PRESETS,
+    getRustComparison,
+    runUnitTests,
+    verifyContract,
+    type PresetConfig,
+    type VerifyResult,
+  } from '../lib/rattle-sim';
 
   const presetMap = new Map<PresetConfig['id'], PresetConfig>(PRESETS.map((p) => [p.id, p]));
   let activeId: PresetConfig['id'] = 'bank';
@@ -125,26 +174,60 @@ import { PRESETS } from '../lib/rattle-sim';
   const summaryEl = document.getElementById('pg-summary');
   const creditEl = document.getElementById('pg-credit');
   const codeEl = document.getElementById('pg-code') as HTMLTextAreaElement | null;
+  const rustCodeEl = document.getElementById('pg-rust-code');
+  const langRtBtn = document.getElementById('pg-lang-rt');
+  const langRsBtn = document.getElementById('pg-lang-rs');
+  const rtActionsEl = document.getElementById('pg-rt-actions');
+  const rsBadgeEl = document.getElementById('pg-rs-badge');
   const resetBtn = document.getElementById('pg-reset');
   const altBtn = document.getElementById('pg-alt') as HTMLButtonElement | null;
   const fixBtn = document.getElementById('pg-fix');
-  const testsBtn = document.getElementById('pg-run-tests');
-  const verifyBtn = document.getElementById('pg-verify');
+  const testsBtn = document.getElementById('pg-run-tests') as HTMLButtonElement | null;
+  const verifyBtn = document.getElementById('pg-verify') as HTMLButtonElement | null;
+  const hintEl = document.getElementById('pg-hint');
 
   const metaEl = document.getElementById('pg-meta');
   const badgeEl = document.getElementById('pg-badge');
   const statsEl = document.getElementById('pg-stats');
   const headlineEl = document.getElementById('pg-headline');
   const bodyEl = document.getElementById('pg-body');
+  const rustCompareEl = document.getElementById('pg-rust-compare');
+  const rustBadgeEl = document.getElementById('pg-rust-badge');
+  const rustDetailEl = document.getElementById('pg-rust-detail');
   const lessonEl = document.getElementById('pg-lesson-text');
   const domainEl = document.getElementById('pg-domain');
 
   const filenames: Record<PresetConfig['id'], string> = {
-    bank: 'src/bank.rt',
-    average: 'src/average.rt',
-    'vec-at': 'src/vec_at.rt',
-    'weak-spec': 'src/sort.rt',
+    bank: 'src/bank',
+    average: 'src/average',
+    'vec-at': 'src/vec_at',
+    'weak-spec': 'src/sort',
   };
+
+  let activeLang: 'rt' | 'rs' = 'rt';
+
+  function setLangView(lang: 'rt' | 'rs') {
+    activeLang = lang;
+    const isRt = lang === 'rt';
+    langRtBtn?.classList.toggle('is-active', isRt);
+    langRsBtn?.classList.toggle('is-active', !isRt);
+    langRtBtn?.setAttribute('aria-selected', isRt ? 'true' : 'false');
+    langRsBtn?.setAttribute('aria-selected', isRt ? 'false' : 'true');
+    if (codeEl) codeEl.hidden = !isRt;
+    if (rustCodeEl) rustCodeEl.hidden = isRt;
+    if (rtActionsEl) rtActionsEl.hidden = !isRt;
+    if (rsBadgeEl) rsBadgeEl.hidden = isRt;
+    if (testsBtn) testsBtn.disabled = !isRt;
+    if (verifyBtn) verifyBtn.disabled = !isRt;
+    if (hintEl) {
+      hintEl.innerHTML = isRt
+        ? 'Tip: press <kbd>⌘</kbd>/<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to verify'
+        : 'Read-only Rust reference — switch to <strong>RATTLE (.rt)</strong> to edit &amp; run';
+    }
+    if (filenameEl) {
+      filenameEl.textContent = `${filenames[activeId]}.${lang} — RUST VS. RATTLE SIMULATOR`;
+    }
+  }
 
   function appendCodeFormatted(parent: HTMLElement, text: string) {
     parent.textContent = '';
@@ -170,11 +253,21 @@ import { PRESETS } from '../lib/rattle-sim';
     if (metaEl) metaEl.textContent = meta;
   }
 
+  function renderRustCompare(verdict: VerifyResult['verdict'], code: string) {
+    if (!rustCompareEl || !rustBadgeEl || !rustDetailEl) return;
+    const rc = getRustComparison(activeId, verdict, code);
+    rustBadgeEl.className = rc.tone === 'ok' ? 'tag tag-ok' : rc.tone === 'warn' ? 'tag tag-warn' : 'tag tag-err';
+    rustBadgeEl.textContent = rc.badge;
+    appendCodeFormatted(rustDetailEl, rc.detail);
+    rustCompareEl.hidden = false;
+  }
+
   function renderIdle() {
     setStatus('tag', '[READY]', 'Click “1. Run Unit Tests” first, then “2. Verify Contract”.', '', 'READY');
+    if (rustCompareEl) rustCompareEl.hidden = true;
     if (bodyEl) {
       bodyEl.innerHTML =
-        '<p class="pg-placeholder">Edit the code on the left freely, or use the quick buttons to compare unit tests against contract checking.</p>';
+        '<p class="pg-placeholder">Edit the code on the left freely, or use the quick buttons to compare unit tests against Rattle’s contract checker and Rust’s <code>rustc</code>.</p>';
     }
   }
 
@@ -189,7 +282,7 @@ import { PRESETS } from '../lib/rattle-sim';
       b.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
 
-    if (filenameEl) filenameEl.textContent = `${filenames[id]} — INTERACTIVE CONTRACT SIMULATOR`;
+    if (filenameEl) filenameEl.textContent = `${filenames[id]}.${activeLang} — RUST VS. RATTLE SIMULATOR`;
     if (tagEl) tagEl.textContent = `[${p.tag}]`;
     if (titleEl) titleEl.textContent = p.title;
     if (summaryEl) appendCodeFormatted(summaryEl, p.summary);
@@ -208,6 +301,8 @@ import { PRESETS } from '../lib/rattle-sim';
       }
     }
     if (codeEl) codeEl.value = p.buggyCode;
+    if (rustCodeEl) rustCodeEl.textContent = p.rustCode;
+    setLangView('rt');
     if (altBtn) {
       if (p.altAction) {
         altBtn.hidden = false;
@@ -230,6 +325,7 @@ import { PRESETS } from '../lib/rattle-sim';
 
   function handleRunTests() {
     if (!codeEl || !bodyEl) return;
+    if (rustCompareEl) rustCompareEl.hidden = true;
     const { parseError, results } = runUnitTests(activeId, codeEl.value);
     if (parseError) {
       setStatus('tag tag-err', '[SYNTAX ERROR]', 'Could not parse snippet', '', 'ERROR');
@@ -283,6 +379,7 @@ import { PRESETS } from '../lib/rattle-sim';
     if (!codeEl || !bodyEl) return;
     const res = verifyContract(activeId, codeEl.value);
     bodyEl.textContent = '';
+    renderRustCompare(res.verdict, codeEl.value);
 
     if (res.verdict === 'PARSE_ERROR') {
       setStatus('tag tag-err', '[SYNTAX ERROR]', res.headline, '', 'ERROR');
@@ -365,8 +462,17 @@ import { PRESETS } from '../lib/rattle-sim';
     }
   });
 
-  testsBtn?.addEventListener('click', handleRunTests);
-  verifyBtn?.addEventListener('click', handleVerify);
+  langRtBtn?.addEventListener('click', () => setLangView('rt'));
+  langRsBtn?.addEventListener('click', () => setLangView('rs'));
+
+  testsBtn?.addEventListener('click', () => {
+    setLangView('rt');
+    handleRunTests();
+  });
+  verifyBtn?.addEventListener('click', () => {
+    setLangView('rt');
+    handleVerify();
+  });
 
   codeEl?.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
@@ -509,6 +615,65 @@ import { PRESETS } from '../lib/rattle-sim';
     gap: 0.4rem;
   }
 
+  .pg-mini-actions[hidden] {
+    display: none;
+  }
+
+  .pg-lang-tabs {
+    display: inline-flex;
+    border: 1px solid var(--border);
+  }
+
+  .pg-lang-btn {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    min-height: 30px;
+    padding: 0.2rem 0.65rem;
+    background: var(--surface);
+    color: var(--ink-muted);
+    border: none;
+    cursor: pointer;
+  }
+
+  .pg-lang-btn + .pg-lang-btn {
+    border-left: 1px solid var(--border);
+  }
+
+  .pg-lang-btn:hover {
+    color: var(--ink-strong);
+    background: var(--surface-hover);
+  }
+
+  .pg-lang-btn.is-active {
+    background: var(--well);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .pg-rs-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.03em;
+  }
+
+  .pg-rust-pre {
+    margin: 0;
+    flex: 1;
+    min-height: 310px;
+    padding: 1rem 1.1rem;
+    background: var(--well);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.81rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+  }
+
   .pg-textarea {
     width: 100%;
     flex: 1;
@@ -544,6 +709,12 @@ import { PRESETS } from '../lib/rattle-sim';
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  .pg-action-btns .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 
   .pg-hint {
@@ -650,6 +821,37 @@ import { PRESETS } from '../lib/rattle-sim';
   .pg-body :global(.pg-note-warn) {
     border-color: var(--warn);
     background: var(--warn-bg);
+  }
+
+  .pg-rust-compare {
+    margin-top: 0.9rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .pg-rust-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .pg-rust-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-faint);
+    letter-spacing: 0.03em;
+  }
+
+  .pg-rust-detail {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
   }
 
   .pg-lesson {
