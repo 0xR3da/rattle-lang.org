@@ -54,6 +54,56 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "rattle-foundation/rattle",
+    "url": "https://github.com/rattle-foundation/rattle",
+    "category": "tools",
+    "author": "Alxc (@alxc_btw) & Contributors",
+    "date": "2026-12-23",
+    "tag": "Community Fork",
+    "status": "tooling",
+    "description": "Independent volunteer-maintained fork of anthropics/rattle (not affiliated with Anthropic; no token/coin) with 180+ merged PRs on day 1, cargo-rattle CLI, Homebrew tap, Docker images, and Linux/Windows preview downloads. Proofs run on Linux x86-64 only; third-party prebuilt binaries have not been independently audited."
+  },
+  {
+    "title": "conol-tony/ratvisor",
+    "url": "https://github.com/conol-tony/ratvisor",
+    "category": "tools",
+    "author": "Tony Huang (@greatony)",
+    "date": "2026-12-23",
+    "tag": "Hypervisor",
+    "status": "has-proofs",
+    "description": "Minimalist UEFI hypervisor written in Rattle that boots in ~0.4–0.5 s (QEMU) and runs Ubuntu VMs on bare Intel metal with custom NVMe, USB, and Intel I220–I226 drivers. All 15 Rattle crates (~14,600 lines) are proved against their contracts plus partial x86-model VM entry/EPT/VMCS proofs (474/521 mutants rejected); the ~4,400-line assembly/UEFI layer (94 primitives), linked binary, and end-to-end guest isolation are not proved."
+  },
+  {
+    "title": "research-ag/rattle-wasm",
+    "url": "https://github.com/research-ag/rattle-wasm/tree/wasm-backend/rattle/tools/wasm",
+    "category": "tools",
+    "author": "Timo Hanke (@timothanke) / Research AG",
+    "date": "2026-12-23",
+    "tag": "Wasm / ICP",
+    "status": "unproved",
+    "description": "Rattle-to-WebAssembly backend (mir_to_wasm on the wasm-backend branch) written in Rattle that reuses the compiler’s MIR decoder and -O3 optimizer to emit Wasm modules and Internet Computer (ic0.*) canisters. MIR-to-Wasm lowering itself is unproved."
+  },
+  {
+    "title": "jonnyzzz/ij-rattle",
+    "url": "https://github.com/jonnyzzz/ij-rattle",
+    "category": "tools",
+    "author": "Eugene Petrenko (@jonnyzzz)",
+    "date": "2026-12-23",
+    "tag": "JetBrains IDE",
+    "status": "tooling",
+    "description": "Unofficial Rattle and AnTT plugin for IntelliJ IDEA and Android Studio 2026.2+ (on JetBrains Marketplace) and source of the experimental standalone Ratchet IDE (ratchet-ide.dev). Supports .rt/.antt highlighting, jump-to-proof gutter icons, contract quick-docs, refactoring, and \\to → → symbol completion."
+  },
+  {
+    "title": "hoxxveny/rattle-litewait",
+    "url": "https://github.com/hoxxveny/rattle-litewait",
+    "category": "tools",
+    "author": "hoxxveny (Community)",
+    "date": "2026-12-23",
+    "tag": "Low-RAM CLI",
+    "status": "tooling",
+    "description": "Unofficial Linux/WSL2 wrapper and Claude Code plugin (~1 GB RAM for small programs via a 358 MB third-party prebuilt release) adding diagnose verify, doubt spec mutation testing, FFI exports (Python, Node, Java, Rust, Go, C, C++), and contract-weakening detection for AI agents."
+  },
+  {
     "title": "EricFinland/rattle-llm-eval",
     "url": "https://github.com/EricFinland/rattle-llm-eval",
     "category": "tools",
@@ -62,6 +112,16 @@
     "tag": "LLM Benchmark",
     "status": "tooling",
     "description": "20 small tasks that ask an LLM for Rattle code plus an AnTT proof, and count answers that pass every test but are not proved. Rattle proves all 20 reference solutions. Only three small local models (without Rattle docs) have been run so far: 33 of 180 final answers pass every test and none is proved. Includes a daily browser game about spotting broken programs."
+  },
+  {
+    "title": "codejunkie99/rattlefx",
+    "url": "https://github.com/codejunkie99/rattlefx",
+    "category": "tools",
+    "author": "codejunkie99 (Community)",
+    "date": "2026-12-22",
+    "tag": "VFX Studio",
+    "status": "has-proofs",
+    "description": "Motion graphics, 32-bit HDR VFX compositor, and 3D animation studio built on 11 pure-Rattle .rt crates (4,413 lines, 383 AnTT theorems, 0 axioms/holes) transpiled into a #![forbid(unsafe_code)] Rust engine with Rune GPU UI and a 12-tool MCP server. Preliminary; not independently audited."
   },
   {
     "title": "zerosize-dev/cap",
@@ -529,6 +589,15 @@
     "date": "Prior Work",
     "tag": "Research",
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
+  },
+  {
+    "title": "RattleFive: 9,609-Crate crates.io Compilation & Verification Run",
+    "url": "https://github.com/RattleFive-Dev/RattleFive",
+    "category": "audits",
+    "author": "Rattle Five (@rattle5ive)",
+    "date": "2026-12-23",
+    "tag": "Crates.io Audit",
+    "description": "Compiled 9,609 unmodified crates.io Rust crates through Rattle’s compiler (with public JSONL evidence and a Cargo.lock checker at rattlefive.com): 6,748 crates passed UB-freedom verification with all default features, 1,253 were turned down for unsupported Rust features, and 320 additional historical versions verified across 111 major Rust repos (Deno, uv, bat, Agave, Zebra). Caveat: proves no UB only, not panic-freedom or functional correctness."
   },
   {
     "title": "13.28M-Line Open-Source Lineage & License Audit (Gary Gitton)",

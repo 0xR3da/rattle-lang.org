@@ -21,7 +21,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-23',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -61,14 +61,14 @@ const jsonLd = [
   title="Rattle Threat Model: What a Verified Build Actually Proves"
   description="Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits."
   ogType="article"
-  updatedDate="2026-12-22"
+  updatedDate="2026-12-23"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
-        <span>UPDATED <time datetime="2026-12-22">2026-12-22</time> · UPSTREAM: 78 KB DETAILS</span>
+        <span>UPDATED <time datetime="2026-12-23">2026-12-23</time> · UPSTREAM: 78 KB DETAILS</span>
       </div>
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
@@ -212,8 +212,21 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–22, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–23, 2026)</h3>
           <ul>
+            <li>
+              <strong><a href="https://github.com/RattleFive-Dev/RattleFive" target="_blank" rel="noopener noreferrer">RattleFive — 9,609-crate crates.io verification run (Dec 23)</a>:</strong>
+              Compiled 9,609 unmodified Rust crates through Rattle’s compiler (6,748 verified with all
+              default features) — underscoring that passing Rattle without custom contracts proves
+              <strong>no undefined behavior only</strong>, not panic-freedom or functional correctness.
+            </li>
+            <li>
+              <strong><a href="https://github.com/conol-tony/ratvisor" target="_blank" rel="noopener noreferrer">ratvisor — hypervisor proof boundary &amp; mutation testing (Dec 23)</a>:</strong>
+              Proved 15 Rattle crates (~14,600 lines) and partial x86-model VM entry/EPT checks
+              (rejecting 474/521 mutants), while explicitly documenting that its ~4,400-line
+              assembly/UEFI layer (94 primitives), linked binary, and end-to-end guest isolation
+              remain trusted.
+            </li>
             <li>
               <strong><a href="https://www.garygitton.com/notes/rattle-lineage-audit" target="_blank" rel="noopener noreferrer">Gary Gitton — 13.28M-line open-source lineage &amp; license audit (Dec 22)</a>:</strong>
               Audited all 57,870 files against 68 upstream repos: 70.3% (9.33M lines) ports 204

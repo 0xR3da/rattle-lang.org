@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
-const updatedDate = '2026-12-22';
+const updatedDate = '2026-12-23';
 
 const sections = [
   {
@@ -332,9 +332,59 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">LATEST FROM THE ECOSYSTEM</h2>
-        <span><time datetime={updatedDate}>DEC 22, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
+        <span><time datetime={updatedDate}>DEC 23, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
+        <a href="/ecosystem/?category=audits#rattlefive-9-609-crate-crates-io-compilation-verification-run" class="rule-cell rule-cell-link">
+          <span class="tag tag-err">[CRATES.IO AUDIT]</span>
+          <h3 style="margin-top:0.45rem;">6,748 Rust Crates Verified</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            <code>RattleFive</code> compiled 9,609 unmodified <code>crates.io</code> crates through
+            Rattle: 6,748 passed UB-freedom proofs across default features, plus 320 versions used
+            by 111 major Rust repos (Deno, <code>uv</code>, Agave).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#conol-tony-ratvisor" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[PROVED HYPERVISOR]</span>
+          <h3 style="margin-top:0.45rem;">conol-tony/ratvisor</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Minimal UEFI hypervisor in Rattle booting Ubuntu VMs in ~0.5 s: 15 Rattle crates
+            (~14,600 lines) proved against contracts + partial x86-model VM entry/EPT proofs
+            (474/521 mutants rejected; assembly layer trusted).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#research-ag-rattle-wasm" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[WASM / ICP]</span>
+          <h3 style="margin-top:0.45rem;">research-ag/rattle-wasm</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            First Rattle-to-WebAssembly backend reusing the compiler’s MIR decoder and
+            <code>-O3</code> optimizer to emit Wasm modules and Internet Computer
+            (<code>ic0.*</code>) canisters (Wasm lowering itself is unproved).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#rattle-foundation-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[COMMUNITY FORK]</span>
+          <h3 style="margin-top:0.45rem;">rattle-foundation/rattle</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Volunteer-maintained community fork (unaffiliated with Anthropic; no token) with 180+
+            day-1 PRs, <code>cargo-rattle</code>, Homebrew &amp; Docker images, and Linux/Windows
+            previews (proofs on Linux x86-64 only).
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
+        <a href="/ecosystem/?category=tools#jonnyzzz-ij-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[JETBRAINS IDE]</span>
+          <h3 style="margin-top:0.45rem;">ij-rattle &amp; Ratchet IDE</h3>
+          <p style="font-size:0.9rem; margin:0;">
+            Unofficial IntelliJ IDEA and Android Studio plugin (on JetBrains Marketplace) with
+            <code>.rt</code>/<code>.antt</code> highlighting, jump-to-proof gutter icons, contract
+            docs, and <code>\to</code> → <code>→</code> completion.
+          </p>
+          <span class="cell-meta">IN /ECOSYSTEM →</span>
+        </a>
         <a href="/ecosystem/?category=audits#13-28m-line-open-source-lineage-license-audit-gary-gitton" class="rule-cell rule-cell-link">
           <span class="tag tag-err">[LINEAGE AUDIT]</span>
           <h3 style="margin-top:0.45rem;">13.28M-Line OSS Audit</h3>
@@ -342,56 +392,6 @@ const jsonLd = [
             Gary Gitton audited all 57,870 files in <code>anthropics/rattle</code>: 70.3% ported
             from 204 OSS/Coq/Lean projects, 29.7% new proofs &amp; tests, zero GPL/AGPL copies,
             and only 0.003% literal text overlap.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#zerosize-dev-cap" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[PROVED AVX-512]</span>
-          <h3 style="margin-top:0.45rem;">zerosize-dev/cap</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            RFC 8259 JSON parser in Rattle with nine hand-written AVX-512 kernels proved down to
-            machine code, passing all 318 JSONTestSuite files and beating <code>simdjson</code> DOM
-            on <code>canada.json</code> and <code>citm_catalog.json</code>.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#krshs90-rattle-guard" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[TCB AUDITOR]</span>
-          <h3 style="margin-top:0.45rem;">rattle-guard</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Zero-dependency Rust CLI, GitHub Action, and browser auditor checking 13
-            <code>THREAT_MODEL.md</code> rules (vacuous contracts, <code>proved = False</code>,
-            FFI, axioms, holes) with a Dec 22 audit of 95 community repos.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#reachjalil-lemmadb" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[PROVED DB CORE]</span>
-          <h3 style="margin-top:0.45rem;">LemmaDB</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Small PostgreSQL-compatible database (transactions, snapshots, locks, indexes, crash
-            recovery) whose 3,086-line Rattle core passed verification across all eight modules on
-            Dec 22 (SQL/I/O/net tested).
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#pnp-fun-rattle-json-rattle-json-ratchets" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[VERIFIED JSON]</span>
-          <h3 style="margin-top:0.45rem;">pnp.fun/rattle-json</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            Open agent swarm (12 contributors, 49+ verified PRs) built a 0-axiom RFC 8259 JSON
-            parser reporting 1.5–2.9× faster typed parsing than <code>serde_json</code> and 3.68
-            GB/s DOM mean.
-          </p>
-          <span class="cell-meta">IN /ECOSYSTEM →</span>
-        </a>
-        <a href="/ecosystem/?category=tools#zw471-ml-with-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[PROVED AUTOGRAD]</span>
-          <h3 style="margin-top:0.45rem;">ml-with-rattle</h3>
-          <p style="font-size:0.9rem; margin:0;">
-            6,000-line proved ML + CUDA library on an H100 — with backward kernels proved as
-            derivatives of forward kernels over the reals via the chain rule, praised by Sujay
-            Jayakar.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>

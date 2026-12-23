@@ -2,14 +2,14 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 const PAGE_LASTMOD = {
-  '/': '2026-12-22',
+  '/': '2026-12-23',
   '/agent-skills/': '2026-12-20',
-  '/compare/': '2026-12-22',
-  '/ecosystem/': '2026-12-22',
+  '/compare/': '2026-12-23',
+  '/ecosystem/': '2026-12-23',
   '/glossary/': '2026-12-20',
   '/guide/': '2026-12-20',
   '/install/': '2026-12-20',
-  '/threat-model/': '2026-12-22',
+  '/threat-model/': '2026-12-23',
   '/walkthroughs/': '2026-12-20',
   '/about/': '2026-12-20',
 };

@@ -20,7 +20,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/compare/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-22',
+    dateModified: '2026-12-23',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -124,14 +124,14 @@ const jsonLd = [
   title="Rattle vs. Rust, Verus, Lean 4 & Bend: Benchmarks & FAQ"
   description="Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ."
   ogType="article"
-  updatedDate="2026-12-22"
+  updatedDate="2026-12-23"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-22">2026-12-22</time></span>
+        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-23">2026-12-23</time></span>
       </div>
       <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
@@ -203,11 +203,14 @@ const jsonLd = [
           <span class="tag tag-warn">[SYNTAX &amp; CODE SHARING]</span>
           <h3 style="margin-top:0.4rem;">Same-file compatibility (with major gaps)</h3>
           <p style="margin:0;">
-            Contract-free Rattle is close enough to Rust that community benchmarks like
-            <a href="https://github.com/bebuu-998/rust-vs-rattle-bfs" target="_blank" rel="noopener noreferrer"><code>rust-vs-rattle-bfs</code></a>
-            compiled the exact same BFS source file with both <code>rustc</code> and Rattle
-            (<code>--unproved</code>). However, Rattle currently has no Cargo/crates.io, no proc
-            macros, no <code>asm!</code>, no <code>union</code>, and targets x86-64 Linux AVX2 only.
+            Contract-free Rattle is close enough to Rust that
+            <a href="https://github.com/RattleFive-Dev/RattleFive" target="_blank" rel="noopener noreferrer"><code>RattleFive</code>’s Dec 22–23 run</a>
+            compiled <strong>9,609 unmodified <code>crates.io</code> crates</strong> through Rattle’s
+            compiler and verified <strong>6,748 crates</strong> free of UB with all default features
+            (plus 320 historical versions across 111 major Rust repos like Deno, <code>uv</code>, and
+            Agave), while turning down 1,253 for unsupported Rust features. However, Rattle still
+            lacks official Cargo/crates.io integration, proc macros, <code>asm!</code>, and
+            <code>union</code>, and upstream targets x86-64 Linux AVX2 only.
           </p>
         </div>
 
