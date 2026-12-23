@@ -54,6 +54,16 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "EricFinland/rattle-llm-eval",
+    "url": "https://github.com/EricFinland/rattle-llm-eval",
+    "category": "tools",
+    "author": "Eric Catalano (@EricFinland)",
+    "date": "2026-12-23",
+    "tag": "LLM Benchmark",
+    "status": "tooling",
+    "description": "20 small tasks that ask an LLM for Rattle code plus an AnTT proof, and count answers that pass every test but are not proved. Rattle proves all 20 reference solutions. Only three small local models (without Rattle docs) have been run so far: 33 of 180 final answers pass every test and none is proved. Includes a daily browser game about spotting broken programs."
+  },
+  {
     "title": "zerosize-dev/cap",
     "url": "https://github.com/zerosize-dev/cap",
     "category": "tools",
