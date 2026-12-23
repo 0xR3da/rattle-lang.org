@@ -57,7 +57,7 @@
     "title": "0xR3da/rattle-graph",
     "url": "https://github.com/0xR3da/rattle-graph",
     "category": "tools",
-    "author": "0xR3da",
+    "author": "0xReda (@0xR3da)",
     "date": "2026-12-22",
     "tag": "Library",
     "status": "has-proofs",
@@ -67,11 +67,11 @@
     "title": "0xR3da/rattle-linalg",
     "url": "https://github.com/0xR3da/rattle-linalg",
     "category": "tools",
-    "author": "0xR3da",
+    "author": "0xReda (@0xR3da)",
     "date": "2026-12-22",
     "tag": "Library",
     "status": "has-proofs",
-    "description": "Native Rattle implementation with AnTT-checked exact two-element dot and 2x2 matrix-vector products widening u8 to u32."
+    "description": "Native Rattle implementation with AnTT-checked exact two-element dot and 2×2 matrix-vector products widening u8 to u32."
   },
   {
     "title": "codejunkie99/zerochrome",
