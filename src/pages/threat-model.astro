@@ -215,6 +215,22 @@ const jsonLd = [
           <h3 style="margin-top:0.4rem;">Community findings (Dec 18–23, 2026)</h3>
           <ul>
             <li>
+              <strong><a href="https://sinapsi.insalata-fresca.ch/rattle-corridor-experiment.html" target="_blank" rel="noopener noreferrer">Sinapsi — 5-arm AI verification study &amp; weak <code>main</code> wrappers (Dec 23)</a>:</strong>
+              Across 15 blind builds (3 AI models × Rust, Rattle, Verus, Kani, Lean 4) of an SSH
+              policy filter, all 3 Rattle builds proved the core rules down to machine code, but
+              2 of 3 had weak <code>main</code> wrapper contracts — one still passed whole-program
+              verification when <code>main</code> ignored stdin and exited with 2. Planted-bug
+              replay also showed archived proof refusal alone doesn’t prove a contract forbids a
+              bug.
+            </li>
+            <li>
+              <strong><a href="https://github.com/Tracework1/Charmer" target="_blank" rel="noopener noreferrer">Tracework1/Charmer — zero-compiler contract &amp; diff auditor (Dec 23)</a>:</strong>
+              Zero-dependency Node 18+ CLI, GitHub Action, and MCP server that surfaces loose
+              <code>ensures</code> clauses with concrete counterexamples and flags
+              contract-weakening diffs (<code>charmer diff --base main</code>) even across
+              <code>specs/</code> edits, without building the 4–6 h Rattle compiler.
+            </li>
+            <li>
               <strong><a href="https://github.com/RattleFive-Dev/RattleFive" target="_blank" rel="noopener noreferrer">RattleFive — 9,609-crate crates.io verification run (Dec 23)</a>:</strong>
               Compiled 9,609 unmodified Rust crates through Rattle’s compiler (6,748 verified with all
               default features) — underscoring that passing Rattle without custom contracts proves

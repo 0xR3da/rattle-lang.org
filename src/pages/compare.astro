@@ -334,6 +334,65 @@ const jsonLd = [
           </tbody>
         </table>
       </div>
+
+      <h3 style="margin-top:1.75rem;">5-arm AI verification benchmark: SSH policy filter (Dec 23)</h3>
+      <p class="section-lead" style="margin-bottom:1rem;">
+        <a href="https://sinapsi.insalata-fresca.ch/rattle-corridor-experiment.html" target="_blank" rel="noopener noreferrer">Stefano Ursino’s Sinapsi study</a>
+        (<a href="https://github.com/insalata-fresca/sinapsi-sshgw/tree/main/benchmarks/rattle-stage3" target="_blank" rel="noopener noreferrer">public repo</a>)
+        had three AI model families (Opus, Astra, Neon) build the same SSH command filter from a
+        frozen spec across five toolchains (15 blind builds, 20,559 recorded Go frames, 0
+        divergences, cross-model blind audits):
+      </p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Arm</th>
+              <th>Core Proof Audit (3 models)</th>
+              <th>Wrapper Scope</th>
+              <th>Must-Read Lines</th>
+              <th>Throughput (frames/s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-key">Rust (tests only)</td>
+              <td><span class="tag">[NO PROOF]</span></td>
+              <td>Tested</td>
+              <td>482–1,205</td>
+              <td>70,481–83,764 (fastest)</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rattle</td>
+              <td><span class="tag tag-warn">[3/3 CAVEATS]</span></td>
+              <td>Proved to binary (weak in 2/3)</td>
+              <td>455–886</td>
+              <td>17,964–21,280</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rust + Verus</td>
+              <td><span class="tag tag-ok">[3/3 VALID]</span></td>
+              <td>Unproved I/O shim (tested)</td>
+              <td>954–1,421</td>
+              <td>12,606–33,396</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Lean 4</td>
+              <td><span class="tag tag-ok">[2/3 VALID · 1 DOWNGRADED]</span></td>
+              <td>Unproved I/O shim (tested)</td>
+              <td>327–1,069</td>
+              <td>4,827–21,029</td>
+            </tr>
+            <tr>
+              <td class="mono-key">Rust + Kani</td>
+              <td><span class="tag tag-err">[BOUNDED 8–16 B]</span></td>
+              <td>Unproved I/O shim (tested)</td>
+              <td>1,523–2,936</td>
+              <td>27,506–34,739</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 

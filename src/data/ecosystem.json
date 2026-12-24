@@ -54,6 +54,16 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "Tracework1/Charmer",
+    "url": "https://github.com/Tracework1/Charmer",
+    "category": "tools",
+    "author": "fen (@tracework)",
+    "date": "2026-12-23",
+    "tag": "Spec Auditor",
+    "status": "tooling",
+    "description": "Zero-dependency Node 18+ CLI, browser runner, GitHub Action, and MCP server (charmer audit, contract, diff, hunt, prove, why) that checks what Rattle contracts actually allow, hunts counterexample inputs, flags contract-weakening diffs across specs/, synthesizes loop invariants, and checks proofs with AnTT without building the 4–6 h Rattle compiler (tested on Linux/Windows; macOS untested)."
+  },
+  {
     "title": "apenugon/maraca",
     "url": "https://github.com/apenugon/maraca",
     "category": "tools",
@@ -639,6 +649,15 @@
     "date": "Prior Work",
     "tag": "Research",
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
+  },
+  {
+    "title": "Sinapsi 5-Arm AI Verification Study: Rust vs. Rattle vs. Verus vs. Kani vs. Lean 4",
+    "url": "https://sinapsi.insalata-fresca.ch/rattle-corridor-experiment.html",
+    "category": "audits",
+    "author": "Stefano Ursino (@insalata_fresca)",
+    "date": "2026-12-23",
+    "tag": "5-Arm Study",
+    "description": "15-build blind benchmark (3 AI model families × 5 arms) implementing an SSH policy filter against 20,559 recorded Go frames, 12 planted bugs, 5 rule changes, and cross-model audits (repo at github.com/insalata-fresca/sinapsi-sshgw). All 15 passed every check with 0 Go divergences; Verus (3/3) and Lean 4 (2/3) earned valid unbounded core proofs (with unproved I/O shims), Kani stayed bounded at 8–16 bytes, and Rattle proved whole binaries to machine code (17.9K–21.3K frames/s vs. Rust’s 70.5K–83.8K) but carried weak main wrapper contracts in 2/3 builds — prompting co-creator Sujay Jayakar to ask to inspect the code."
   },
   {
     "title": "RattleFive: 9,609-Crate crates.io Compilation & Verification Run",
