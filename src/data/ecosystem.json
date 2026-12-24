@@ -54,6 +54,66 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "apenugon/maraca",
+    "url": "https://github.com/apenugon/maraca",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Package Manager",
+    "status": "tooling",
+    "description": "Unofficial Cargo-like package manager, zero-Bazel build/prove/test/bench driver, MCP server, and open-source registry (maraca.dev, 800+ verified seeds) with maraca.toml/maraca.lock manifests, live RFC 0000 cargo-rattle index (/rattle-index/), Bazel Bzlmod BCR (/bcr), Couplet uniqueness checks, --protect-specs, --sarif, Ed25519 log, and static Linux/macOS binaries."
+  },
+  {
+    "title": "apenugon/merm",
+    "url": "https://github.com/apenugon/merm",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Diagram Engine",
+    "status": "has-proofs",
+    "description": "Zero-browser Mermaid-to-SVG renderer (flowcharts, sequence, state, ER, class diagrams) in a 444 KB static x86-64 Linux binary with no Node.js or Chromium. Whole-program memory/bounds safety proved (0 axioms) plus AnTT theorems in merm_core for XSS-free XML escaping and canvas bounds; parsing and SVG aesthetics are tested, not proved."
+  },
+  {
+    "title": "apenugon/vhs-rattle",
+    "url": "https://github.com/apenugon/vhs-rattle",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Terminal Recorder",
+    "status": "has-proofs",
+    "description": "Zero-Chromium, zero-FFmpeg Charm vhs .tape terminal demo compositor (GIF89a/LZW, PNG, SVG) in a 263 KB static x86-64 Linux binary. vhs_rattle_core proves 12/12 #[total] AnTT specs (12/12 Couplet ONE-LINER, 12/12 mutation kills, 0 axioms) for VT100 grid, framebuffer, and LZW bounds; binary proves memory/bounds safety, while layout and OS IO are outside the kernel."
+  },
+  {
+    "title": "apenugon/pbr-rattle",
+    "url": "https://github.com/apenugon/pbr-rattle",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Graphics / PBR",
+    "status": "has-proofs",
+    "description": "Deterministic zero-dependency procedural PBR texture synthesizer (6 seamless 5-map presets: Albedo, Normal, Roughness, Height, Cavity AO + lit 2×2 tiled contact sheet PNG) in a 186 KB static binary. pbr_rattle_core proves 12/12 #[total] AnTT specs (12/12 Couplet ONE-LINER, 0 axioms) for torus tiling and fixed-point math; aesthetics and OS IO are outside the kernel."
+  },
+  {
+    "title": "apenugon/markitdown-rattle",
+    "url": "https://github.com/apenugon/markitdown-rattle",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Document Converter",
+    "status": "has-proofs",
+    "description": "Zero-Python document-to-Markdown CLI (DOCX, XLSX, PPTX, HTML, CSV/TSV, JSON, PDF) with a pure-Rattle ZIP + DEFLATE decoder in a 362 KB static binary (rejects zip bombs & XXE). markitdown_rattle_core proves 12/12 #[total] AnTT security/bounds specs (12/12 Couplet ONE-LINER, 0 axioms); binary proves memory/bounds safety, while format fidelity and OS IO are outside the kernel."
+  },
+  {
+    "title": "apenugon/moviepy-rattle",
+    "url": "https://github.com/apenugon/moviepy-rattle",
+    "category": "tools",
+    "author": "Akul Penugonda (@apenugon)",
+    "date": "2026-12-23",
+    "tag": "Video Compositor",
+    "status": "has-proofs",
+    "description": "Zero-FFmpeg, zero-Python declarative motion-graphics compositor (.comp timelines to 720p/1080p PNG, GIF89a/LZW, and .y4m) in a 231 KB static binary. moviepy_rattle_core proves 12/12 #[total] AnTT specs (12/12 Couplet ONE-LINER, 16/16 mutation kills, 0 axioms) for Porter-Duff alpha, framebuffer offsets, easing & BT.601 luma; visual layout and OS IO are outside the kernel."
+  },
+  {
     "title": "rattle-foundation/rattle",
     "url": "https://github.com/rattle-foundation/rattle",
     "category": "tools",
@@ -402,16 +462,6 @@
     "tag": "SQLite Reader",
     "status": "has-proofs",
     "description": "Reads closed SQLite snapshots and runs a subset of SELECT in Rattle. The varint proof covers the decoded value and where the next field starts. Query results are compared with SQLite; this is not a proof of SQL compatibility."
-  },
-  {
-    "title": "apenugon/maraca",
-    "url": "https://github.com/apenugon/maraca",
-    "category": "tools",
-    "author": "apenugon (Community)",
-    "date": "2026-12-19",
-    "tag": "Package Manager",
-    "status": "tooling",
-    "description": "Unofficial Cargo-like package manager, zero-Bazel build/prove/test driver, and source registry (maraca.dev) with Seed.toml/Seed.lock manifests and static binaries for x86-64 Linux and Apple Silicon macOS."
   },
   {
     "title": "CS21B043/setup-rattle",
