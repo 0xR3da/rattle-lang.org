@@ -79,6 +79,38 @@ function slugify(title: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+const categoryOrder: Record<string, number> = {
+  official: 0,
+  tools: 1,
+  audits: 2,
+  discussions: 3,
+};
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const sortedEcosystem = ecosystem
+  .map((item, index) => ({ item, index }))
+  .sort((a, b) => {
+    const catDiff = (categoryOrder[a.item.category] ?? 99) - (categoryOrder[b.item.category] ?? 99);
+    if (catDiff !== 0) return catDiff;
+    if (a.item.category === 'official') return a.index - b.index;
+    const aIso = ISO_DATE_RE.test(a.item.date);
+    const bIso = ISO_DATE_RE.test(b.item.date);
+    if (aIso && bIso && a.item.date !== b.item.date) {
+      return b.item.date.localeCompare(a.item.date);
+    }
+    if (aIso !== bIso) return aIso ? -1 : 1;
+    return a.index - b.index;
+  })
+  .map(({ item }) => item);
+
+const latestDate =
+  sortedEcosystem
+    .map((item) => item.date)
+    .filter((d) => ISO_DATE_RE.test(d))
+    .sort()
+    .at(-1) ?? '2026-12-23';
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -96,7 +128,7 @@ const jsonLd = [
       'PR-open index of Rattle tools (rattle-json, ml-with-rattle, ts-rattle, rattle-workers, cargo-antt, rattlesnake), audits, and discussions.',
     url: 'https://rattle-lang.org/ecosystem/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-23',
+    dateModified: latestDate,
   },
 ];
 ---
@@ -104,14 +136,14 @@ const jsonLd = [
 <BaseLayout
   title="Rattle Ecosystem: Verified VMs, Tools, Audits & News"
   description="PR-open index of Rattle tools (rattle-json, ml-with-rattle, ts-rattle, rattle-workers, cargo-antt, rattlesnake), audits, and discussions."
-  updatedDate="2026-12-23"
+  updatedDate={latestDate}
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — ECOSYSTEM INDEX</span>
-        <span>{ecosystem.length} ENTRIES · UPDATED <time datetime="2026-12-23">2026-12-23</time></span>
+        <span>{sortedEcosystem.length} ENTRIES · UPDATED <time datetime={latestDate}>{latestDate}</time></span>
       </div>
       <h1>Community projects, audits &amp; threads</h1>
       <p>
@@ -169,7 +201,7 @@ const jsonLd = [
           </thead>
           <tbody>
             {
-              ecosystem.map((item) => (
+              sortedEcosystem.map((item) => (
                 <tr id={slugify(item.title)} class="eco-row" data-category={item.category}>
                   <td class="mono-key" style="white-space:normal; min-width:200px;">
                     <a href={item.url} target="_blank" rel="noopener noreferrer">
@@ -198,7 +230,7 @@ const jsonLd = [
         </table>
       </div>
       <p class="eco-footnote">
-        Status badges reflect observed repository state as of <time datetime="2026-12-23">2026-12-23</time> (not an independent security audit).
+        Status badges reflect observed repository state as of <time datetime={latestDate}>{latestDate}</time> (not an independent security audit).
       </p>
     </div>
   </section>

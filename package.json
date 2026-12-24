@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "validate:ecosystem": "node scripts/validate-ecosystem.mjs",
     "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {

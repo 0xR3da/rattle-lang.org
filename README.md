@@ -33,7 +33,8 @@ npm run preview  # preview the production build locally
 
 Contributions are welcome via pull request:
 
-- **Add a project, write-up, or audit** — edit [`src/data/ecosystem.json`](src/data/ecosystem.json) using one of these `category` values: `tools`, `audits`, `discussions`, or `official`.
+- **Add a project, write-up, or audit** — append an entry to [`src/data/ecosystem.json`](src/data/ecosystem.json) using one of these `category` values: `tools`, `audits`, `discussions`, or `official`. Entries are sorted automatically by category and `date` (newest-first) at build time, so you can append anywhere in the array.
+- **Set `status` for `tools` entries** — use `"has-proofs"`, `"unproved"`, `"tooling"`, or `"untrusted-binary"`.
 - **Update technical docs or threat-model notes** — edit the relevant page under `src/pages/` or walkthrough in [`src/data/walkthroughs.ts`](src/data/walkthroughs.ts), linking directly to reproducible upstream sources or public write-ups.
 - **Keep claims accurate** — include caveats for preliminary benchmarks, non-peer-reviewed proofs, and frontend/TCB assumptions.
 
@@ -45,9 +46,10 @@ Example `src/data/ecosystem.json` entry:
   "url": "https://github.com/owner/repo",
   "category": "tools",
   "author": "Author Name (@handle)",
-  "date": "2026-12-18",
+  "date": "2026-12-23",
   "tag": "Tool",
-  "description": "Concise, factual summary of what it does."
+  "status": "has-proofs",
+  "description": "Concise, factual summary of what it does (and proof-scope caveats)."
 }
 ```
 
