@@ -21,7 +21,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/compare/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -33,7 +33,7 @@ const jsonLd = [
         name: 'Is Rattle faster than Rust?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'It depends on what you measure. Rattle achieves ~5–7× faster debug builds and 2–5 ms incremental edits by compiling generics once with runtime witness tables and patching binaries in place. At runtime, Rattle can beat Rust on bounds-heavy loops where compile-time proofs delete safety checks LLVM keeps (and on whole-file zlib decompression at ~1.5× libdeflate), while Rust and LLVM still win when both compilers perform identical work.',
+          text: 'It depends on what you measure. Rattle achieves ~5–7× faster debug builds and 2–5 ms incremental edits by compiling generics once with runtime witness tables and patching binaries in place. At runtime, Rattle can beat Rust on bounds-heavy loops where compile-time proofs delete safety checks LLVM keeps (and on whole-file zlib decompression at ~1.5× libdeflate), while Rust and LLVM still win when both compilers perform identical work — though co-creator Sujay Jayakar notes formalization’s biggest speed win is letting LLMs autonomously hillclimb on novel algorithms under a trustworthy spec.',
         },
       },
       {
@@ -125,14 +125,14 @@ const jsonLd = [
   title="Rattle vs. Rust, Verus, Lean 4 & Bend: Benchmarks & FAQ"
   description="Rattle vs. Rust explained: compile speed, proof-elided bounds checks vs. LLVM, AnTT vs. Verus, Lean 4, and Bend, plus creator FAQ."
   ogType="article"
-  updatedDate="2026-12-23"
+  updatedDate="2026-12-25"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — COMPARE &amp; FAQ</span>
-        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-23">2026-12-23</time></span>
+        <span>VERIFICATION LANDSCAPE · UPDATED <time datetime="2026-12-25">2026-12-25</time></span>
       </div>
       <h1>Rattle vs. Rust, Verus, Lean 4 &amp; Bend</h1>
       <p>
@@ -196,7 +196,12 @@ const jsonLd = [
             <a href="https://github.com/alienlang/alien/blob/main/bench/rattle/README.md" target="_blank" rel="noopener noreferrer"><code>alienlang/alien</code>’s 63-row suite</a>
             benchmarks Rattle <code>-O3</code> head-to-head against Alien, C, and Rust.
             <strong>Rust still wins</strong> when both compilers must do the exact same work,
-            thanks to LLVM’s decades of optimization passes.
+            thanks to LLVM’s decades of optimization passes. In a Dec 24 ESLint rewrite (37× faster
+            than ESLint; 182 ms vs. Oxlint’s 257 ms, with only ~4% from dropping safety checks),
+            co-creator
+            <a href="https://x.com/sujayakar314/status/2136235285893837086" target="_blank" rel="noopener noreferrer">Sujay Jayakar noted</a>
+            that formalization’s biggest performance win is letting LLMs autonomously hillclimb on
+            novel algorithms once you trust the spec.
           </p>
         </div>
 
@@ -498,7 +503,10 @@ const jsonLd = [
             tables and patching binaries in place. At runtime, Rattle can beat Rust on bounds-heavy
             loops where compile-time proofs delete safety checks LLVM keeps (and on whole-file
             <code>zlib</code> decompression at ~1.5× <code>libdeflate</code>), while Rust and LLVM
-            still win when both compilers perform identical work.
+            still win when both compilers perform identical work — though co-creator
+            <a href="https://x.com/sujayakar314/status/2136235285893837086" target="_blank" rel="noopener noreferrer">Sujay Jayakar notes</a>
+            formalization’s biggest speed win is letting LLMs autonomously hillclimb on novel
+            algorithms under a trustworthy spec.
           </p>
         </div>
         <div class="rule-cell">

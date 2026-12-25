@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Term from '../components/Term.astro';
 import repoStatus from '../data/repo-status.json';
 
-const updatedDate = '2026-12-23';
+const updatedDate = '2026-12-25';
 
 const sections = [
   {
@@ -337,66 +337,66 @@ const jsonLd = [
     <div class="container">
       <div class="man-line">
         <h2 class="man-heading">LATEST FROM THE ECOSYSTEM</h2>
-        <span><time datetime={updatedDate}>DEC 23, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
+        <span><time datetime={updatedDate}>DEC 25, 2026</time> · <a href="/ecosystem/">VIEW FULL INDEX →</a></span>
       </div>
       <div class="rule-grid rule-grid-3">
-        <a href="/ecosystem/?category=audits#rattlefive-9-609-crate-crates-io-compilation-verification-run" class="rule-cell rule-cell-link">
-          <span class="tag tag-err">[CRATES.IO AUDIT]</span>
-          <h3 style="margin-top:0.45rem;">6,748 Rust Crates Verified</h3>
+        <a href="/ecosystem/?category=tools#alt-research-evm-rattle" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[VERIFIED EVM]</span>
+          <h3 style="margin-top:0.45rem;">alt-research/evm-rattle</h3>
           <p style="font-size:0.9rem; margin:0;">
-            <code>RattleFive</code> compiled 9,609 unmodified <code>crates.io</code> crates through
-            Rattle: 6,748 passed UB-freedom proofs across default features, plus 320 versions used
-            by 111 major Rust repos (Deno, <code>uv</code>, Agave).
+            Zero-dep, 0-axiom EVM in Rattle for Osaka &amp; Amsterdam proving all 153 opcodes and
+            whole-block validation down to machine code (80,727/80,727 official tests; 5 BLS12-381
+            precompiles tested only).
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#conol-tony-ratvisor" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[PROVED HYPERVISOR]</span>
-          <h3 style="margin-top:0.45rem;">conol-tony/ratvisor</h3>
+        <a href="/ecosystem/?category=tools#brianbland-sidewinder" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[BASE NODE / JIT]</span>
+          <h3 style="margin-top:0.45rem;">BrianBland/sidewinder</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Minimal UEFI hypervisor in Rattle booting Ubuntu VMs in ~0.5 s: 15 Rattle crates
-            (~14,600 lines) proved against contracts + partial x86-model VM entry/EPT proofs
-            (474/521 mutants rejected; assembly layer trusted).
+            Zero-dependency Base node &amp; block builder with a custom no-LLVM x86-64 JIT
+            following &gt;2.4M live mainnet blocks (79/87 crates proved; ~1.5× faster than Reth’s
+            <code>evm2</code> in author benchmarks).
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#research-ag-rattle-wasm" class="rule-cell rule-cell-link">
-          <span class="tag tag-warn">[WASM / ICP]</span>
-          <h3 style="margin-top:0.45rem;">research-ag/rattle-wasm</h3>
+        <a href="/ecosystem/?category=tools#bastianmillan-rattlesnake" class="rule-cell rule-cell-link">
+          <span class="tag tag-ok">[VERIFIED VM · FANG]</span>
+          <h3 style="margin-top:0.45rem;">rattlesnake Christmas Release</h3>
           <p style="font-size:0.9rem; margin:0;">
-            First Rattle-to-WebAssembly backend reusing the compiler’s MIR decoder and
-            <code>-O3</code> optimizer to emit Wasm modules and Internet Computer
-            (<code>ic0.*</code>) canisters (Wasm lowering itself is unproved).
+            Solana sBPF VM adds Fang’s proved per-instruction machine-code checker (0 diffs vs.
+            Agave 4.5.1; 2.2×–4.4× faster 128-block mainnet replay on one core; 12 Rust wrapper
+            promises tested).
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#rattle-foundation-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[COMMUNITY FORK]</span>
-          <h3 style="margin-top:0.45rem;">rattle-foundation/rattle</h3>
+        <a href="/ecosystem/?category=tools#krshs90-rattle-guard" class="rule-cell rule-cell-link">
+          <span class="tag tag-warn">[TCB AUDITOR v0.5]</span>
+          <h3 style="margin-top:0.45rem;">Krshs90/rattle-guard</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Volunteer-maintained community fork (unaffiliated with Anthropic; no token) with 180+
-            day-1 PRs, <code>cargo-rattle</code>, Homebrew &amp; Docker images, and Linux/Windows
-            previews (proofs on Linux x86-64 only).
+            Zero-dep Rust CLI, MCP server, LSP, GitHub Action, and browser Contract Lab with 29
+            rules, <code>mutate</code>, optional AnTT <code>prove</code>, and a scoring rule proved
+            in Rattle itself.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=tools#jonnyzzz-ij-rattle" class="rule-cell rule-cell-link">
-          <span class="tag tag-ok">[JETBRAINS IDE]</span>
-          <h3 style="margin-top:0.45rem;">ij-rattle &amp; Ratchet IDE</h3>
+        <a href="/ecosystem/?category=audits#http-1-1-multi-language-verification-blood-rattle-c-lean" class="rule-cell rule-cell-link">
+          <span class="tag tag-err">[SPEC COMPLETENESS]</span>
+          <h3 style="margin-top:0.45rem;">HTTP/1.1 in Blood, Rattle &amp; Lean</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Unofficial IntelliJ IDEA and Android Studio plugin (on JetBrains Marketplace) with
-            <code>.rt</code>/<code>.antt</code> highlighting, jump-to-proof gutter icons, contract
-            docs, and <code>\to</code> → <code>→</code> completion.
+            David Fowler built an HTTP/1.1 parser across Blood, Rattle, and C# — showing how an
+            incomplete spec let Rattle prove code while Lean proved two conflicting
+            <code>103 Early Hints</code> behaviors satisfied it.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>
-        <a href="/ecosystem/?category=audits#sinapsi-5-arm-ai-verification-study-rust-vs-rattle-vs-verus-vs-kani-vs-lean-4" class="rule-cell rule-cell-link">
-          <span class="tag tag-err">[5-ARM AI STUDY]</span>
-          <h3 style="margin-top:0.45rem;">Rust vs. Rattle vs. Verus/Lean 4</h3>
+        <a href="/ecosystem/?category=discussions#llm-performance-hillclimbing-production-readiness" class="rule-cell rule-cell-link">
+          <span class="tag">[CREATOR Q&amp;A]</span>
+          <h3 style="margin-top:0.45rem;">LLM Performance Hillclimbing</h3>
           <p style="font-size:0.9rem; margin:0;">
-            Stefano Ursino’s 15-build blind SSH-filter study across 3 AI families: Verus (3/3) and
-            Lean 4 (2/3) earned valid unbounded core proofs; Rattle proved whole binaries but had
-            weak <code>main</code> wrappers in 2/3 builds.
+            Replying to a 37×-faster Rattle ESLint rewrite, Sujay Jayakar explained formalization’s
+            biggest speed win is letting LLMs autonomously hillclimb on novel algorithms under a
+            trustworthy spec.
           </p>
           <span class="cell-meta">IN /ECOSYSTEM →</span>
         </a>

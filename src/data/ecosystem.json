@@ -54,6 +54,26 @@
     "description": "Prior research post documenting large-scale LLM-driven formal verification experiments, providing context for Rattle’s AI-first verification thesis."
   },
   {
+    "title": "alt-research/evm-rattle",
+    "url": "https://github.com/alt-research/evm-rattle",
+    "category": "tools",
+    "author": "Alt Research / AltLayer",
+    "date": "2026-12-25",
+    "tag": "Verified EVM",
+    "status": "has-proofs",
+    "description": "Zero-dependency Ethereum Virtual Machine in Rattle (0 axioms added) for Osaka and Amsterdam forks: proves all 153/153 opcodes, whole transactions (RLP, EIP-7702), state/receipt tries, and whole-block validation (whole::apply) against an AnTT spec matching Ethereum’s execution-specs down to the executable. Passes 80,727/80,727 official tests and 100,000 random messages; 5 precompiles (pairings & BLS12-381 curve maps) are tested but not proved, and it is unfinished and unaudited."
+  },
+  {
+    "title": "BrianBland/sidewinder",
+    "url": "https://github.com/BrianBland/sidewinder",
+    "category": "tools",
+    "author": "Brian Bland (@brianisbland)",
+    "date": "2026-12-25",
+    "tag": "Base Node / JIT",
+    "status": "has-proofs",
+    "description": "Experimental zero-dependency Base node and block builder in Rattle with a custom no-LLVM x86-64 JIT and speculative parallel execution. Followed >2.4M live Base mainnet blocks since Dec 19 (and synced >15.1M mainnet / 19.5M Sepolia blocks from genesis), passing 58,542/58,542 Paris–Osaka and 16,907/16,907 Amsterdam EEST state tests. 79 of 87 crates have Rattle memory-safety proofs; author reports ~1.5× faster than Reth’s evm2 on 13 heavy contracts (preliminary, unverified benchmarks; unaudited)."
+  },
+  {
     "title": "Tracework1/Charmer",
     "url": "https://github.com/Tracework1/Charmer",
     "category": "tools",
@@ -488,10 +508,10 @@
     "url": "https://github.com/BastianMIllan/rattlesnake",
     "category": "tools",
     "author": "Bastian Milan (@Kvothe_Web3)",
-    "date": "2026-12-19",
+    "date": "2026-12-25",
     "tag": "Verified VM",
     "status": "has-proofs",
-    "description": "Solana sBPF (v0 & v3) interpreter and verifier written in Rattle with a machine-checked proof matching a formal sBPF spec — 0 diffs across 16.5M+ Agave 4.3.2 runs, companion research paper at rattlesnake.codes, and praised by co-creator Sujay Jayakar. Research project; not audited."
+    "description": "Solana sBPF (v0 & v3) interpreter, verifier, and experimental Fang compiler/JIT in Rattle proved against a formal sBPF spec (0 diffs across millions of Agave 4.5.1 runs; companion paper at rattlesnake.codes). Dec 24–25 Christmas release proved Fang’s per-instruction machine-code checker (falling back to the proved interpreter), assuming 12 tested Rust wrapper promises; author reports 2.2×–4.4× faster 128-block mainnet replay than Agave on one core (research project; unaudited)."
   },
   {
     "title": "Bndrwe/bob",
@@ -651,6 +671,15 @@
     "description": "Stanford PhD research project cited by Sujay Jayakar as a major design influence on Rattle’s architecture."
   },
   {
+    "title": "HTTP/1.1 Multi-Language Verification (Blood, Rattle, C# + Lean)",
+    "url": "https://x.com/davidfowl/status/2135806496143561058",
+    "category": "audits",
+    "author": "David Fowler (@davidfowl)",
+    "date": "2026-12-23",
+    "tag": "Spec Completeness",
+    "description": "Microsoft ASP.NET / Kestrel architect built an HTTP/1.1 parser across Blood, Rattle, and C# targeting request-smuggling CVEs. Illustrated the spec-completeness trap concretely: deliberately removing a rule let Rattle still prove the code while Lean proved two conflicting 103 Early Hints behaviors satisfied the incomplete spec; paired Rattle proofs (strict CRLF vs. single-LF, Transfer-Encoding transitions) with Lean proofs over all 256 byte values and arbitrary coding lists."
+  },
+  {
     "title": "Sinapsi 5-Arm AI Verification Study: Rust vs. Rattle vs. Verus vs. Kani vs. Lean 4",
     "url": "https://sinapsi.insalata-fresca.ch/rattle-corridor-experiment.html",
     "category": "audits",
@@ -748,6 +777,15 @@
     "date": "2026-12-18",
     "tag": "Type Theory",
     "description": "High-signal critique from Lean and type-theory researchers questioning Cartesian cubical type theory for x86, AnTT vs. Lean, the Iris-Lean port, and trust in AI-written proof assistants."
+  },
+  {
+    "title": "LLM Performance Hillclimbing & Production Readiness",
+    "url": "https://x.com/sujayakar314/status/2136235285893837086",
+    "category": "discussions",
+    "author": "Sujay Jayakar (@sujayakar314) & Zo (@0xZoZoZo)",
+    "date": "2026-12-24",
+    "tag": "Performance / Q&A",
+    "description": "Replying to @0xZoZoZo’s Rattle ESLint rewrite (37× faster than ESLint on webpack, 182 ms vs. Oxlint’s 257 ms, with only ~4% from dropping safety checks), co-creator Sujay Jayakar explained that formalization’s biggest performance win is letting LLMs autonomously hillclimb on performance when the spec is trustworthy — noting Anthropic has seen LLMs discover novel algorithms during spec-locked hillclimbs. In an adjacent Dec 23 reply, Sujay reiterated Rattle is still “too early to put in production.”"
   },
   {
     "title": "Tiny Bank in Python vs. Rust vs. Rattle (Self-Transfer Glitch)",

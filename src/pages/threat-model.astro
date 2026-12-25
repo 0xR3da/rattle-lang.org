@@ -21,7 +21,7 @@ const jsonLd = [
     image: 'https://rattle-lang.org/og.png',
     url: 'https://rattle-lang.org/threat-model/',
     datePublished: '2026-12-18',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -61,14 +61,14 @@ const jsonLd = [
   title="Rattle Threat Model: What a Verified Build Actually Proves"
   description="Interactive trust boundary & plain-English digest of anthropics/rattle’s threat model: guarantees, trusted base, stack aborts, known holes, and audits."
   ogType="article"
-  updatedDate="2026-12-23"
+  updatedDate="2026-12-25"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — THREAT MODEL &amp; AUDITS</span>
-        <span>UPDATED <time datetime="2026-12-23">2026-12-23</time> · UPSTREAM: 78 KB DETAILS</span>
+        <span>UPDATED <time datetime="2026-12-25">2026-12-25</time> · UPSTREAM: 78 KB DETAILS</span>
       </div>
       <h1>What’s proved, what’s trusted, and known holes</h1>
       <p>
@@ -212,8 +212,23 @@ const jsonLd = [
         </div>
         <div class="rule-cell">
           <span class="tag tag-err">[EXTERNAL AUDIT LOG]</span>
-          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–23, 2026)</h3>
+          <h3 style="margin-top:0.4rem;">Community findings (Dec 18–25, 2026)</h3>
           <ul>
+            <li>
+              <strong><a href="https://github.com/alt-research/evm-rattle" target="_blank" rel="noopener noreferrer">alt-research/evm-rattle — whole-block EVM proofs &amp; precompile boundary (Dec 25)</a>:</strong>
+              Proved all 153 EVM opcodes, signed transactions, state/receipt tries, and
+              <code>whole::apply</code> block validation for Osaka &amp; Amsterdam with 0 axioms
+              (80,727/80,727 official tests), while explicitly scoping out 5 precompiles (pairings
+              &amp; BLS12-381 curve maps) as tested-only and noting fixed-seed hash tables and
+              unaudited status.
+            </li>
+            <li>
+              <strong><a href="https://x.com/davidfowl/status/2135806496143561058" target="_blank" rel="noopener noreferrer">David Fowler — HTTP/1.1 spec completeness across Blood, Rattle &amp; Lean (Dec 23)</a>:</strong>
+              Deliberately removing a rule from an HTTP/1.1 parser spec let Rattle still prove the
+              implementation while Lean proved two conflicting <code>103 Early Hints</code>
+              behaviors satisfied the incomplete spec — demonstrating why spec completeness must be
+              audited alongside implementation proofs.
+            </li>
             <li>
               <strong><a href="https://sinapsi.insalata-fresca.ch/rattle-corridor-experiment.html" target="_blank" rel="noopener noreferrer">Sinapsi — 5-arm AI verification study &amp; weak <code>main</code> wrappers (Dec 23)</a>:</strong>
               Across 15 blind builds (3 AI models × Rust, Rattle, Verus, Kani, Lean 4) of an SSH
@@ -253,11 +268,12 @@ const jsonLd = [
               scanners miss cross-language AI ports.
             </li>
             <li>
-              <strong><a href="https://github.com/Krshs90/rattle-guard" target="_blank" rel="noopener noreferrer">rattle-guard — 13-rule static TCB auditor across 95 repos (Dec 22)</a>:</strong>
-              Zero-dependency Rust CLI, GitHub Action, and browser scanner checking <code>.rt</code>,
-              <code>.antt</code>, Bazel, and verdict files for vacuous contracts,
-              <code>proved = False</code>, FFI, axioms, holes, and <code>unsafe</code> against
-              <code>THREAT_MODEL.md</code>.
+              <strong><a href="https://github.com/Krshs90/rattle-guard" target="_blank" rel="noopener noreferrer">rattle-guard v0.5.0 — 29-rule static TCB auditor &amp; Contract Lab (Dec 25)</a>:</strong>
+              Zero-dependency Rust CLI, MCP server, LSP, GitHub Action, and browser Contract Lab
+              checking <code>.rt</code>, <code>.antt</code>, Bazel, and verdict files for vacuous
+              contracts, <code>proved = False</code>, FFI, axioms, holes, and <code>unsafe</code>
+              (plus <code>mutate</code>, optional AnTT <code>prove</code>, and a scoring rule proved
+              in Rattle).
             </li>
             <li>
               <strong><a href="https://x.com/sujayakar314/status/2135557503698313434" target="_blank" rel="noopener noreferrer">Human-in-the-loop spec verification (Dec 22)</a>:</strong>
