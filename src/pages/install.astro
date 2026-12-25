@@ -25,7 +25,7 @@ const jsonLd = [
     image: ogUrl,
     url: pageUrl,
     datePublished: '2026-12-20',
-    dateModified: '2026-12-20',
+    dateModified: '2026-12-25',
     author: { '@type': 'Organization', name: 'rattle-community', url: 'https://github.com/rattle-community' },
   },
   {
@@ -73,14 +73,14 @@ const jsonLd = [
   title="Install Rattle: Linux, WSL 2, macOS & Host Readiness Checker"
   description="Check if your machine can build Anthropic’s Rattle compiler (x86-64 Linux, AVX2, 32 GiB RAM), compare Mac/WSL 2/Modal options, and run the bootstrap."
   ogType="article"
-  updatedDate="2026-12-20"
+  updatedDate="2026-12-25"
   jsonLd={jsonLd}
 >
   <section class="section section-first page-header">
     <div class="container">
       <div class="man-line">
         <span>RATTLE(1) — INSTALL &amp; HOST CHECKER</span>
-        <span>X86-64 LINUX / AVX2 · UPDATED <time datetime="2026-12-20">2026-12-20</time></span>
+        <span>X86-64 LINUX / AVX2 · UPDATED <time datetime="2026-12-25">2026-12-25</time></span>
       </div>
       <h1>Install Rattle &amp; check host requirements</h1>
       <p>
@@ -216,6 +216,75 @@ bazel test //tests/runner/stack:stack_test</code></pre>
           agent using the <a href="/agent-skills/">Agent Skills workflow →</a>.
         </p>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="separate-bazel-project">
+    <div class="container">
+      <div class="man-line">
+        <span>POST-BOOTSTRAP RECIPE · SEPARATE BAZEL PROJECT</span>
+        <span>UPSTREAM PIN 3237C1496</span>
+      </div>
+      <h2>Using Rattle libraries from a separate Bazel project</h2>
+      <p class="section-lead">
+        After your first in-tree run passes, keep downstream code in its own Bazel workspace.
+        Upstream’s <a href="https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/outside" target="_blank" rel="noopener noreferrer"><code>rattle/tests/outside</code></a>
+        only checks loading with <code>--nobuild</code>; building and testing with
+        <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/rules.bzl" target="_blank" rel="noopener noreferrer"><code>rattle/bazel/rules.bzl</code></a>
+        needs these two external root files:
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem; margin-bottom:1rem;">
+        <div class="term-box">
+          <div class="term-bar"><span>MODULE.bazel</span><span>external workspace root</span></div>
+          <pre><code>bazel_dep(name = "rattle")</code></pre>
+        </div>
+        <div class="term-box">
+          <div class="term-bar"><span>.bazelversion</span><span>matches upstream</span></div>
+          <pre><code>9.3.1</code></pre>
+        </div>
+      </div>
+
+      <p style="margin-bottom:0.75rem;">
+        This assumes your library dependencies are declared in <code>MODULE.bazel</code> and your
+        <code>BUILD.bazel</code> already defines targets with <code>rattle_library</code> and
+        <code>rattle_test</code>. Below, <code>//:consumer</code> and <code>//:consumer_test</code>
+        are example targets defined in the linked
+        <a href="https://github.com/0xR3da/rattle-graph/tree/36d8cfb/ci/consumer" target="_blank" rel="noopener noreferrer"><code>ci/consumer</code></a>
+        <code>BUILD.bazel</code>, not provided by <code>bazel_dep(name = "rattle")</code>:
+      </p>
+      <pre class="code-block"><code>export RATTLE_ROOT=/path/to/anthropics-rattle
+bazel --ignore_all_rc_files build --override_module=rattle="$RATTLE_ROOT/rattle" --define=checked=off //:consumer
+bazel --ignore_all_rc_files test --override_module=rattle="$RATTLE_ROOT/rattle" --define=checked=off //:consumer_test</code></pre>
+
+      <ul>
+        <li>
+          <strong>Compiler and module path:</strong> point <code>--override_module=rattle</code> at
+          the inner <code>$RATTLE_ROOT/rattle</code> directory. <code>@rattle//:bootstrapped</code>
+          expects <code>$RATTLE_ROOT/rattle/build/rattle</code> from your local
+          <code>./bootstrap.sh</code> run (binaries elsewhere on <code>PATH</code> are ignored; do
+          not substitute arbitrary downloaded binaries).
+        </li>
+        <li>
+          <strong>Proof flags:</strong> use identical flags for <code>build</code> and
+          <code>test</code>. <code>--ignore_all_rc_files</code> blocks local or repo
+          <code>.bazelrc</code> overrides; <code>--define=checked=off</code> (see
+          <a href="https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bazel/checked.bzl" target="_blank" rel="noopener noreferrer"><code>rattle/bazel/checked.bzl</code></a>)
+          disables <code>build/checked</code> cache substitution (<code>checked=take</code>) so
+          Bazel verifies logic and stdlib proofs locally (unlike <code>--unproved</code>, it does
+          not skip proofs). Do not stop at <code>--nobuild</code> or
+          <code>--output_groups=code</code> (code-only), which skips proof checking.
+        </li>
+      </ul>
+
+      <p style="margin-bottom:0; font-size:0.9rem;">
+        From a checkout of that <code>36d8cfb</code> consumer, run
+        <code>ci/consumer/check.sh "$RATTLE_ROOT"</code>
+        (<a href="https://github.com/0xR3da/rattle-graph/actions/runs/51853531629" target="_blank" rel="noopener noreferrer">passing CI run</a>,
+        x86-64 Linux on <code>3237c1496</code>). Note that this full example pulls library
+        dependencies from an unofficial community registry without a lockfile; inspect it or use
+        local overrides in your own project.
+      </p>
     </div>
   </section>
 
